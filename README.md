@@ -86,7 +86,7 @@ ai-practice-handbooks/
 ├── design-around/      32편 (templates/ starter 작업 폴더·design-around 스킬·design_around_eval.py·프롬프트 5종·미국·한국 가상 시범, upload/ 웹 앱용, suite/ 30~32편 통합 오케스트레이터(claim-suite·PROJECT_INSTRUCTIONS·suite_status.py·예시 사건), upload-suite/ 스킬 5종, downloads/ ZIP 2종)
 ├── obviousness/        33편 (templates/ starter 작업 폴더·obviousness 스킬·obviousness_check.py·chart_lint.py·프롬프트 5종·가상 시범, upload/ 웹 앱용, suite/ 30~33편 통합 오케스트레이터 v2(claim-suite·PROJECT_INSTRUCTIONS·suite_status.py·예시 사건 2개), upload-suite/ 스킬 6종, downloads/ ZIP 2종)
 ├── patent-intelligence/  34편 (guide/ 초보자 구축·운영 가이드, templates/ starter 작업 폴더·patent-intelligence 스킬·pi_intake·pi_stats·pi_gate·report_lint·render_report·export_for_copilot·프롬프트 7종·PROJECT/COPILOT 지침·가상 시범, upload/ 웹 앱용, downloads/ ZIP)
-├── patent-spec-agent/   35편 (templates/ starter 작업 폴더·patent-spec-drafter 스킬·spec_lint·claims_to_ledger·프롬프트 A~H·플랫폼 지침·예시 산출물, upload/ 웹 앱용, downloads/ ZIP)
+├── patent-spec-agent/   35편 (templates/ starter 작업 폴더·patent-spec-drafter 스킬·spec_lint·claims_to_ledger·프롬프트 A~I·플랫폼 지침·예시 산출물, upload/ 웹 앱용, downloads/ ZIP)
 └── data/               공용 자료
 ```
 
