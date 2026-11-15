@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료 — 발명신고서에서 특허명세서 초안까지 | AI 실무 핸드북</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../../">AI 실무 핸드북</a>
+    <div class="links">
+      <a href="../">본문으로</a>
+      <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="eyebrow">자료 — 대화형 특허명세서 작성 에이전트</div>
+  <h1>내려받기 목록</h1>
+  <p class="lead">전체 묶음 하나면 충분하다. 개별 파일은 필요한 것만 집어 간다.</p>
+
+  <div class="card">
+    <h3>전체 키트</h3>
+    <p>스타터 폴더(스킬·도구·프롬프트) + 업로드 ZIP + 플랫폼 지침 + 예시 산출물 전부.</p>
+    <div class="btns"><a class="btn primary" href="../downloads/patent-spec-agent-kit.zip">patent-spec-agent-kit.zip</a></div>
+  </div>
+
+  <div class="card">
+    <h3>claude.ai 스킬 업로드용</h3>
+    <p>설정 → 기능 → 스킬 업로드에 올리는 ZIP. flat 판은 SKILL.md가 ZIP 최상위에 와야 하는 도구용.</p>
+    <div class="btns">
+      <a class="btn" href="upload/patent-spec-drafter.zip">patent-spec-drafter.zip</a>
+      <a class="btn" href="upload/patent-spec-drafter-flat.zip">-flat.zip</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>플랫폼 지침</h3>
+    <p>네 플랫폼 공용 마스터 지침과, Claude 프로젝트용 오케스트라 지침·설치 안내.</p>
+    <div class="btns">
+      <a class="btn" href="platform/agent-instructions.md">agent-instructions.md</a>
+      <a class="btn" href="platform/claude-project-orchestra.md">claude-project-orchestra.md</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>스타터 주요 파일 (개별 보기)</h3>
+    <p>Antigravity·코딩 에이전트용 작업 폴더는 전체 키트 ZIP의 <code>starter/</code>에 들어 있다.</p>
+    <div class="btns">
+      <a class="btn" href="starter/AGENTS.md">AGENTS.md</a>
+      <a class="btn" href="starter/.agents/skills/patent-spec-drafter/SKILL.md">SKILL.md</a>
+      <a class="btn" href="starter/tools/spec_lint.py">spec_lint.py</a>
+      <a class="btn" href="starter/tools/claims_to_ledger.py">claims_to_ledger.py</a>
+      <a class="btn" href="starter/prompts/B-청구항-한정원장.md">프롬프트 B</a>
+      <a class="btn" href="starter/prompts/E-기재불비-검칙.md">프롬프트 E</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>예시 산출물 (실제 실행 결과)</h3>
+    <p>예시 명세서 초안(스마트 진공 가열 블렌더)과, 검칙기·원장 생성기를 실제로 돌린 결과물.</p>
+    <div class="btns">
+      <a class="btn" href="sample/명세서초안-블렌더.md">명세서초안-블렌더.md</a>
+      <a class="btn" href="sample/검증보고서-블렌더.md">검증보고서-블렌더.md</a>
+      <a class="btn" href="sample/한정원장-블렌더.md">한정원장-블렌더.md</a>
+    </div>
+  </div>
+
+  <footer>
+    작성 이진수(변리사) · 본문 CC BY-NC 4.0 · <a href="https://github.com/sonovman/ai-practice-handbooks/issues">질문·오류 제보</a>
+  </footer>
+</div>
+</body>
+</html>

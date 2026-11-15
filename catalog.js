@@ -603,4 +603,22 @@ window.CATALOG = [
       { label: "Copilot · SharePoint 방식", href: "patent-intelligence/#s8" }
     ]
   }
+  ,{
+    id: "patent-spec-agent",
+    no: "35",
+    category: "IP 실무",
+    title: "발명신고서에서 특허명세서 초안까지 — 대화형 작성 에이전트",
+    subtitle: "청구항 먼저 설계하고, 한정 원장으로 관리하고, 기재불비는 기계로 검칙",
+    summary: "발명자에게 질문을 1~2개씩 던지며 청구항부터 설계하는 6단계 인터뷰 에이전트를 만듭니다. 원자적 한정 원장과 회피설계 대응 실시예, 선행사·다중인용 등 8종 기재불비를 잡는 검칙기(시험 11건)를 함께 제공하고, 같은 지침 1벌로 Claude 프로젝트·ChatGPT·Gemini·Copilot 설치와 Antigravity 구축까지 초보자용으로 담았습니다.",
+    reader: "발명신고서를 받아 명세서 초안을 만드는 기업 IP 담당자·연구자, 처음 출원을 준비하는 발명자",
+    version: "1.0",
+    date: "2026-11-15",
+    length: "읽기 약 20분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "patent-spec-agent/", primary: true },
+      { label: "템플릿 내려받기", href: "patent-spec-agent/templates/" },
+      { label: "키트 ZIP", href: "patent-spec-agent/downloads/patent-spec-agent-kit.zip" }
+    ]
+  }
 ];

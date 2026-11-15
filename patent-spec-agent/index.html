@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발명신고서에서 특허명세서 초안까지 — 대화형 작성 에이전트 구축 | AI 실무 핸드북</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../">AI 실무 핸드북</a>
+    <div class="links">
+      <a href="templates/">자료</a>
+      <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">0. 한 줄 결론</a></li>
+      <li><a href="#s1">1. 전체 구조</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 설계의 심장 — 한정 원장</a></li>
+      <li><a href="#s4">4. 지침 1벌, 플랫폼 4곳</a></li>
+      <li><a href="#s5">5. Antigravity로 구축</a></li>
+      <li><a href="#s6">6. 기계 검칙 — spec_lint</a></li>
+      <li><a href="#s7">7. 주의할 점과 자료</a></li>
+      <li><a href="#s8">8. 부록·출처</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <div class="eyebrow">AI 실무 핸드북</div>
+    <h1>발명신고서에서 특허명세서 초안까지<br>— 대화형 작성 에이전트 구축</h1>
+    <p class="lead">발명자에게 질문을 1~2개씩 던지며 청구항부터 설계하고, 한정 원장으로 권리범위를 관리하고, 기계 검칙으로 기재불비를 잡는 에이전트를 만든다. 같은 지침 1벌로 Claude·ChatGPT·Gemini·Copilot에 설치하고, Google Antigravity에는 작업 폴더째 구축한다.</p>
+
+    <div class="meta">
+      <b>독자</b><span>발명신고서를 받아 명세서 초안을 만들어야 하는 기업 IP 담당자·연구자, 그리고 처음 출원을 준비하는 발명자</span>
+      <b>판</b><span>1.0 · 2026-11-15</span>
+      <b>분량</b><span>읽기 약 20분 · 따라 하기 약 40분</span>
+    </div>
+
+    <section id="s0">
+      <h2><span class="no">SECTION 0</span>한 줄 결론</h2>
+      <div class="key">
+        <div class="eyebrow">결론</div>
+        <p><b>명세서는 "한 번에 생성"하는 문서가 아니라 "인터뷰로 완성"하는 문서다.</b> 청구항을 먼저 설계하고(뼈대), 한정 원장으로 각 구성의 근거와 회피 가능성을 추적하면서(장부), 상세설명·요약서를 그 뼈대에 맞춰 살 붙이고(확장), 선행사·다중인용 같은 형식 결함은 기계로 검칙한다(검증). 이 네 가지를 지침으로 박아 두면 어느 AI 플랫폼에서든 같은 품질의 초안이 나온다.</p>
+      </div>
+      <div class="note">
+        <b>무엇을 확인했나.</b> 이 편의 키트는 전부 실제로 만들어 돌려 봤다. 검칙기 <code>spec_lint.py</code>와 원장 생성기 <code>claims_to_ledger.py</code>는 자동 시험 11건을 통과했고, 예시 명세서(스마트 진공 가열 블렌더)에 실행해 실제 보고서와 한정 원장 11행을 얻었다. 플랫폼 설치 절차는 2026년 11월 기준 각 사 공식 안내로 확인했다. 원고와 함께 제공된 유튜브 링크는 없다.
+      </div>
+    </section>
+
+    <section id="s1">
+      <h2><span class="no">SECTION 1</span>전체 구조 — 6단계 인터뷰 루프</h2>
+      <p>에이전트는 발명자와의 대화를 여섯 단계로 끌고 간다. 핵심은 순서다. 서식의 첫 항목(명칭)이 아니라 <b>권리의 심장인 청구항</b>을 두 번째 단계에서 바로 확정하고, 나머지 절은 전부 그 청구항을 뒷받침하도록 쓴다.</p>
+
+      <div class="graph">
+        <div class="node"><span class="id">P1</span><b>발명 인터뷰 · 명칭</b><p>대상·문제·차별점·구현 수준, 공개/논문 이력, 보호 범주(장치/방법/시스템)와 명칭 후보</p></div>
+        <div class="edge"><span>핵심 기능 1가지 확정</span></div>
+        <div class="node dark"><span class="id">P2</span><b>청구항 설계 · 한정 원장</b><p>필수 구성 3~5개 → 원자적 한정 분해 → 독립항(최소 구성) + 종속항 계층. 이 편의 심장</p></div>
+        <div class="edge"><span>뼈대 확정</span></div>
+        <div class="node"><span class="id">P3</span><b>기술분야 · 배경기술</b><p>종래 구조와 객관적 한계. 문헌번호는 확인된 것만, 과도한 공지 인정 금지</p></div>
+        <div class="edge"></div>
+        <div class="node"><span class="id">P4</span><b>과제 · 수단 · 효과</b><p>배경 문제 ↔ 독립항 자동 연동. 수단은 청구항 1 문언과 일치, 효과는 인과관계 있는 것만</p></div>
+        <div class="edge"></div>
+        <div class="node"><span class="id">P5</span><b>도면 연계 상세설명</b><p>모든 한정에 대응 문단+도면부호. 구성마다 대체수단을 물어 변형예 축적(회피설계 차단)</p></div>
+        <div class="edge"><span>작성 시간의 절반이 여기</span></div>
+        <div class="node"><span class="id">P6</span><b>요약서 · 기재불비 검증</b><p>요약서(일반 문장체) → 식별항목·문단번호 정리 → 기계 검칙 + 변리사 검토 쟁점 목록</p></div>
+        <div class="loop">결함 발견 시 <b>해당 Phase로 되돌아가</b> 원장을 갱신하고 다시 내려온다. 원장이 있어서 되돌아가도 흔들리지 않는다.</div>
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2><span class="no">SECTION 2</span>처음 접근과 바뀐 점</h2>
+      <p>이 에이전트는 한 번에 완성된 것이 아니다. 만들면서 접근을 네 번 바꿨고, 그 이유가 곧 설계 원칙이 됐다.</p>
+
+      <div class="note"><b>① "전체 생성"에서 "단계별 인터뷰"로.</b> 처음에는 발명 설명을 통째로 주고 명세서 전체를 생성하게 했다. 문장은 그럴듯했지만 발명자만 아는 사실(수치의 임계성, 최적 실시형태, 공개 이력)이 빠지거나 지어낸 값으로 채워졌다. 그래서 <b>한 번에 질문 1~2개</b>로 제한하고, 답변마다 '현재 단계/확정 내용/미확정 쟁점/다음 질문'을 표시하게 바꿨다. 모르는 것은 생성하지 않고 <code>[확인 필요]</code>로 남긴다.</div>
+
+      <div class="note"><b>② "서식 순서"에서 "청구항 먼저"로.</b> 명칭→기술분야→배경… 순서로 쓰면 뒤에 가서 청구항과 용어가 어긋난다. 실무 작성법이 권하는 대로 <b>청구항과 뼈대를 먼저 확정</b>하고(Skeleton), 상세설명을 그 뼈대에 살 붙이는(Flesh) 순서로 바꾸자 과제·수단·효과와 명칭이 전부 청구항에서 자동으로 따라 나왔다.</div>
+
+      <div class="note"><b>③ "눈 검토"에서 "기계 검칙 + 사람 판단"으로.</b> '상기'의 선행사 누락, 다중인용 종속항 재인용, 문단번호 건너뜀 같은 형식 결함은 사람이 지치면 놓친다. 규칙이 명확한 8가지는 표준 라이브러리만 쓰는 <code>spec_lint.py</code>에 맡기고, 결합관계·실시가능성·진보성처럼 판단이 필요한 것만 사람(에이전트+변리사) 몫으로 남겼다.</div>
+
+      <div class="note"><b>④ "플랫폼마다 따로"에서 "지침 1벌 + 변형"으로.</b> 플랫폼별로 지침을 새로 쓰면 품질이 제각각이 된다. 마스터 지침 1벌(<code>platform/agent-instructions.md</code>)을 만들고, 각 플랫폼에는 그대로 붙여 넣되 글자 수 제한에 걸리는 부분만 지식 파일로 옮기는 방식으로 통일했다.</div>
+    </section>
+
+    <section id="s3">
+      <h2><span class="no">SECTION 3</span>설계의 심장 — 원자적 한정 원장</h2>
+      <p>청구항은 단어 목록이 아니라 <b>한정(limitation)들의 결합</b>이다. 원장은 청구항의 모든 한정을 한 줄씩 장부처럼 관리하는 표다. 에이전트는 Phase 2에서 이 표를 만들고, 이후 모든 단계에서 갱신한다.</p>
+
+      <div class="tbl"><table>
+        <thead><tr><th>열</th><th>무엇을 적나</th><th>무엇을 막아 주나</th></tr></thead>
+        <tbody>
+          <tr><th>정확한 문언</th><td>청구항에 실제 들어갈 문구</td><td>절마다 용어가 달라지는 사고</td></tr>
+          <tr><th>원자적 명제</th><td>[대상-행위-속성-관계/조건] 결합 명제</td><td>'및', '…하면' 같은 접속어를 구성요소로 세는 가짜 요소화</td></tr>
+          <tr><th>상세설명·도면 근거</th><td>대응 문단번호·도면부호</td><td>뒷받침 없는 청구항(제42조 제4항 제1호)</td></tr>
+          <tr><th>필수성</th><td>독립항 필수 / 종속항 후보</td><td>독립항이 비필수 한정으로 좁아지는 것</td></tr>
+          <tr><th>회피 가능성</th><td>경쟁사가 바꿀 법한 대체 구조·재질·순서</td><td>변형예 없는 명세서 — 회피설계의 표적</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>예시 명세서(블렌더)의 청구항 3개를 <code>claims_to_ledger.py</code>로 분해하면 한정 11행이 나온다. 그중 한 행을 보면 원장의 쓰임이 보인다.</p>
+
+      <div class="code">
+        <div class="head"><span>한정원장-블렌더.md 중 한 행 (근거·회피 열은 인터뷰로 채운다)</span><button class="copy">복사</button></div>
+        <pre>| L1-4 | 1 | 상기 조리 용기 내부의 공기를 배출하여 음압을 형성하는 진공 펌프 모듈 | 구조 | [확인 필요] | [확인 필요] | [확인 필요] |</pre>
+      </div>
+
+      <p>"진공 펌프 모듈 대신 경쟁사가 무엇을 쓸 수 있나?"라고 물어 회피 열이 채워지면, 그 답은 둘 중 하나로 간다. 독립항을 상위개념("음압 형성부")으로 넓히거나, 대체수단을 변형예로 상세설명에 넣어 두거나. 어느 쪽이든 원장이 없으면 못 하는 판단이다.</p>
+
+      <h3>단계를 끌고 가는 프롬프트 세트 A~H</h3>
+      <p>스타터의 <code>prompts/</code> 폴더에 단계별 프롬프트 8종이 들어 있다. 스킬을 설치할 수 없는 환경에서는 이 프롬프트를 순서대로 붙여 넣는 것만으로 같은 흐름을 만들 수 있다.</p>
+      <div class="flow">
+        <span class="dark">A 페르소나</span><i>→</i>
+        <span>B 청구항·원장</span><i>→</i>
+        <span>D 배경기술</span><i>→</i>
+        <span>C 내용·상세설명</span><i>→</i>
+        <span>F 회피 실시예</span><i>→</i>
+        <span class="dark">E 기재불비 검칙</span><i>→</i>
+        <span>H 서식 변환</span><i>→</i>
+        <span>G 거절이유 대응</span>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2><span class="no">SECTION 4</span>지침 1벌, 플랫폼 4곳에 설치하기</h2>
+      <p>설치 재료는 두 가지뿐이다. <b>마스터 지침</b>(<code>platform/agent-instructions.md</code>)과 <b>지식 파일</b>(사내 가이드·모범명세서·예시 초안). 네 플랫폼 모두 "지침 붙여넣기 + 지식 올리기"라는 같은 구조다. 메뉴 이름은 업데이트로 조금씩 바뀔 수 있으니 못 찾으면 각 사 도움말에서 현재 이름을 확인한다.</p>
+
+      <h3>Claude — 프로젝트 + 스킬 (가장 강력한 조합)</h3>
+      <ol class="steps">
+        <li><b>스킬 켜기</b>설정 → 기능(Capabilities)에서 '코드 실행·파일 생성'을 켜고, 스킬 항목에서 <b>스킬 업로드</b>로 <code>upload/patent-spec-drafter.zip</code>을 올린다. 유료 요금제에서 쓸 수 있다.</li>
+        <li><b>프로젝트 만들기</b>사이드바 → 프로젝트 → 새 프로젝트("특허명세서 작성"). <b>프로젝트 지식</b>에 사내 가이드·모범명세서·예시 초안을 올린다.</li>
+        <li><b>오케스트라 지침 붙이기</b><b>프로젝트 지침</b> 칸에 <code>platform/claude-project-orchestra.md</code>의 지침을 붙여 넣는다. 이 지침이 지휘자가 되어 "명세서 요청이 오면 스킬을 쓰고, 지식 문서를 기준으로 삼고, 초안이 모이면 검칙기를 돌려라"를 정한다.</li>
+        <li><b>사용</b>프로젝트 안에서 "새 발명 인터뷰 시작해 줘" 또는 발명신고서 파일을 첨부하면 Phase 1부터 시작된다. 스킬에 검칙 도구가 들어 있어 Claude가 직접 <code>spec_lint.py</code>를 실행해 보고서를 준다.</li>
+      </ol>
+
+      <h3>ChatGPT — GPT 만들기</h3>
+      <ol class="steps">
+        <li><b>빌더 열기</b>사이드바의 GPT 탐색 → <b>만들기(Create)</b>. 유료 요금제에서 만들 수 있고, 조직 요금제에서는 관리자가 허용해야 할 수 있다.</li>
+        <li><b>구성 탭</b>이름("대화형 특허명세서 작성")과 설명을 적고, <b>지침(Instructions)</b> 칸에 마스터 지침을 붙여 넣는다.</li>
+        <li><b>지식 업로드</b><b>지식(Knowledge)</b>에 사내 가이드·모범명세서·예시 초안·프롬프트 세트를 올린다. 웹 검색과 코드 인터프리터 기능을 켜 두면 법령 확인과 검칙 스크립트 실행까지 가능하다.</li>
+        <li><b>대화 시작 문구</b>"발명 인터뷰 시작", "청구항 뼈대 설계", "기재불비 점검" 같은 시작 버튼을 넣어 두면 단계 진입이 빨라진다. '나만 보기'로 저장하면 비공개로 쓸 수 있다.</li>
+      </ol>
+
+      <h3>Gemini — Gem 만들기</h3>
+      <ol class="steps">
+        <li><b>새 Gem</b>gemini.google.com → 사이드바 → <b>Gems</b> → 새 Gem.</li>
+        <li><b>지침 입력</b>이름을 적고 지침 칸에 마스터 지침을 붙여 넣는다. 오른쪽 미리보기 창에서 바로 시험하며 지침을 다듬을 수 있다.</li>
+        <li><b>지식 파일 첨부</b>파일 추가로 가이드·모범명세서를 올린다. 웹에서 만든 Gem은 모바일 앱과 Workspace 사이드 패널에서도 그대로 쓸 수 있다.</li>
+      </ol>
+
+      <h3>Microsoft 365 Copilot — 에이전트 만들기</h3>
+      <p>이 편의 에이전트는 실제로 Copilot <b>에이전트 작성기(Agent Builder)</b>로 만들어 사내에 배포해 봤다. 작성기가 만들어 주는 것은 결국 '선언적 에이전트' 패키지(지침+지식+시작 문구가 든 JSON)다.</p>
+      <ol class="steps">
+        <li><b>작성기 열기</b>Microsoft 365 Copilot 앱(업무용) → 에이전트 → <b>에이전트 만들기</b>. 회사의 Microsoft 365 Copilot 라이선스가 필요하고, 관리자가 작성기를 허용해야 한다.</li>
+        <li><b>구성 탭에서 직접 입력</b>대화로 만들 수도 있지만, <b>구성(Configure) 탭</b>에 이름·설명·지침(마스터 지침)을 직접 붙여 넣는 쪽이 정확하다.</li>
+        <li><b>지식 연결</b>지식 원본으로 사내 SharePoint의 작성 가이드·모범명세서 폴더를 지정한다. 파일을 복사해 올리는 대신 폴더를 연결하면 가이드 개정이 자동 반영된다.</li>
+        <li><b>시작 문구 6개</b>'발명 인터뷰 시작 / 청구항 뼈대 설계 / 회피설계 점검 / 상세설명 확장 / 기재불비 검토 / 출원 형식 정리'처럼 6단계에 대응하는 대화 시작 문구를 넣으면 팀원들이 단계를 골라 진입한다.</li>
+        <li><b>게시·공유</b>만든 에이전트는 본인만 쓰거나 조직에 공유할 수 있다. 공유 전에 지식 폴더의 접근 권한이 적절한지 확인한다.</li>
+      </ol>
+    </section>
+
+    <section id="s5">
+      <h2><span class="no">SECTION 5</span>Google Antigravity — 작업 폴더째 구축</h2>
+      <p>웹 챗봇형 플랫폼은 "지침+지식"까지만 가능하지만, Antigravity 같은 에이전트 IDE에서는 <b>도구 실행까지 포함한 작업 폴더</b>를 통째로 구축할 수 있다. 스타터 폴더를 복사하는 것이 구축의 전부다.</p>
+      <ol class="steps">
+        <li><b>폴더 복사</b><code>templates/starter/</code>를 통째로 복사해 작업 폴더(예: <code>patent-drafting/</code>)로 만들고 Antigravity에서 연다.</li>
+        <li><b>자동 인식 확인</b>폴더의 <code>AGENTS.md</code>(항상 적용 규칙), <code>.agents/rules/</code>(요청 감지 규칙), <code>.agents/skills/patent-spec-drafter/</code>(스킬)를 에이전트가 자동으로 읽는다. "이 폴더의 규칙을 요약해 줘"로 인식을 확인한다.</li>
+        <li><b>도구 자가 시험</b><code>python tools/test_spec_lint.py</code>를 시켜 11건 통과를 확인한다. 추가 설치가 필요 없도록 도구는 표준 라이브러리만 쓴다.</li>
+        <li><b>발명신고서 투입</b>신고서·스케치를 <code>inbox/</code>에 넣고 "inbox의 발명신고서로 인터뷰를 시작해 줘"라고 하면, 에이전트가 질문을 던지며 <code>work/</code>에 초안·원장·보고서를 쌓는다.</li>
+        <li><b>검증 루프</b>초안이 나올 때마다 에이전트가 직접 <code>spec_lint.py</code>를 돌리고 보고서의 치명적 결함부터 고친다. 사람은 '확인 필요' 항목만 채우면 된다.</li>
+      </ol>
+      <p class="cap">같은 폴더 구조가 Claude Code 등 AGENTS.md 규약을 읽는 다른 코딩 에이전트에서도 그대로 동작한다.</p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="no">SECTION 6</span>기계 검칙 — spec_lint가 잡는 8가지</h2>
+      <p>규칙이 명확한 형식 결함은 기계가 사람보다 꼼꼼하다. <code>spec_lint.py</code>는 초안(md/txt)을 읽어 8가지를 점검하고 결과를 '치명적/권고/확인 필요/통과'로 나눠 준다.</p>
+
+      <div class="grid2">
+        <div class="box"><span class="tag">치명적으로 분류</span><h4>권리를 흔드는 결함</h4><ul><li>'상기'의 선행 기재 누락 (명확성)</li><li>다중인용 종속항의 다중인용항 재인용</li><li>문단번호 건너뜀·역행</li><li>필수 식별항목 누락</li></ul></div>
+        <div class="box"><span class="tag">권고로 분류</span><h4>보완하면 좋은 것</h4><ul><li>청구항 용어의 상세설명 미뒷받침</li><li>도면부호 1부호 다명칭·범례 불일치</li><li>요약서의 '상기'·과다 분량</li><li>명칭 홍보성 표현·결어부 불일치</li></ul></div>
+      </div>
+
+      <div class="code">
+        <div class="head"><span>실행 — 예시 명세서(블렌더)에 실제로 돌린 결과</span><button class="copy">복사</button></div>
+        <pre>$ python tools/spec_lint.py sample/명세서초안-블렌더.md -o 검증보고서.md
+
+- 치명적 결함 0건 · 보완 권고 3건
+▲ [뒷받침] 청구항 용어 '진공 형성 단계' 가 상세한 설명에 보이지 않습니다.
+▲ [뒷받침] 청구항 용어 '진공 판정 단계' 가 상세한 설명에 보이지 않습니다.
+▲ [뒷받침] 청구항 용어 '연동 조리 단계' 가 상세한 설명에 보이지 않습니다.
+○ [선행사] 청구항의 '상기' 용어에 선행 기재가 모두 존재합니다. … (통과 7건)</pre>
+      </div>
+
+      <p>이 결과가 좋은 예다. 장치 청구항(1·2항)은 상세설명이 받치고 있지만, <b>방법 청구항(3항)의 세 단계는 대응 문단이 없다</b>는 사실을 기계가 찾아냈다. 방법항을 넣을 때는 각 단계를 풀어 쓰는 문단(흐름도 도면과 함께)을 상세설명에 반드시 추가해야 한다 — 사람 눈은 자주 지나치는 부분이다.</p>
+
+      <div class="bars">
+        <div class="row"><span>기계 검칙(8종)</span><div class="track"><div class="fill" style="width:40%"></div></div><span class="val">형식</span></div>
+        <div class="row"><span>에이전트 교차점검</span><div class="track"><div class="fill light" style="width:35%"></div></div><span class="val">정합성</span></div>
+        <div class="row"><span>변리사 검토</span><div class="track"><div class="fill light" style="width:25%"></div></div><span class="val">법적 판단</span></div>
+      </div>
+      <p class="cap">검증은 3층이다. 기계가 형식을, 에이전트가 절 간 정합성을, 변리사가 신규성·진보성과 권리 전략을 본다. 아래층이 위층을 대신하지 못한다.</p>
+    </section>
+
+    <section id="s7">
+      <h2><span class="no">SECTION 7</span>주의할 점</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>상황</th><th>주의할 점</th></tr></thead>
+        <tbody>
+          <tr><th>발명 정보 입력</th><td>출원 전 발명은 비밀정보다. 외부 AI에 넣기 전에 조직의 AI 사용 정책과 입력 데이터 학습 미사용 설정을 확인하고, 사내 테넌트(Copilot)나 보안 승인된 환경을 우선한다.</td></tr>
+          <tr><th>문헌번호·수치</th><td>AI는 그럴듯한 특허번호·실험값을 지어낼 수 있다. 지침의 <code>[확인 필요]</code> 규칙을 지우지 말고, 서지사항은 반드시 원문으로 확인한다.</td></tr>
+          <tr><th>공개 이력</th><td>논문·전시·판매 이력이 있으면 신규성 문제가 생긴다. Phase 1에서 확인된 이력은 날짜와 함께 변리사 검토 쟁점 목록 맨 위에 둔다.</td></tr>
+          <tr><th>배경기술 서술</th><td>종래기술을 넓게 인정하면 스스로 진보성을 깎는다. 객관적 한계 위주로 중립 서술한다.</td></tr>
+          <tr><th>검칙기 과신</th><td><code>spec_lint.py</code>는 형식 검칙 보조 도구다. 휴리스틱이라 드물게 오탐·누락이 있고, 결합관계·실시가능성·진보성은 보지 못한다. 통과가 '출원 가능'을 뜻하지 않는다.</td></tr>
+          <tr><th>서식 최신성</th><td>식별항목·문단번호 체계는 별지 제15호 서식 기준이되, 서식과 심사기준은 개정된다. 출원 직전 특허로(patent.go.kr)에서 최신 서식을 확인한다.</td></tr>
+          <tr><th>최종 책임</th><td>이 에이전트의 산출물은 초안이다. 출원 전 변리사 검토를 전제로 설계되어 있고, 모든 산출물에 검토 쟁점 목록이 따라붙는다.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="btns">
+        <a class="btn primary" href="downloads/patent-spec-agent-kit.zip">전체 키트 ZIP 내려받기</a>
+        <a class="btn" href="templates/">자료 목록 보기</a>
+      </div>
+    </section>
+
+    <section id="s8">
+      <h2><span class="no">SECTION 8</span>부록 · 출처</h2>
+      <h3>키트 구성</h3>
+      <div class="code">
+        <div class="head"><span>templates/ 폴더</span><button class="copy">복사</button></div>
+        <pre>starter/                          Antigravity·코딩 에이전트용 작업 폴더
+  AGENTS.md                       항상 적용 규칙
+  .agents/rules/                  명세서 요청 감지 규칙
+  .agents/skills/patent-spec-drafter/
+    SKILL.md + references/        6단계 절차 · 원장 규칙 · 검칙 목록 · 서식
+  tools/                          spec_lint.py · claims_to_ledger.py · test(11건) · build_upload.py
+  prompts/                        단계별 프롬프트 A~H (붙여넣기용)
+  inbox/ work/                    신고서 투입 · 산출물
+upload/                           claude.ai 스킬 업로드용 ZIP 2종 + 폴더
+platform/                         마스터 지침 · Claude 프로젝트 오케스트라 지침
+sample/                           예시 명세서 초안 · 실제 검칙 보고서 · 한정 원장</pre>
+      </div>
+
+      <h3>함께 읽기</h3>
+      <ul>
+        <li><a href="../claim-analyzer/">특허 구성특징 분석 도우미</a> — 남의 특허를 분해하는 편. 이번 편은 내 특허를 쌓는 편이라 원장 개념이 거울처럼 대응된다.</li>
+        <li><a href="../personal-agent/">개인 AI 에이전트 구축 5단계</a> — 지침·규칙·스킬 구조의 기초.</li>
+      </ul>
+
+      <h3>출처</h3>
+      <ul>
+        <li>사내 자료: 특허명세서 대화형 작성 AI Agent Skill 프레임워크 가이드 · 단계별 프롬프트 템플릿 · 발명 신고서/명세서 작성 AI 도우미 지침 (이상 저자 작성)</li>
+        <li>특허법 시행규칙 별지 제15호 서식(명세서) 및 기재요령</li>
+        <li>특허청 모범명세서 모음 22건 (절 구성·용어 패턴 참조)</li>
+        <li>J. G. Sheldon, <i>How to Write a Patent Application</i> — 청구항 우선 작성·실시가능성</li>
+        <li><i>Design Around II</i> Ch.8 — 회피설계를 막는 출원 단계 대응(최광의 청구항·다중 실시예)</li>
+        <li><a href="https://support.claude.com/en/articles/12512180">Claude 도움말 — 스킬 업로드</a> · <a href="https://help.openai.com/">OpenAI 도움말 — GPT 만들기</a> · <a href="https://support.google.com/gemini/answer/15146780">Google 도움말 — Gems</a> · <a href="https://learn.microsoft.com/microsoft-365-copilot/extensibility/copilot-studio-agent-builder">Microsoft Learn — Copilot 에이전트 작성기</a> (2026-11 확인)</li>
+      </ul>
+      <p class="cap">원고와 함께 제공된 유튜브 링크는 없다. 도구 시험(11건)과 예시 검칙·원장 생성은 2026-11-15 실행 결과다.</p>
+    </section>
+
+    <footer>
+      작성 이진수(변리사) · 본문 CC BY-NC 4.0<br>
+      도구와 절차는 작성 시점에 직접 실행해 검증했으나, 플랫폼 메뉴와 법령·서식은 바뀔 수 있습니다. 출원 서류의 최종 확인은 반드시 변리사 검토를 거치세요.<br>
+      질문·오류 제보: <a href="https://github.com/sonovman/ai-practice-handbooks/issues">GitHub Issues</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.closest('.code').querySelector('pre');
+    navigator.clipboard.writeText(pre.textContent).then(function(){
+      btn.textContent = '복사됨';
+      setTimeout(function(){ btn.textContent = '복사'; }, 1200);
+    });
+  });
+});
+(function(){
+  var links = document.querySelectorAll('.side li a');
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) {
+        links.forEach(function(a){ a.classList.remove('on'); });
+        var a = map[e.target.id];
+        if (a) a.classList.add('on');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section').forEach(function(s){ obs.observe(s); });
+})();
+</script>
+</body>
+</html>
