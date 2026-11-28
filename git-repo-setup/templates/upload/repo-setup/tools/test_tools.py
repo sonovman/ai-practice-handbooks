@@ -13,6 +13,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import gitignore_check as gc  # noqa: E402
 import make_commands as mc  # noqa: E402
 import practice_lab  # noqa: E402
 import repo_doctor as rd  # noqa: E402
@@ -136,6 +137,140 @@ class TestDoctor(GitSandbox):
             text = f.read()
         self.assertIn("저장소 진단 결과", text)
         self.assertIn("종합", text)
+
+
+@unittest.skipUnless(HAS_GIT, "git 필요")
+class TestGitignore(GitSandbox):
+    def run_main(self, args, answers=None):
+        it = iter(answers or [])
+        reader = (lambda _p: next(it)) if answers is not None else (lambda _p: "")
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = gc.main(args, reader=reader)
+        return code, buf.getvalue()
+
+    def remote_and_two_pcs(self):
+        bare = os.path.join(self.root, "remote.git")
+        self.git("init", "--bare", "-b", "main", bare)
+        pc1 = self.make_repo("pc1")
+        self.git("remote", "add", "origin", bare, cwd=pc1)
+        self.git("push", "-u", "origin", "main", cwd=pc1)
+        self.git("clone", bare, "pc2")
+        return bare, pc1, os.path.join(self.root, "pc2")
+
+    def test_missing_no_remote_create_yes(self):
+        p = self.make_repo("p")
+        with open(os.path.join(p, "main.py"), "w") as f:
+            f.write("print(1)\n")
+        st = gc.inspect(p)
+        self.assertEqual(st["action"], "create")
+        code, out = self.run_main([p, "--create", "--yes"])
+        self.assertEqual(code, 0)
+        text = open(os.path.join(p, ".gitignore"), encoding="utf-8").read()
+        for rule in (".env", "*.pem", "__pycache__/", "confidential/"):
+            self.assertIn(rule, text)
+        self.assertNotIn("node_modules/", text)
+        self.assertEqual(gc.inspect(p)["missing"], [])
+
+    def test_other_pc_should_pull_not_create(self):
+        _bare, pc1, pc2 = self.remote_and_two_pcs()
+        code, _o = self.run_main([pc1, "--create", "--yes", "--commit", "--push"])
+        self.assertEqual(code, 0)
+        st = gc.inspect(pc2, do_fetch=True)
+        self.assertEqual(st["action"], "pull")
+        code, out = self.run_main([pc2, "--fetch", "--create", "--yes"])
+        self.assertEqual(code, 1)
+        self.assertFalse(os.path.exists(os.path.join(pc2, ".gitignore")))
+        self.assertIn("git pull", out)
+        self.git("pull", "--ff-only", cwd=pc2)
+        st = gc.inspect(pc2)
+        self.assertTrue(st["tracked"])
+        self.assertEqual(gc.overall(st), 0)
+
+    def test_remote_newer_warns_pull(self):
+        _bare, pc1, pc2 = self.remote_and_two_pcs()
+        self.run_main([pc1, "--create", "--yes", "--commit", "--push"])
+        self.git("pull", "--ff-only", cwd=pc2)
+        with open(os.path.join(pc1, ".gitignore"), "a") as f:
+            f.write("drafts/\n")
+        self.git("commit", "-am", "more", cwd=pc1)
+        self.git("push", cwd=pc1)
+        st = gc.inspect(pc2, do_fetch=True)
+        self.assertIn(gc.WARN, levels(st, "더 새롭습니다"))
+
+    def test_merge_minimal_keeps_crlf_and_is_idempotent(self):
+        p = self.make_repo("m")
+        with open(os.path.join(p, ".gitignore"), "wb") as f:
+            f.write(b"__pycache__/\r\n*.pyc\r\n")
+        self.git("add", ".gitignore", cwd=p)
+        self.git("commit", "-m", "gi", cwd=p)
+        st = gc.inspect(p)
+        self.assertIn(".env", [m[0] for m in st["missing"]])
+        code, _o = self.run_main([p, "--merge", "--yes"])
+        self.assertEqual(code, 0)
+        raw = open(os.path.join(p, ".gitignore"), "rb").read()
+        self.assertTrue(raw.startswith(b"__pycache__/\r\n*.pyc\r\n"))
+        self.assertNotIn(b"\n", raw.replace(b"\r\n", b""))
+        self.assertEqual(gc.inspect(p)["missing"], [])
+        self.run_main([p, "--merge", "--yes"])
+        self.assertEqual(open(os.path.join(p, ".gitignore"), "rb").read(), raw)
+
+    def test_crlf_only_difference_is_not_a_change(self):
+        p = self.make_repo("c")
+        with open(os.path.join(p, ".gitignore"), "w") as f:
+            f.write(".env\n*.pem\n*.key\ncredentials.json\n~$*\nThumbs.db\n")
+        self.git("add", ".gitignore", cwd=p)
+        self.git("commit", "-m", "gi", cwd=p)
+        bare = os.path.join(self.root, "r.git")
+        self.git("init", "--bare", "-b", "main", bare)
+        self.git("remote", "add", "origin", bare, cwd=p)
+        self.git("push", "-u", "origin", "main", cwd=p)
+        raw = open(os.path.join(p, ".gitignore"), "rb").read().replace(b"\n", b"\r\n")
+        open(os.path.join(p, ".gitignore"), "wb").write(raw)
+        self.assertFalse(levels(gc.inspect(p), "커밋하지 않았습니다"))
+
+    def test_untracked_then_commit(self):
+        p = self.make_repo("u")
+        with open(os.path.join(p, ".gitignore"), "w") as f:
+            f.write(".env\n*.pem\n*.key\ncredentials.json\n~$*\nThumbs.db\n")
+        self.assertEqual(gc.inspect(p)["action"], "commit")
+        code, out = self.run_main([p, "--commit", "--yes"])
+        self.assertEqual(code, 0)
+        self.assertTrue(gc.inspect(p)["tracked"])
+
+    def test_tracked_file_now_ignored(self):
+        p = self.make_repo("t")
+        with open(os.path.join(p, ".env"), "w") as f:
+            f.write("K=FAKE\n")
+        self.git("add", ".env", cwd=p)
+        self.git("commit", "-m", "oops", cwd=p)
+        self.run_main([p, "--create", "--yes"])
+        st = gc.inspect(p)
+        self.assertIn(".env", st["tracked_ignored"])
+
+    def test_interactive_answers(self):
+        p = self.make_repo("i")
+        # python? n / node? n / outputs? n / confidential? y / extra / confirm y
+        code, out = self.run_main([p, "--create"], answers=["n", "n", "n", "y", "drafts/, *.hwp", "y"])
+        self.assertEqual(code, 0)
+        text = open(os.path.join(p, ".gitignore"), encoding="utf-8").read()
+        self.assertIn("drafts/", text)
+        self.assertIn("*.hwp", text)
+        self.assertNotIn("__pycache__/", text)
+
+    def test_interactive_decline_writes_nothing(self):
+        p = self.make_repo("d")
+        code, _o = self.run_main([p, "--create"], answers=["", "", "", "", "", "n"])
+        self.assertEqual(code, 1)
+        self.assertFalse(os.path.exists(os.path.join(p, ".gitignore")))
+
+    def test_bad_profile_and_not_repo(self):
+        p = self.make_repo("b")
+        self.assertEqual(self.run_main([p, "--create", "--yes", "--profile", "java"])[0], 2)
+        plain = os.path.join(self.root, "plain")
+        os.makedirs(plain)
+        self.assertEqual(self.run_main([plain])[0], 2)
 
 
 class TestCommands(unittest.TestCase):

@@ -234,7 +234,7 @@ def diagnose(path, do_fetch=False):
         add(OK, "작업 트리 깨끗함")
 
     if not os.path.exists(os.path.join(top, ".gitignore")):
-        add(WARN, ".gitignore가 없습니다", "", "templates의 gitignore-template.txt를 .gitignore로 복사해 쓰세요.")
+        add(WARN, ".gitignore가 없습니다", "", "python tools/gitignore_check.py --fetch 로 확인 → 없으면 --create (다른 PC에서 이미 올렸으면 git pull).")
 
     _c, tracked = run_git(["ls-files"], top)
     tracked_sensitive = [f for f in tracked.splitlines() if is_sensitive(os.path.basename(f))]

@@ -47,7 +47,7 @@
       <li><a href="#s9">9. 경로·폴더 관리</a></li>
       <li><a href="#s10">10. 일상 작업·여러 PC</a></li>
       <li><a href="#s11">11. 원격 설정 바꾸기</a></li>
-      <li><a href="#s12">12. .gitignore·올리지 말 자료</a></li>
+      <li><a href="#s12">12. .gitignore 확인·만들기</a></li>
       <li><a href="#s13">13. 동기화 폴더·여러 도구</a></li>
       <li><a href="#s14">14. 오류 해결 (재현)</a></li>
       <li><a href="#s15">15. 명령어 생성기·진단 도구</a></li>
@@ -63,8 +63,8 @@
   <p class="lead">“Git이랑 GitHub가 같은 거 아니에요?”, “폴더는 어디에 만들어야 하죠?”, “연결했는데 왜 안 올라가요?” Git을 처음 쓰면 명령보다 <strong>구조</strong>에서 길을 잃습니다. 이 편은 Git과 GitHub의 차이부터, 내 PC에 <strong>로컬 저장소를 만드는 세 갈래</strong>(새 폴더 · 기존 폴더 · clone)와 <strong>GitHub에 연결하는 법</strong>, 그리고 경로·여러 PC·오류까지 Windows PowerShell과 GitHub Desktop 기준으로 한 단계씩 정리했습니다. 비밀정보 차단·브랜치·PR은 <a href="../git-github/">22편</a>에서 다룹니다.</p>
   <div class="meta">
     <b>독자</b><span>Git·GitHub를 처음 쓰거나, 쓰고는 있지만 폴더·연결 구조가 헷갈리는 실무자 (Windows 기준, macOS도 같은 원리)</span>
-    <b>분량</b><span>읽기 약 35분 · 첫 연결까지 약 15분 · 그림 21종 · 템플릿(저장소 진단 · 명령어 생성 · 로컬 실습장 · 스킬 · 프롬프트 4종 · 시범)</span>
-    <b>판</b><span>1.0 · 2026. 11. 29.</span>
+    <b>분량</b><span>읽기 약 35분 · 첫 연결까지 약 15분 · 그림 21종 · 템플릿(저장소 진단 · .gitignore 확인·생성 · 명령어 생성 · 로컬 실습장 · 스킬 · 프롬프트 5종 · 시범)</span>
+    <b>판</b><span>1.1 · 2026. 11. 29. (1.1: .gitignore 확인·생성과 여러 PC 공유 추가)</span>
   </div>
 
   <section id="s0">
@@ -73,7 +73,7 @@
       <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">GitHub에 이미 있으면 <code>clone</code>, 없으면 <code>init → commit</code> 후 <b>빈</b> GitHub 저장소에 <code>remote add → push -u</code> — 그리고 프로젝트마다 진짜 저장소 폴더는 하나만.</p>
       <p style="opacity:.75;font-size:15px">Git은 내 PC에서 버전을 관리하는 프로그램이고, GitHub는 그 저장소를 인터넷에 두고 함께 쓰는 곳입니다. 둘은 저절로 동기화되지 않습니다. 저장(Save)·커밋(Commit)만으로는 올라가지 않고, push해야 올라가며 pull해야 내려옵니다. 헷갈리는 사고의 대부분은 “지금 내가 어느 폴더(저장소)에 있는가”에서 생깁니다.</p>
     </div>
-    <div class="note"><b>무엇을 확인했나</b> — 본문의 명령과 오류 메시지 6가지는 작성 환경에서 <b>가짜 GitHub(로컬 bare 저장소)</b>로 실제 실행해 나온 출력입니다(<a href="templates/sample/practice-lab-log.txt">실습 기록</a>). 진단·명령 생성·실습 도구는 시험 17개를 통과했습니다. 설치 경로·인증 방식·PowerShell 인코딩 등 바뀌는 사실은 2026. 11. 29. 공식 문서로 확인했습니다(부록). 유튜브 링크는 제공되지 않았습니다.</div>
+    <div class="note"><b>무엇을 확인했나</b> — 본문의 명령과 오류 메시지 6가지는 작성 환경에서 <b>가짜 GitHub(로컬 bare 저장소)</b>로 실제 실행해 나온 출력입니다(<a href="templates/sample/practice-lab-log.txt">실습 기록</a>). 진단·.gitignore 확인·명령 생성·실습 도구는 시험 27개를 통과했고, 여러 PC에서 .gitignore를 만들고 받는 흐름도 가짜 원격으로 재현했습니다(<a href="templates/sample/gitignore-multi-pc-demo.txt">기록</a>). 설치 경로·인증 방식·PowerShell 인코딩 등 바뀌는 사실은 2026. 11. 29. 공식 문서로 확인했습니다(부록). 유튜브 링크는 제공되지 않았습니다.</div>
   </section>
 
   <!-- 1 -->
@@ -105,6 +105,7 @@
     <div class="note"><b>⑤ “GitHub 비밀번호는 안 된다” → 초보자는 브라우저 로그인 한 번이면 된다</b> — GitHub는 2021년 8월부터 Git 작업에 계정 비밀번호를 받지 않습니다. 대신 Git for Windows에 포함된 <b>Git Credential Manager</b>가 첫 push 때 브라우저 로그인 창을 띄우고, 이후엔 Windows 자격 증명 관리자에 저장해 줍니다. GitHub Desktop은 앱 로그인으로 끝납니다. 토큰을 원격 주소에 직접 넣는 방식(<code>https://토큰@github.com/…</code>)은 유출 위험이 커서 쓰지 않습니다.</div>
     <div class="note"><b>⑥ “화면 캡처 그림 · 명령어 생성기 예시 화면” → 다시 그린 그림과 실제로 동작하는 도구</b> — 그림은 모두 SVG로 다시 그려 확대해도 선명하고, 어두운 화면 설정에서도 읽히게 했습니다. 생성기는 예시 화면이 아니라 이 페이지에서 바로 쓰는 도구(15장)와 같은 규칙의 <code>make_commands.py</code>로 만들었습니다.</div>
     <div class="note"><b>⑦ “동기화 폴더 안에 저장소를 두지 말 것” → 이유와 현실적인 타협</b> — OneDrive·Synology Drive 같은 실시간 동기화는 <code>.git</code> 안의 수많은 작은 파일을 파일 단위로 덮어써 저장소가 꼬일 수 있습니다. 가장 안전한 것은 PC마다 동기화 폴더 밖에 clone하고 GitHub로 주고받는 것입니다. 이미 동기화 폴더 안에 두었다면 <b>한 번에 한 PC에서만</b> 열고, 다른 PC는 각자 clone을 씁니다. 진단 도구가 경로로 이를 알려 줍니다.</div>
+    <div class="note"><b>⑧ “.gitignore를 만들어 둔다” → 있는지 먼저 확인하고, 여러 PC면 한 번만 만들어 공유</b> — PC마다 각자 .gitignore를 새로 만들면 내용이 서로 달라지고, 나중에 pull할 때 “덮어쓸 수 없다”며 막힙니다. 그래서 순서를 정했습니다: ① 저장소 루트에 있는지 확인 ② GitHub에 이미 있으면 <b>만들지 말고 pull</b> ③ 어디에도 없을 때만 대화하며 만들어 <b>커밋·푸시</b> ④ 다른 PC는 pull로 받음. 이 판단을 <code>gitignore_check.py</code>가 해 줍니다(12장).</div>
   </section>
 
   <!-- 3 -->
@@ -382,7 +383,7 @@ git push</code></pre>
 </div>
     <p class="cap"><code>--ff-only</code>는 이력이 갈라져 병합이 필요하면 멈춥니다. 의도치 않은 병합 커밋을 막는 안전장치이고, 멈추면 14장 ④대로 확인한 뒤 merge나 rebase를 고릅니다. 실습에서 다른 PC가 올린 커밋이 있을 때 <code>git fetch</code> 후 <code>git status -sb</code>는 <code>## main...origin/main [behind 1]</code>을 보여 줬습니다(받을 커밋 1개).</p>
     <figure class="fig"><a href="img/f16-multi-pc.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f16-multi-pc.svg" alt="GitHub 저장소 하나를 사무실 PC, 자택 PC, 노트북이 각자 다른 경로에 clone해 push와 pull로 공유" width="760" height="440" loading="lazy"></a><figcaption>그림 16. 여러 PC — 각자 clone, 시작할 때 pull · 끝낼 때 commit + push</figcaption></figure>
-    <p class="cap">PC마다 경로가 달라도 됩니다(사무실 <code>D:\GitProjects\…</code>, 자택 <code>E:\Development\…</code>, 노트북 <code>C:\Projects\…</code>). 같은 파일을 두 곳에서 따로 고치면 병합 충돌이 날 수 있으니 습관이 중요합니다. 충돌 해결은 <a href="../git-github/#s6">22편 6장</a>을 보세요.</p>
+    <p class="cap">PC마다 경로가 달라도 됩니다(사무실 <code>D:\GitProjects\…</code>, 자택 <code>E:\Development\…</code>, 노트북 <code>C:\Projects\…</code>). 같은 파일을 두 곳에서 따로 고치면 병합 충돌이 날 수 있으니 습관이 중요합니다. 충돌 해결은 <a href="../git-github/#s6">22편 6장</a>을 보세요. 새 PC에서 처음 clone했거나 오랜만에 열었다면 <code>python tools/gitignore_check.py --fetch</code>로 .gitignore도 함께 확인합니다(12장).</p>
   </section>
 
   <!-- 11 -->
@@ -402,7 +403,7 @@ git push</code></pre>
 
   <!-- 12 -->
   <section id="s12">
-    <h2><span class="no">12</span>.gitignore와 올리지 말 자료</h2>
+    <h2><span class="no">12</span>.gitignore 확인·만들기와 올리지 말 자료</h2>
     <p><code>.gitignore</code>는 <b>아직 추적하지 않는</b> 파일을 Git이 무시하도록 하는 규칙 파일입니다. 저장소 루트에 두고, 이 파일 자체는 올립니다. 템플릿의 <a href="templates/starter/gitignore-template.txt">gitignore-template.txt</a>를 복사해 <code>.gitignore</code>로 이름을 바꿔 쓰면 됩니다.</p>
     <figure class="fig"><a href="img/f18-gitignore.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f18-gitignore.svg" alt="analysis-agent 저장소에서 SKILL.md, README.md, main.py, templates는 관리 대상, .env, confidential, output은 제외" width="760" height="330" loading="lazy"></a><figcaption>그림 18. 관리 대상과 제외 대상</figcaption></figure>
 <div class="code">
@@ -425,6 +426,51 @@ output/
 confidential/
 client-documents/</code></pre>
 </div>
+    <h3>있는지 확인하고, 없으면 만들기 — 여러 PC에서 쓸 때</h3>
+    <p>.gitignore는 <b>저장소에 커밋해 올리는 파일</b>이라, 한 PC에서 만들어 push하면 다른 PC는 pull로 같은 규칙을 받습니다. 그래서 만들기 전에 “GitHub에 이미 있나?”를 먼저 봐야 합니다. 판단은 아래 표대로 합니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>이 PC</th><th>GitHub</th><th>할 일</th></tr></thead>
+      <tbody>
+        <tr><th>없음</th><td>없음</td><td><b>새로 만들기</b> → <code>git add .gitignore</code> → commit → push</td></tr>
+        <tr><th>없음</th><td><b>있음</b></td><td><b>만들지 말고</b> <code>git pull --ff-only</code> (새로 만들면 pull이 <code>untracked working tree files would be overwritten</code>로 막힘 — 14장)</td></tr>
+        <tr><th>있음(커밋 안 함)</th><td>—</td><td><code>git add .gitignore</code> → commit → push</td></tr>
+        <tr><th>있음</th><td>더 새로움</td><td><code>git pull --ff-only</code>로 먼저 받기</td></tr>
+        <tr><th>있음</th><td>같음</td><td>필수 규칙(.env·키 파일 등)이 빠졌는지만 확인</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>PowerShell — 도구 없이 직접 확인</span><button class="copy">복사</button></div>
+<pre><code>cd (git rev-parse --show-toplevel)          # 저장소 루트로
+Test-Path .gitignore                        # True면 이 PC에 있음
+git ls-files .gitignore                     # 출력되면 커밋되어 있음
+git fetch
+git ls-tree --name-only origin/main .gitignore   # 출력되면 GitHub에 있음 → pull
+git check-ignore -v --no-index .env         # 규칙이 .env를 막는지(출력 없으면 안 막음)</code></pre>
+</div>
+    <p>도구를 쓰면 이 판단과 생성을 한 번에 합니다. <b>확인만 하는 기본 실행은 아무것도 바꾸지 않습니다.</b></p>
+<div class="code">
+  <div class="head"><span>터미널 (Python 3 · 추가 설치 없음)</span><button class="copy">복사</button></div>
+<pre><code># 확인만 (다른 PC 변경까지 반영)
+python tools/gitignore_check.py --fetch
+# 없으면 대화하며 만들기 (미리보기 → 승인)
+python tools/gitignore_check.py --create
+# 있으면 빠진 필수 규칙만 덧붙이기
+python tools/gitignore_check.py --merge
+# 만들고 .gitignore만 커밋·푸시
+python tools/gitignore_check.py --create --commit --push
+# GitHub에 이미 있으면 --create는 만들지 않고 멈춤 → git pull --ff-only</code></pre>
+</div>
+    <p class="cap"><code>--create</code>는 Python·Node.js를 쓰는지, build/dist/output 같은 산출물 폴더와 기밀 자료 폴더를 뺄지, 이 프로젝트만 따로 뺄 항목(예: <code>drafts/, *.hwp</code>)이 있는지 차례로 묻습니다. 저장소에서 <code>.py</code>나 <code>package.json</code>이 보이면 추천값이 “예”가 됩니다. <code>--merge</code>는 기존 줄을 건드리지 않고 빠진 규칙만 끝에 보태며, 기존 줄바꿈(CRLF/LF)을 그대로 따릅니다. 필수 규칙 점검은 이 PC에만 있는 전역 제외 설정을 빼고 <b>저장소의 .gitignore만으로</b> 판단합니다 — 다른 PC에는 전역 설정이 없을 수 있기 때문입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>시범 (<a href="templates/sample/gitignore-multi-pc-demo.txt">기록</a>)</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>① 사무실 PC — .gitignore 없음</td><td>“없습니다 → --create로 만든 뒤 커밋·푸시”</td></tr>
+        <tr><td>② 대화로 만들기</td><td>묶음 4개 질문 + 추가 항목 <code>drafts/</code> → 미리보기 → 승인 → <code>Add .gitignore</code> 커밋·푸시</td></tr>
+        <tr><td>③ 자택 PC — pull 전에 <code>--create</code></td><td><b>만들지 않고 멈춤</b>: “GitHub에 이미 있습니다 → git pull --ff-only”. pull 뒤 다시 확인하면 정상</td></tr>
+        <tr><td>④ 규칙 두 줄뿐인 오래된 .gitignore</td><td>.env·키·Office 임시 파일 등 7가지 빠짐 → <code>--merge</code>로 그것만 덧붙임</td></tr>
+      </tbody>
+    </table></div>
+
     <h3>이미 추적 중인 파일은 .gitignore로 안 빠진다</h3>
     <p>실습에서 <code>.env</code>를 커밋한 뒤 <code>.gitignore</code>에 넣어도 계속 추적됐습니다. 추적만 멈추려면 아래처럼 합니다. 로컬 파일은 남습니다.</p>
 <div class="code">
@@ -521,6 +567,7 @@ branch 'main' set up to track 'origin/main'.</code></pre>
       <tbody>
         <tr><th><code>remote: Support for password authentication was removed</code></th><td>GitHub 계정 비밀번호로 HTTPS 인증 시도 → 브라우저 로그인(GCM)·Desktop 로그인·토큰·SSH 키</td></tr>
         <tr><th><code>destination path '…' already exists and is not an empty directory</code></th><td>clone 대상 폴더가 비어 있지 않음 → 다른 경로나 빈 폴더 지정</td></tr>
+        <tr><th><code>The following untracked working tree files would be overwritten by merge: .gitignore</code></th><td>이 PC에서 새로 만든 .gitignore가 GitHub의 것과 부딪힘(재현함) → 내 파일 이름을 <code>.gitignore.mine</code>으로 바꾸고 <code>git pull --ff-only</code> → 필요한 줄만 옮겨 적고 커밋·푸시. 이름 변경 후 <code>gitignore_check.py --merge</code>로 필수 규칙을 보태도 됩니다</td></tr>
         <tr><th><code>Unable to create '…/.git/index.lock': File exists</code></th><td>다른 프로그램이 git 작업 중이거나 비정상 종료 → 다른 도구를 닫고 다시. 아무것도 실행 중이 아닐 때만 lock 파일 삭제</td></tr>
       </tbody>
     </table></div>
@@ -567,12 +614,13 @@ branch 'main' set up to track 'origin/main'.</code></pre>
     </div>
     <p class="cap">같은 규칙의 명령줄 도구도 있습니다: <code>python tools/make_commands.py new --path D:\GitProjects\sample-project --owner example-developer --repo sample-project</code> (<a href="templates/sample/commands-new.ps1.txt">출력 예</a>).</p>
 
-    <h3>저장소 진단 — repo_doctor.py</h3>
+    <h3>저장소 진단 — repo_doctor.py · gitignore_check.py</h3>
     <p>폴더 하나를 주면 <b>저장소 여부 · 진짜 루트 · 최초 커밋 · origin · 추적 관계 · 중복 폴더 · 저장소 안의 저장소 · 민감 파일 · 동기화 폴더 위치 · 원격 주소에 박힌 토큰</b>을 한 번에 봅니다. 읽기만 하고 아무것도 바꾸지 않으며, 네트워크도 쓰지 않습니다(<code>--fetch</code>를 줄 때만 <code>git fetch</code>).</p>
 <div class="code">
   <div class="head"><span>터미널 (추가 설치 없음 · Python 3)</span><button class="copy">복사</button></div>
 <pre><code>python tools/repo_doctor.py D:\GitProjects\sample-project
 python tools/repo_doctor.py D:\GitProjects --report work/doctor.md
+python tools/gitignore_check.py --fetch             # .gitignore 확인(12장)
 python tools/practice_lab.py --out work/lab.txt     # GitHub 없이 전 과정 연습
 # 종료 코드 0 이상 없음 · 1 경고 · 2 실패</code></pre>
 </div>
@@ -589,7 +637,7 @@ python tools/practice_lab.py --out work/lab.txt     # GitHub 없이 전 과정 �
   <!-- 16 -->
   <section id="s16">
     <h2><span class="no">16</span>AI 도구와 함께</h2>
-    <p>저장소 구조를 알고 나면 에이전트에게 말로 맡겨도 안전합니다. 핵심은 <b>먼저 진단, 바꾸기 전 승인, 한 줄씩</b>입니다. 템플릿 <code>starter</code>에 규칙(AGENTS.md·repo-safety)과 스킬(repo-setup), 프롬프트 4종이 들어 있습니다.</p>
+    <p>저장소 구조를 알고 나면 에이전트에게 말로 맡겨도 안전합니다. 핵심은 <b>먼저 진단, 바꾸기 전 승인, 한 줄씩</b>입니다. 템플릿 <code>starter</code>에 규칙(AGENTS.md·repo-safety)과 스킬(repo-setup), 프롬프트 5종이 들어 있습니다. 규칙에는 “작업을 시작하면 .gitignore부터 확인하고, GitHub에 이미 있으면 만들지 말고 pull”이 들어 있어 어느 PC의 에이전트든 같은 순서로 움직입니다(<a href="templates/starter/prompts/05-gitignore.md">05-gitignore.md</a>).</p>
     <div class="tbl"><table>
       <thead><tr><th>환경</th><th>쓰는 법</th></tr></thead>
       <tbody>
@@ -621,6 +669,7 @@ python tools/practice_lab.py --out work/lab.txt     # GitHub 없이 전 과정 �
         <tr><th>어느 폴더인가</th><td>상위 관리 폴더·중복 구조의 바깥 폴더에서 작업하지 않습니다. <code>git rev-parse --show-toplevel</code>로 확인.</td></tr>
         <tr><th>Clone 경로</th><td>Desktop의 Local path가 최종 폴더인지 확인해 같은 이름 폴더가 한 겹 더 생기지 않게 합니다.</td></tr>
         <tr><th>push 거절</th><td>fetch → status → log --graph로 원인부터. <code>--force</code>로 덮어쓰지 않습니다.</td></tr>
+        <tr><th>PC마다 .gitignore 새로 만들기</th><td>GitHub에 이미 있으면 만들지 말고 pull. 한 곳에서 만들어 커밋·푸시하고 나머지는 받습니다.</td></tr>
         <tr><th>.gitignore 늦게 추가</th><td>이미 추적 중인 파일은 안 빠집니다. <code>git rm --cached</code> 후 커밋. 올라간 키는 폐기·재발급.</td></tr>
         <tr><th>인증</th><td>GitHub 비밀번호는 Git에 안 됩니다. 브라우저 로그인(GCM)·Desktop 로그인. 원격 주소에 토큰을 넣지 않습니다.</td></tr>
         <tr><th>한글 파일을 PowerShell로</th><td>5.1의 <code>Set-Content</code>·<code>&gt;</code>는 UTF-8이 아닙니다. <code>-Encoding utf8</code>을 붙이거나 편집기로 만듭니다.</td></tr>
@@ -680,7 +729,7 @@ python tools/practice_lab.py --out work/lab.txt     # GitHub 없이 전 과정 �
   </section>
 
   <footer>
-    작성: 이진수 (변리사) · 2026. 11. 29. · CC BY-NC 4.0<br>
+    작성: 이진수 (변리사) · 2026. 11. 29.(1.1) · CC BY-NC 4.0<br>
     작성자의 원고를 바탕으로 생성형 AI의 도움을 받아 최신 사실을 공식 문서로 확인하고, 진단·명령 생성·실습 도구를 만들어 가짜 원격 저장소로 명령과 오류를 실제 재현했으며, 사람이 검토했습니다. 본문의 계정·이메일·저장소·경로는 모두 가상의 예시이고, GitHub·GitHub Desktop 화면 그림은 교육용 개념도입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
   </footer>
 </main>

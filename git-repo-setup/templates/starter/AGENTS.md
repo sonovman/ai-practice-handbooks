@@ -10,6 +10,12 @@
 - 명령은 `python tools/make_commands.py <상황> ...`으로 만들고, **한 줄씩** 실행하며 결과를 확인한다.
   오류가 나면 다음 줄로 넘어가지 않는다.
 
+## 1-1. .gitignore 먼저 (여러 PC 공통)
+- 작업을 시작하거나 다른 PC에서 저장소를 열면 `python tools/gitignore_check.py --fetch`로 확인한다.
+- 결과의 권장 조치를 따른다: **GitHub에 이미 있으면 새로 만들지 말고 `git pull --ff-only`**,
+  어디에도 없으면 사용자와 대화하며 `--create`로 만든 뒤 커밋·푸시, 필수 규칙이 빠졌으면 `--merge`.
+- `.gitignore`는 저장소에 커밋해 올린다. 그래야 다른 PC도 pull로 같은 규칙을 받는다.
+
 ## 2. 바꾸기 전에 사람 승인
 - `git init`, `git remote add/set-url/remove`, `git push`, 폴더 이동·삭제처럼 저장소를 바꾸는 동작은
   무엇을 할지 먼저 설명하고 사용자 승인을 받은 뒤 실행한다.

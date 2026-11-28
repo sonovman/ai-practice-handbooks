@@ -11,4 +11,5 @@ description: Git 저장소를 만들거나(init·clone) 원격을 연결·변경
 4. `remote origin already exists`가 나오면 add를 반복하지 말고 `git remote -v`로 확인 후, 바꿀 때만 set-url.
 5. push가 rejected 되면 `git fetch` → `git status` → `git log --oneline --graph --all`로 원인을 보고하고, 사용자에게 merge/rebase를 고르게 한다. 강제 푸시는 제안하지 않는다.
 6. `refusing to merge unrelated histories`는 GitHub에서 README 등을 만들어 둔 경우다. 두 쪽 내용을 보여 주고 승인받은 뒤 `--allow-unrelated-histories`로 한 번만 합친다.
-7. 실시간 동기화 폴더(OneDrive·Dropbox·Google Drive·Synology Drive 등) 안의 저장소는 두 PC에서 동시에 열지 않도록 안내한다.
+7. `git add .` 전에 `python tools/gitignore_check.py --fetch`로 .gitignore를 확인한다. GitHub에 이미 있으면 새로 만들지 않고 pull, 없으면 내용을 보여 주고 승인받아 만든 뒤 커밋·푸시한다.
+8. 실시간 동기화 폴더(OneDrive·Dropbox·Google Drive·Synology Drive 등) 안의 저장소는 두 PC에서 동시에 열지 않도록 안내한다.

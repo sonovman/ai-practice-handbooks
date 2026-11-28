@@ -1,0 +1,137 @@
+============================================================
+① 사무실 PC — .gitignore가 없는 저장소
+============================================================
+
+[사무실 PC] $ python tools/gitignore_check.py --fetch
+[참고] git fetch 완료
+[경고] .gitignore가 없습니다 — 저장소 루트: LAB/office-pc/sample-project
+        → python tools/gitignore_check.py --create 로 만든 뒤 커밋·푸시하세요(다른 PC는 pull로 받음).
+
+권장 조치: 새로 만들기(--create) 후 커밋·푸시
+(종료 코드 1)
+
+============================================================
+② 사무실 PC — 대화하며 만들고 커밋·푸시
+============================================================
+
+[사무실 PC] $ python tools/gitignore_check.py --create --commit --push
+[참고] 원격 비교는 마지막 fetch 기준입니다 — origin/main
+        → 다른 PC의 변경까지 보려면 --fetch 를 붙이세요.
+[경고] .gitignore가 없습니다 — 저장소 루트: LAB/office-pc/sample-project
+        → python tools/gitignore_check.py --create 로 만든 뒤 커밋·푸시하세요(다른 PC는 pull로 받음).
+
+권장 조치: 새로 만들기(--create) 후 커밋·푸시
+
+.gitignore에 넣을 묶음을 고릅니다(엔터 = 추천값).
+  · 비밀정보·편집기·운영체제 임시 파일 (항상) — 항상 넣습니다.
+  · Python 캐시·가상환경 (이 저장소에서 발견됨) 넣을까요? [Y/n] 
+  · Node.js 패키지 폴더 넣을까요? [y/N] n
+  · 빌드·산출물 폴더 (build/ dist/ output/) 넣을까요? [y/N] n
+  · 기밀 자료 폴더 (confidential/ internal-data/ client-documents/) 넣을까요? [Y/n] 
+  · 이 프로젝트만 따로 뺄 파일·폴더가 있으면 쉼표로 적으세요(예: drafts/,*.hwp) — 없으면 엔터: drafts/
+
+── 만들 내용 미리보기 ──
+# .gitignore — Git이 무시할 파일 규칙 (이 파일 자체는 저장소에 올립니다)
+# 이미 추적 중인 파일은 여기 적어도 빠지지 않습니다: git rm --cached <파일>
+
+# ── 비밀정보 ─────────────────────────
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.pem
+*.key
+*.pfx
+
+# ── 편집기·운영체제 임시 파일 ───────────
+.vscode/
+.idea/
+*.tmp
+*.log
+~$*
+Thumbs.db
+.DS_Store
+
+# ── Python ─────────────────────────
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ── 기밀 자료 ───────────────────────
+confidential/
+internal-data/
+client-documents/
+
+# ── 이 프로젝트만의 제외 항목 ──────────
+drafts/
+────────────────────
+.gitignore를 이 내용으로 만들까요? [y/N] y
+만들었습니다: LAB/office-pc/sample-project/.gitignore
+'Add .gitignore'로 커밋·푸시할까요? [Y/n] y
+커밋: [main fb7f55c] Add .gitignore
+푸시 완료:    045abdd..fb7f55c  main -> main
+(종료 코드 0)
+
+============================================================
+③ 자택 PC — 아직 pull 전. 새로 만들지 말고 받아 오라고 안내
+============================================================
+
+[자택 PC] $ python tools/gitignore_check.py --fetch --create --yes
+[참고] git fetch 완료
+[경고] 이 PC에는 .gitignore가 없지만 GitHub에는 있습니다 — origin/main:.gitignore
+        → 새로 만들지 말고 git pull --ff-only 로 받아 오세요(새로 만들면 pull이 막힙니다).
+
+권장 조치: git pull로 받아 오기(새로 만들지 않음)
+GitHub에 이미 .gitignore가 있습니다. 새로 만들지 않고 멈춥니다 → git pull --ff-only
+(종료 코드 1)
+
+[자택 PC] $ git pull --ff-only   (받아 옴)
+
+[자택 PC] $ python tools/gitignore_check.py
+[참고] 원격 비교는 마지막 fetch 기준입니다 — origin/main
+        → 다른 PC의 변경까지 보려면 --fetch 를 붙이세요.
+[정상] .gitignore 있음 · Git이 추적 중
+[정상] 필수 규칙(.env·키·Office 임시 파일 등) 포함
+
+권장 조치: 없음
+(종료 코드 0)
+
+============================================================
+④ 규칙이 두 줄뿐인 기존 .gitignore 보강(--merge)
+============================================================
+
+[노트북] $ python tools/gitignore_check.py
+[정상] .gitignore 있음 · Git이 추적 중
+[경고] 꼭 필요한 규칙이 빠졌습니다 — .env(API 키·비밀번호를 담는 환경 파일), server.pem(인증서·개인키), private.key(개인키), credentials.json(클라우드 인증 파일), ~$report.docx(Office 임시 파일), Thumbs.db(Windows 썸네일 캐시), .venv/x(Python 가상환경)
+        → python tools/gitignore_check.py --merge 로 빠진 규칙만 덧붙이세요.
+
+권장 조치: 빠진 규칙 덧붙이기(--merge) 후 커밋·푸시
+(종료 코드 1)
+
+[노트북] $ python tools/gitignore_check.py --merge --yes
+[정상] .gitignore 있음 · Git이 추적 중
+[경고] 꼭 필요한 규칙이 빠졌습니다 — .env(API 키·비밀번호를 담는 환경 파일), server.pem(인증서·개인키), private.key(개인키), credentials.json(클라우드 인증 파일), ~$report.docx(Office 임시 파일), Thumbs.db(Windows 썸네일 캐시), .venv/x(Python 가상환경)
+        → python tools/gitignore_check.py --merge 로 빠진 규칙만 덧붙이세요.
+
+권장 조치: 빠진 규칙 덧붙이기(--merge) 후 커밋·푸시
+
+── 덧붙일 내용 ──
+# ── gitignore_check.py가 보탠 필수 규칙 ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+~$*
+Thumbs.db
+.venv/
+venv/
+────────────────
+덧붙였습니다: LAB/laptop/old-repo/.gitignore
+
+다음: git add .gitignore → git commit -m "Update .gitignore" → git push  (다른 PC는 git pull 로 받습니다)
+(종료 코드 0)

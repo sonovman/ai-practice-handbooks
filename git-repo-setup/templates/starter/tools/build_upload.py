@@ -19,7 +19,7 @@ STARTER = os.path.dirname(HERE)
 SKILL_SRC = os.path.join(STARTER, ".agents", "skills", "repo-setup")
 UPLOAD = os.path.normpath(os.path.join(STARTER, "..", "upload"))
 NAME = "repo-setup"
-TOOL_FILES = ["repo_doctor.py", "make_commands.py", "practice_lab.py", "test_tools.py"]
+TOOL_FILES = ["repo_doctor.py", "gitignore_check.py", "make_commands.py", "practice_lab.py", "test_tools.py"]
 
 
 def build_tree(dst):

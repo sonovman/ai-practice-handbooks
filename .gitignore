@@ -1,2 +1,15 @@
 __pycache__/
 *.pyc
+
+# ── gitignore_check.py가 보탠 필수 규칙 ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+~$*
+Thumbs.db
+.venv/
+venv/
+node_modules/
