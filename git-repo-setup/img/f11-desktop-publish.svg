@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="GitHub Desktop Publish repository — 원격 생성·연결·최초 push를 한 번에">
+<title>GitHub Desktop Publish repository — 원격 생성·연결·최초 push를 한 번에</title>
+
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="as-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="as-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="as-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="as-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="as-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="as-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker><marker id="as-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="428.5" rx="16" class="bg" stroke-width="1.5"/>
+<rect x="30" y="22" width="700" height="386" rx="14" class="card" stroke-width="1.5"/>
+<rect x="30" y="22" width="700" height="56" rx="14" class="f-gray" stroke-width="0"/>
+<text x="50" y="44" class="xs sub" text-anchor="start">Current repository</text>
+<text x="50" y="64" class="s b" text-anchor="start">document-generator</text>
+<text x="290" y="44" class="xs sub" text-anchor="start">Current branch</text>
+<text x="290" y="64" class="s b" text-anchor="start">main</text>
+<rect x="560" y="32" width="156" height="36" rx="8" class="f-blue" stroke-width="1.6"/>
+<text x="638" y="55" class="s b" text-anchor="middle">⇪ Publish repository</text>
+<text x="54" y="112" class="h" text-anchor="start">Publish repository</text>
+<text x="54" y="136" class="xs sub" text-anchor="start">Name</text>
+<rect x="54" y="144" width="400" height="32" rx="6" class="field" stroke-width="1.2"/>
+<text x="66" y="165" class="s" text-anchor="start">document-generator</text>
+<text x="54" y="204" class="xs sub" text-anchor="start">Description</text>
+<rect x="54" y="212" width="400" height="32" rx="6" class="field" stroke-width="1.2"/>
+<text x="66" y="233" class="s" text-anchor="start">Document generation project</text>
+<rect x="54" y="273" width="16" height="16" rx="4" class="f-green" stroke-width="1.4"/>
+<path d="M57 281 l4 4 l7 -8" class="ln s-green" stroke-width="2.2"/>
+<text x="80" y="286" class="s" text-anchor="start">Keep this code private</text>
+<text x="54" y="306" class="xs sub" text-anchor="start">Organization</text>
+<rect x="54" y="314" width="400" height="32" rx="6" class="field" stroke-width="1.2"/>
+<text x="66" y="335" class="s" text-anchor="start">None ▾</text>
+<rect x="54" y="362" width="400" height="36" rx="8" class="btn" stroke-width="0"/>
+<text x="254.0" y="385.0" class="s btnt" text-anchor="middle">Publish repository</text>
+<rect x="478" y="136" width="236" height="150" rx="10" class="f-blue" stroke-width="1.4"/>
+<text x="492" y="160" class="s b c-blue" text-anchor="start">버튼 하나가 대신하는 일</text>
+<text x="492" y="188" class="s" text-anchor="start">① GitHub에 저장소 생성</text>
+<text x="492" y="212" class="s" text-anchor="start">② origin 연결(remote add)</text>
+<text x="492" y="236" class="s" text-anchor="start">③ 최초 push(-u)</text>
+<text x="492" y="270" class="xs sub" text-anchor="start">체크 = 비공개(Private)</text>
+</svg>

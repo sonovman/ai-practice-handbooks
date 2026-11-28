@@ -1,0 +1,32 @@
+# ── 비밀정보 ─────────────────────────
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.pem
+*.key
+*.pfx
+
+# ── Python ─────────────────────────
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ── 편집기·운영체제 임시 파일 ───────────
+.vscode/
+.idea/
+*.tmp
+*.log
+~$*
+Thumbs.db
+.DS_Store
+
+# ── 산출물·기밀 자료 ──────────────────
+build/
+dist/
+output/
+confidential/
+internal-data/
+client-documents/

@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git과 GitHub — 로컬 저장소 만들고 연결하기</title>
+<meta name="description" content="Git과 GitHub의 차이부터 로컬 저장소를 새로 만들거나 기존 폴더를 전환하고, GitHub에 연결·복제하는 법까지. PowerShell·GitHub Desktop 기준 단계별, 실제로 재현한 오류 해결, 그림 21종, 명령어 생성기·저장소 진단 도구.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .fig { margin: 22px 0 26px; }
+  .fig img { width: 100%; height: auto; display: block; }
+  .fig a { display: block; }
+  .fig figcaption { font-size: 13.5px; color: var(--sub); margin-top: 8px; text-align: center; }
+  .gen { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--surface); margin: 18px 0; }
+  .gen fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  .gen legend, .gen label > span { display: block; font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+  .gen .opts label { display: block; font-size: 15px; margin: 4px 0; cursor: pointer; }
+  .gen .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .gen input[type=text], .gen select { width: 100%; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .gen .err { color: #cf222e; font-size: 14px; min-height: 1.4em; margin: 4px 0 0; }
+  @media (max-width: 640px) { .gen .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 한눈에 — Git과 GitHub</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 저장소와 4단계 구조</a></li>
+      <li><a href="#s4">4. 설치와 첫 설정</a></li>
+      <li><a href="#s5">5. 로컬 저장소 만들기</a></li>
+      <li><a href="#s6">6. GitHub에 연결하기</a></li>
+      <li><a href="#s7">7. 이미 있으면 clone</a></li>
+      <li><a href="#s8">8. GitHub Desktop으로</a></li>
+      <li><a href="#s9">9. 경로·폴더 관리</a></li>
+      <li><a href="#s10">10. 일상 작업·여러 PC</a></li>
+      <li><a href="#s11">11. 원격 설정 바꾸기</a></li>
+      <li><a href="#s12">12. .gitignore·올리지 말 자료</a></li>
+      <li><a href="#s13">13. 동기화 폴더·여러 도구</a></li>
+      <li><a href="#s14">14. 오류 해결 (재현)</a></li>
+      <li><a href="#s15">15. 명령어 생성기·진단 도구</a></li>
+      <li><a href="#s16">16. AI 도구와 함께</a></li>
+      <li><a href="#s17">17. 주의할 점</a></li>
+      <li><a href="#s18">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 37 · 개발 도구</div>
+  <h1>Git과 GitHub — 로컬 저장소 만들고 연결하기</h1>
+  <p class="lead">“Git이랑 GitHub가 같은 거 아니에요?”, “폴더는 어디에 만들어야 하죠?”, “연결했는데 왜 안 올라가요?” Git을 처음 쓰면 명령보다 <strong>구조</strong>에서 길을 잃습니다. 이 편은 Git과 GitHub의 차이부터, 내 PC에 <strong>로컬 저장소를 만드는 세 갈래</strong>(새 폴더 · 기존 폴더 · clone)와 <strong>GitHub에 연결하는 법</strong>, 그리고 경로·여러 PC·오류까지 Windows PowerShell과 GitHub Desktop 기준으로 한 단계씩 정리했습니다. 비밀정보 차단·브랜치·PR은 <a href="../git-github/">22편</a>에서 다룹니다.</p>
+  <div class="meta">
+    <b>독자</b><span>Git·GitHub를 처음 쓰거나, 쓰고는 있지만 폴더·연결 구조가 헷갈리는 실무자 (Windows 기준, macOS도 같은 원리)</span>
+    <b>분량</b><span>읽기 약 35분 · 첫 연결까지 약 15분 · 그림 21종 · 템플릿(저장소 진단 · 명령어 생성 · 로컬 실습장 · 스킬 · 프롬프트 4종 · 시범)</span>
+    <b>판</b><span>1.0 · 2026. 11. 29.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">GitHub에 이미 있으면 <code>clone</code>, 없으면 <code>init → commit</code> 후 <b>빈</b> GitHub 저장소에 <code>remote add → push -u</code> — 그리고 프로젝트마다 진짜 저장소 폴더는 하나만.</p>
+      <p style="opacity:.75;font-size:15px">Git은 내 PC에서 버전을 관리하는 프로그램이고, GitHub는 그 저장소를 인터넷에 두고 함께 쓰는 곳입니다. 둘은 저절로 동기화되지 않습니다. 저장(Save)·커밋(Commit)만으로는 올라가지 않고, push해야 올라가며 pull해야 내려옵니다. 헷갈리는 사고의 대부분은 “지금 내가 어느 폴더(저장소)에 있는가”에서 생깁니다.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 본문의 명령과 오류 메시지 6가지는 작성 환경에서 <b>가짜 GitHub(로컬 bare 저장소)</b>로 실제 실행해 나온 출력입니다(<a href="templates/sample/practice-lab-log.txt">실습 기록</a>). 진단·명령 생성·실습 도구는 시험 17개를 통과했습니다. 설치 경로·인증 방식·PowerShell 인코딩 등 바뀌는 사실은 2026. 11. 29. 공식 문서로 확인했습니다(부록). 유튜브 링크는 제공되지 않았습니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>한눈에 — Git과 GitHub</h2>
+    <p><b>Git</b>은 파일의 변경 이력을 기록하는 <b>분산형 버전 관리 시스템</b>입니다. 2005년 리누스 토르발스가 리눅스 커널 개발을 위해 만든 오픈소스로, 인터넷 없이 내 PC에서 이력 기록·이전 버전 복원·비교·브랜치·병합을 합니다. 코드뿐 아니라 Markdown·HTML·JSON·YAML·SKILL.md 같은 텍스트 문서에도 잘 맞습니다. <b>GitHub</b>는 Git 저장소를 서버에 보관하고 공유·코드 검토·권한·웹 배포(Pages)·자동화(Actions)를 더한 <b>호스팅·협업 플랫폼</b>입니다.</p>
+    <figure class="fig"><a href="img/f01-git-vs-github.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f01-git-vs-github.svg" alt="내 컴퓨터 안에 작업 폴더와 Git 저장소가 있고, Git 저장소와 GitHub 사이를 push와 pull로 주고받는 그림" width="760" height="400" loading="lazy"></a><figcaption>그림 1. Git은 로컬에서 버전을 관리하고, GitHub는 원격 저장소를 제공한다</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>비교</th><th>Git</th><th>GitHub</th></tr></thead>
+      <tbody>
+        <tr><th>본질</th><td>버전 관리 프로그램</td><td>저장소 호스팅·협업 서비스</td></tr>
+        <tr><th>어디서</th><td>내 PC(로컬)</td><td>인터넷 서버(원격)</td></tr>
+        <tr><th>필요한 것</th><td>프로그램 설치 · 계정 불필요</td><td>웹 계정 (원격 작업 때 인터넷)</td></tr>
+        <tr><th>잘하는 일</th><td>커밋·브랜치·병합·되돌리기</td><td>공유·백업·PR 리뷰·권한·Pages·Actions</td></tr>
+        <tr><th>자동화</th><td>Git hooks</td><td>GitHub Actions</td></tr>
+        <tr><th>비슷한 것</th><td>Mercurial, SVN</td><td>GitLab, Bitbucket</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">비유하면 Git은 문서의 <b>결재 대장</b>이고, GitHub는 그 대장을 보관하고 함께 보는 <b>공용 문서고</b>입니다. Git만으로도 버전 관리는 완전히 됩니다. GitHub가 필요해지는 때는 다른 PC나 다른 사람과 주고받을 때입니다.</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <div class="note"><b>① “방법은 세 가지(새 폴더·기존 폴더·clone)” → 다섯 상황으로 가르기</b> — 세 갈래로 시작했지만, 실무에서는 <b>이미 Git 저장소인 폴더를 GitHub에 붙이는 경우</b>(connect)와 <b>지금 설정만 확인하는 경우</b>(inspect)가 자주 나옵니다. 이미 저장소인 폴더에서 init부터 다시 하면 혼란만 커집니다. 그래서 흐름도(15장)에 “이미 Git 저장소인가?”를 넣고, 명령어 생성기도 다섯 상황으로 나눴습니다.</div>
+    <div class="note"><b>② “GitHub에서 README를 만들지 말 것” → 이미 만들었을 때의 해결까지</b> — 로컬에 커밋이 있는데 GitHub 쪽에서 README·.gitignore·라이선스를 켜고 만들면, 서로 무관한 최초 커밋이 두 개 생깁니다. 이때 push는 <code>rejected (fetch first)</code>, pull은 <code>refusing to merge unrelated histories</code>로 막힙니다. 예방법과 함께, 이미 생겼을 때 한 번만 합치는 방법(<code>--allow-unrelated-histories</code>)을 실제 재현 출력으로 실었습니다(14장 ⑤).</div>
+    <div class="note"><b>③ “push 거절 = non-fast-forward” → 메시지가 상황마다 다르다</b> — 직접 재현해 보니, 원격 변경을 아직 받지 않은 상태에서는 <code>(fetch first)</code>로, 받아 둔 뒤에는 <code>(non-fast-forward)</code>로 표시됩니다. <code>git pull --ff-only</code>는 이력이 갈라지면 <code>Not possible to fast-forward</code>로 멈춥니다. 각 메시지와 다음에 할 일을 한 표로 묶었습니다.</div>
+    <div class="note"><b>④ “PowerShell로 README 만들기” → 한글이면 인코딩 주의</b> — Windows PowerShell 5.1의 <code>Set-Content</code>는 기본이 시스템 ANSI 코드페이지이고, <code>&gt;</code> 리디렉션은 UTF-16으로 저장합니다. 영어 한 줄이면 문제없지만 한글을 쓰면 GitHub에서 깨져 보일 수 있습니다. 그래서 <code>-Encoding utf8</code>을 붙이거나, 내용이 있는 파일은 VS Code 같은 편집기로 만드는 쪽을 권합니다(PowerShell 7은 기본이 UTF-8).</div>
+    <div class="note"><b>⑤ “GitHub 비밀번호는 안 된다” → 초보자는 브라우저 로그인 한 번이면 된다</b> — GitHub는 2021년 8월부터 Git 작업에 계정 비밀번호를 받지 않습니다. 대신 Git for Windows에 포함된 <b>Git Credential Manager</b>가 첫 push 때 브라우저 로그인 창을 띄우고, 이후엔 Windows 자격 증명 관리자에 저장해 줍니다. GitHub Desktop은 앱 로그인으로 끝납니다. 토큰을 원격 주소에 직접 넣는 방식(<code>https://토큰@github.com/…</code>)은 유출 위험이 커서 쓰지 않습니다.</div>
+    <div class="note"><b>⑥ “화면 캡처 그림 · 명령어 생성기 예시 화면” → 다시 그린 그림과 실제로 동작하는 도구</b> — 그림은 모두 SVG로 다시 그려 확대해도 선명하고, 어두운 화면 설정에서도 읽히게 했습니다. 생성기는 예시 화면이 아니라 이 페이지에서 바로 쓰는 도구(15장)와 같은 규칙의 <code>make_commands.py</code>로 만들었습니다.</div>
+    <div class="note"><b>⑦ “동기화 폴더 안에 저장소를 두지 말 것” → 이유와 현실적인 타협</b> — OneDrive·Synology Drive 같은 실시간 동기화는 <code>.git</code> 안의 수많은 작은 파일을 파일 단위로 덮어써 저장소가 꼬일 수 있습니다. 가장 안전한 것은 PC마다 동기화 폴더 밖에 clone하고 GitHub로 주고받는 것입니다. 이미 동기화 폴더 안에 두었다면 <b>한 번에 한 PC에서만</b> 열고, 다른 PC는 각자 clone을 씁니다. 진단 도구가 경로로 이를 알려 줍니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>저장소와 4단계 구조</h2>
+    <h3>저장소(Repository)란</h3>
+    <p>저장소는 프로젝트 파일과 함께 <b>커밋·브랜치·설정 같은 버전 관리 정보</b>를 보관하는 단위입니다. 내 PC에 있으면 <b>로컬 저장소</b>(예: <code>D:\GitProjects\sample-project</code>), GitHub 같은 서버에 있으면 <b>원격 저장소</b>(예: <code>example-developer/sample-project</code>)입니다. 폴더를 만든다고 저장소가 되지는 않습니다. <code>git init</code>을 실행하면 숨김 폴더 <code>.git</code>이 생기고, 그때부터 저장소입니다.</p>
+    <figure class="fig"><a href="img/f02-folder-vs-repo.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f02-folder-vs-repo.svg" alt="일반 폴더와 .git 폴더가 있는 Git 저장소를 나란히 비교한 그림" width="760" height="300" loading="lazy"></a><figcaption>그림 2. 일반 폴더와 Git 저장소의 차이는 .git 폴더 하나</figcaption></figure>
+    <figure class="fig"><a href="img/f03-dotgit.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f03-dotgit.svg" alt=".git 폴더 안의 config, HEAD, index, objects, refs, logs, hooks 역할을 설명한 그림" width="760" height="360" loading="lazy"></a><figcaption>그림 3. .git 폴더의 내부 구조 — 직접 고칠 일은 거의 없지만 무엇이 들었는지 알아 두면 사고를 피한다</figcaption></figure>
+    <p class="cap">일반적인 저장소에서 <code>.git</code>을 지우면 파일은 남지만 로컬 이력이 모두 사라집니다. 반대로 <code>.git</code>째 폴더를 통째로 옮기면 이력도 함께 옮겨집니다. Worktree·Submodule 구조에서는 <code>.git</code>이 폴더가 아니라 파일일 수 있으니 임의로 지우거나 옮기지 않습니다.</p>
+    <h3>네 영역 — 저장과 올리기는 다르다</h3>
+    <figure class="fig"><a href="img/f04-four-areas.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f04-four-areas.svg" alt="작업 폴더에서 git add로 스테이징, git commit으로 로컬 저장소, git push로 원격 저장소로 가고 git pull로 내려오는 4단계 그림" width="760" height="520" loading="lazy"></a><figcaption>그림 4. Git의 4단계 — Save · Add · Commit · Push</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>하는 일</th><th>명령</th><th>GitHub에 보이나?</th></tr></thead>
+      <tbody>
+        <tr><th>Save</th><td>편집기에서 파일 저장</td><td>—</td><td>아니요</td></tr>
+        <tr><th>Add</th><td>이번 커밋에 넣을 변경 고르기</td><td><code>git add README.md</code></td><td>아니요</td></tr>
+        <tr><th>Commit</th><td>로컬에 버전 하나로 확정</td><td><code>git commit -m "Update README"</code></td><td>아니요</td></tr>
+        <tr><th>Push</th><td>확정한 커밋을 GitHub로 전송</td><td><code>git push</code></td><td><b>예</b></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>설치와 첫 설정</h2>
+    <ol class="steps">
+      <li><b>Git for Windows 설치</b><a href="https://git-scm.com/install/windows">git-scm.com/install/windows</a>에서 내려받아 기본 옵션으로 설치합니다(2026. 11. 29. 기준 최신 2.56.1). Git Credential Manager가 함께 설치됩니다. 명령으로 설치하려면 <code>winget install --id Git.Git -e --source winget</code>.</li>
+      <li><b>설치 확인</b>새 PowerShell 창을 열고 <code>git --version</code> → <code>git version 2.x.x.windows.1</code>처럼 나오면 됩니다. 이 편의 <code>git init -b main</code>은 2.28 이상에서 동작합니다.</li>
+      <li><b>GitHub Desktop 설치(선택)</b><a href="https://desktop.github.com/">desktop.github.com</a>에서 설치하고 GitHub 계정으로 로그인합니다. 명령어(CLI)와 같은 로컬 저장소를 함께 쓸 수 있으니 둘 다 써도 됩니다.</li>
+      <li><b>작성자 정보 설정</b>커밋에 기록될 이름과 이메일입니다(로그인 정보와는 별개). 아래 명령을 한 번 실행합니다.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>PowerShell — 처음 한 번</span><button class="copy">복사</button></div>
+<pre><code>git config --global user.name "Alex Morgan"
+git config --global user.email "alex@example.com"
+git config --global init.defaultBranch main
+git config --global --list</code></pre>
+</div>
+    <p class="cap">이름·이메일은 가상의 예시입니다. 이메일은 GitHub에 등록한 주소나, 공개하고 싶지 않으면 GitHub가 주는 <code>…@users.noreply.github.com</code> 주소를 씁니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>구분</th><th>Global</th><th>Local</th></tr></thead>
+      <tbody>
+        <tr><th>적용 범위</th><td>이 사용자의 모든 저장소</td><td>그 저장소 하나</td></tr>
+        <tr><th>옵션</th><td><code>--global</code></td><td><code>--local</code> (저장소 안에서)</td></tr>
+        <tr><th>저장 위치</th><td>사용자 폴더의 <code>.gitconfig</code></td><td><code>.git\config</code></td></tr>
+        <tr><th>우선순위</th><td>낮음</td><td>높음 — 겹치면 Local이 이김</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">회사 저장소만 다른 이메일을 쓰려면 그 저장소 안에서 <code>git config --local user.email "jamie@example.com"</code>. 어떤 값이 어느 파일에서 왔는지는 <code>git config --list --show-origin</code>으로 봅니다.</p>
+    <h3>GitHub 인증 — 무엇을 쓸까</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>방식</th><th>설명</th><th>권장</th></tr></thead>
+      <tbody>
+        <tr><th>HTTPS + Git Credential Manager</th><td>첫 push 때 브라우저로 로그인 → Windows 자격 증명 관리자에 저장</td><td>초보자 기본</td></tr>
+        <tr><th>GitHub Desktop 로그인</th><td>앱에서 로그인하면 Desktop 작업은 끝</td><td>초보자 기본</td></tr>
+        <tr><th>HTTPS + 개인 액세스 토큰(PAT)</th><td>비밀번호 대신 토큰 입력. 권한·만료를 좁힌 fine-grained 토큰 권장</td><td>자동화·특수한 경우</td></tr>
+        <tr><th>SSH 키</th><td>공개키를 GitHub에 등록, 주소가 <code>git@github.com:…</code></td><td>익숙해진 뒤</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>로컬 저장소 만들기 — 상황부터 가르기</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>지금 상태</th><th>할 일</th><th>이 편</th></tr></thead>
+      <tbody>
+        <tr><th>아무것도 없음</th><td>새 폴더 → <code>git init</code></td><td>방법 A</td></tr>
+        <tr><th>일반 폴더에 파일이 있음</th><td>그 폴더에서 <code>git init</code></td><td>방법 B</td></tr>
+        <tr><th>GitHub에 이미 저장소가 있음</th><td><code>git clone</code> (init 하지 않음)</td><td>7장</td></tr>
+        <tr><th>이미 Git 저장소(커밋 있음)</th><td>init 생략 → 바로 연결</td><td>6장</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>방법 A — 새 폴더에 새 저장소</h3>
+<div class="code">
+  <div class="head"><span>PowerShell — 한 줄씩 실행</span><button class="copy">복사</button></div>
+<pre><code>mkdir D:\GitProjects\sample-project
+cd D:\GitProjects\sample-project
+git init -b main
+Set-Content -Path README.md -Value "# Sample Project" -Encoding utf8
+git status
+git add README.md
+git commit -m "Initial commit"
+git log --oneline</code></pre>
+</div>
+    <p class="cap"><code>git init</code>은 <code>Initialized empty Git repository in D:/GitProjects/sample-project/.git/</code>를 출력합니다. 마지막 줄까지 하면 최초 버전이 기록된 상태이고, 아직 GitHub와는 연결되지 않았습니다. 변경을 한꺼번에 담으려면 <code>git add .</code>(현재 폴더의 모든 변경)를 씁니다.</p>
+
+    <h3>방법 B — 기존 폴더를 저장소로 전환</h3>
+    <p>파일을 옮기거나 지울 필요가 없습니다. <code>.git</code>만 추가됩니다. 다만 <b>그 폴더의 위·아래에 다른 저장소가 없는지</b>, 그리고 <b>올리면 안 되는 파일</b>(.env·키·고객자료)이 없는지 먼저 봅니다(12장).</p>
+    <figure class="fig"><a href="img/f05-init-existing.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f05-init-existing.svg" alt="research-tool 폴더에서 git init 전후 비교, 이후에는 .git만 새로 생긴 그림" width="760" height="290" loading="lazy"></a><figcaption>그림 5. 기존 폴더에서 git init — 파일은 그대로, .git만 추가</figcaption></figure>
+<div class="code">
+  <div class="head"><span>PowerShell</span><button class="copy">복사</button></div>
+<pre><code>cd D:\ExistingProjects\research-tool
+git rev-parse --is-inside-work-tree   # 'true'면 이미 저장소 → init 하지 말고 6장으로
+git init -b main
+git status                            # 올라갈 목록 확인, 필요하면 .gitignore 먼저
+git add .
+git diff --cached --stat              # 스테이징된 파일 한 번 더 확인
+git commit -m "Initial commit of research tool"</code></pre>
+</div>
+
+    <h3>저장소 확인 — 운영체제에 등록할 필요는 없다</h3>
+    <p>Git에는 PC 안의 저장소를 모아 등록하는 중앙 목록이 없습니다. 폴더마다 <code>.git</code>이 있으면 각자 독립된 저장소이고, 커밋·브랜치·원격 주소도 따로입니다.</p>
+    <figure class="fig"><a href="img/f06-parent-repos.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f06-parent-repos.svg" alt="D:\GitProjects 상위 폴더 아래 sample-project, research-tool, web-handbook이 각각 .git을 가진 독립 저장소인 그림" width="760" height="360" loading="lazy"></a><figcaption>그림 6. 상위 관리 폴더(GitProjects)는 일반 폴더, 그 아래 프로젝트가 각각 저장소</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>확인하고 싶은 것</th><th>명령</th><th>예시 출력</th></tr></thead>
+      <tbody>
+        <tr><th>여기가 저장소 안인가</th><td><code>git rev-parse --is-inside-work-tree</code></td><td><code>true</code> (아니면 <code>fatal: not a git repository</code>)</td></tr>
+        <tr><th>진짜 저장소 루트</th><td><code>git rev-parse --show-toplevel</code></td><td><code>D:/GitProjects/sample-project</code></td></tr>
+        <tr><th>.git 위치</th><td><code>git rev-parse --absolute-git-dir</code></td><td><code>D:/GitProjects/sample-project/.git</code></td></tr>
+        <tr><th>숨김 폴더 보기</th><td><code>Get-ChildItem -Force</code></td><td><code>.git</code>이 목록에 보임</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">파일 탐색기에서는 <b>보기 → 표시 → 숨긴 항목</b>을 켜면 <code>.git</code>이 보입니다. 한 번에 점검하려면 15장의 <code>repo_doctor.py</code>를 씁니다.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>GitHub에 연결하기</h2>
+    <ol class="steps">
+      <li><b>로컬 저장소와 첫 커밋</b>5장 방법 A·B를 마칩니다. 커밋이 하나도 없으면 push할 것이 없습니다.</li>
+      <li><b>GitHub에 빈 저장소 만들기</b><a href="https://github.com/new">github.com/new</a> → Owner·Repository name 입력 → Visibility는 처음엔 <b>Private</b> → README·.gitignore·license는 <b>모두 끈 채</b> Create.</li>
+      <li><b>원격 주소 등록</b><code>git remote add origin &lt;주소&gt;</code> — 주소를 등록할 뿐 아직 아무것도 전송되지 않습니다.</li>
+      <li><b>최초 push</b><code>git push -u origin main</code> — 첫 push 때 브라우저 로그인 창이 뜨면 로그인합니다.</li>
+      <li><b>이후</b><code>git push</code> / <code>git pull</code>만으로 주고받습니다.</li>
+    </ol>
+    <figure class="fig"><a href="img/f07-github-new-repo.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f07-github-new-repo.svg" alt="GitHub 새 저장소 만들기 화면 개념도. Private을 선택하고 Add README, Add .gitignore, Add license를 모두 끈 상태" width="760" height="560" loading="lazy"></a><figcaption>그림 7. GitHub 새 저장소 화면(개념도) — 로컬에 커밋이 있으면 초기 파일을 모두 끄고 만든다</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Public</th><th>Private</th></tr></thead>
+      <tbody>
+        <tr><th>누가 보나</th><td>누구나(검색엔진 포함)</td><td>권한을 준 사람만</td></tr>
+        <tr><th>맞는 용도</th><td>공개 소프트웨어·공개 문서·Pages</td><td>개인·사내 프로젝트, 공개 여부 미정</td></tr>
+      </tbody>
+    </table></div>
+    <h3>주소 형식 — HTTPS와 SSH</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>방식</th><th>주소</th><th>인증</th><th>초보자</th></tr></thead>
+      <tbody>
+        <tr><th>HTTPS</th><td><code>https://github.com/example-developer/sample-project.git</code></td><td>브라우저 로그인(GCM)·토큰</td><td>쉬움 — 이 편 기준</td></tr>
+        <tr><th>SSH</th><td><code>git@github.com:example-developer/sample-project.git</code></td><td>SSH 키 등록</td><td>키 설정이 한 단계 더</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>PowerShell — 연결과 최초 push</span><button class="copy">복사</button></div>
+<pre><code>cd D:\GitProjects\sample-project
+git remote add origin https://github.com/example-developer/sample-project.git
+git remote -v
+git push -u origin main
+git branch -vv</code></pre>
+</div>
+<div class="code">
+  <div class="head"><span>실제 출력 (실습 기록에서 발췌)</span><button class="copy">복사</button></div>
+<pre><code>$ git remote -v
+origin  https://github.com/example-developer/sample-project.git (fetch)
+origin  https://github.com/example-developer/sample-project.git (push)
+$ git push -u origin main
+branch 'main' set up to track 'origin/main'.
+ * [new branch]      main -> main
+$ git branch -vv
+* main df6ae04 [origin/main] Initial commit</code></pre>
+</div>
+    <div class="tbl"><table>
+      <thead><tr><th>명령 요소</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th><code>origin</code></th><td>원격 주소의 <b>별칭</b>. 관례일 뿐 예약어는 아님(<code>cloud</code> 등 다른 이름도 가능)</td></tr>
+        <tr><th><code>-u</code></th><td>로컬 <code>main</code>이 <code>origin/main</code>을 <b>추적</b>하게 설정. 이후 <code>git push</code>·<code>git pull</code>만 써도 됨</td></tr>
+        <tr><th><code>main</code></th><td>보낼 브랜치 이름. 예전 Git으로 만든 저장소가 <code>master</code>라면 <code>git branch -M main</code>으로 맞춤</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="fig"><a href="img/f08-linked.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f08-linked.svg" alt="로컬 Git 저장소의 main이 origin/main을 추적하며 GitHub 저장소와 push, pull로 연결된 그림" width="760" height="420" loading="lazy"></a><figcaption>그림 8. 연결이 끝난 상태 — 자동 동기화가 아니라, 명령할 때만 주고받는다</figcaption></figure>
+    <p class="cap">GitHub CLI(<code>gh</code>)를 쓰면 저장소 생성·연결·push를 한 줄로도 할 수 있습니다: <code>gh repo create sample-project --private --source=. --remote=origin --push</code>. 처음에는 위의 단계별 방식으로 구조를 익히는 편이 낫습니다.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>이미 GitHub에 있으면 clone</h2>
+    <p>GitHub에 저장소가 이미 있으면 <code>git init</code>이 아니라 <code>git clone</code>입니다. clone은 파일·전체 커밋 이력·원격 브랜치 정보를 받고, <code>origin</code> 등록과 기본 브랜치 추적까지 해 줍니다. 그래서 clone 뒤에 <code>init</code>이나 <code>remote add</code>를 다시 하지 않습니다.</p>
+<div class="code">
+  <div class="head"><span>PowerShell</span><button class="copy">복사</button></div>
+<pre><code>cd D:\GitProjects
+git clone https://github.com/example-developer/web-handbook.git
+# → D:\GitProjects\web-handbook 이 만들어짐
+
+# 로컬 폴더 이름을 직접 정하려면(대상 폴더는 없거나 비어 있어야 함)
+git clone https://github.com/example-developer/web-handbook.git D:\MyHandbooks</code></pre>
+</div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>git clone</th><th>Download ZIP</th></tr></thead>
+      <tbody>
+        <tr><th>파일</th><td>받음</td><td>받음</td></tr>
+        <tr><th>커밋 이력·.git</th><td>포함</td><td>없음</td></tr>
+        <tr><th>원격 연결</th><td>자동(origin)</td><td>없음</td></tr>
+        <tr><th>push·pull</th><td>바로 가능</td><td>따로 init·연결해야 함(권하지 않음)</td></tr>
+        <tr><th>용도</th><td>계속 고치고 올릴 때</td><td>특정 시점 파일만 쓸 때</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>GitHub Desktop으로 같은 일 하기</h2>
+    <p>File 메뉴의 세 항목만 구분하면 됩니다. 저장소 폴더를 Desktop 창에 끌어다 놓아도 추가됩니다.</p>
+    <figure class="fig"><a href="img/f09-desktop-menu.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f09-desktop-menu.svg" alt="GitHub Desktop File 메뉴의 New repository, Add local repository, Clone repository와 단축키" width="760" height="270" loading="lazy"></a><figcaption>그림 9. File 메뉴의 세 가지 — 만들기 · 추가하기 · 복제하기</figcaption></figure>
+    <h3>새 저장소 — Local path는 ‘상위 폴더’</h3>
+    <figure class="fig"><a href="img/f10-desktop-new.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f10-desktop-new.svg" alt="GitHub Desktop 새 저장소 화면. Name은 document-generator, Local path는 D:\GitProjects, 만들어질 위치는 D:\GitProjects\document-generator" width="760" height="470" loading="lazy"></a><figcaption>그림 10. New repository — Local path 아래에 Name 폴더가 새로 생긴다</figcaption></figure>
+    <h3>기존 로컬 저장소 추가</h3>
+    <p><b>File → Add local repository → Choose…</b>에서 <code>.git</code>이 <b>실제로 있는 프로젝트 폴더</b>(예: <code>D:\GitProjects\research-tool</code>)를 고르고 Add repository. 이것은 Desktop의 관리 목록에 올리는 것일 뿐, GitHub에 업로드하는 것이 아닙니다. 고른 폴더가 저장소가 아니면 Desktop이 “여기에 저장소를 만들까요?”라고 묻습니다 — 상위 폴더를 잘못 고른 것은 아닌지 먼저 확인하세요.</p>
+    <h3>GitHub에 처음 올리기 — Publish</h3>
+    <figure class="fig"><a href="img/f11-desktop-publish.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f11-desktop-publish.svg" alt="GitHub Desktop Publish repository 화면. Keep this code private 체크, 버튼 하나가 저장소 생성, origin 연결, 최초 push를 대신함" width="760" height="430" loading="lazy"></a><figcaption>그림 11. Publish repository — 원격 생성·연결·최초 push를 한 번에</figcaption></figure>
+    <h3>GitHub 저장소 받기 — Clone</h3>
+    <figure class="fig"><a href="img/f12-desktop-clone.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f12-desktop-clone.svg" alt="GitHub Desktop Clone 화면. URL 탭에 저장소 주소, Local path에 최종 폴더 D:\GitProjects\web-handbook" width="760" height="300" loading="lazy"></a><figcaption>그림 12. Clone repository — Local path가 ‘최종 폴더’인지 끝까지 확인</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>명령어(CLI)</th><th>GitHub Desktop</th></tr></thead>
+      <tbody>
+        <tr><th><code>git init</code></th><td>File → New repository</td></tr>
+        <tr><th>기존 저장소 열기</th><td>File → Add local repository</td></tr>
+        <tr><th><code>git clone</code></th><td>File → Clone repository</td></tr>
+        <tr><th><code>git status</code> · <code>git add</code></th><td>Changes 탭(체크박스로 고르기)</td></tr>
+        <tr><th><code>git commit</code></th><td>Summary 입력 → Commit to main</td></tr>
+        <tr><th>원격 생성 + <code>remote add</code> + <code>push -u</code></th><td>Publish repository</td></tr>
+        <tr><th><code>git push</code> · <code>git pull</code> · <code>git fetch</code></th><td>Push origin · Pull origin · Fetch origin</td></tr>
+        <tr><th><code>git log</code></th><td>History 탭</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>경로·폴더 관리</h2>
+    <p><code>D:\GitProjects</code> 같은 상위 관리 폴더 자체는 저장소일 필요가 없습니다(그림 6). 문제는 clone 경로를 잘못 지정해 <b>같은 이름 폴더가 한 겹 더</b> 생길 때입니다.</p>
+    <figure class="fig"><a href="img/f13-nested.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f13-nested.svg" alt="권장 구조는 GitProjects 아래 web-handbook이 바로 저장소, 중복 구조는 바깥 web-handbook에는 .git이 없고 안쪽 web-handbook이 진짜 저장소" width="760" height="330" loading="lazy"></a><figcaption>그림 13. 권장 구조와 중복 구조 — 중복 구조에서는 바깥 폴더를 고쳐도 Git이 모른다</figcaption></figure>
+    <p>실습에서 바깥 <code>web-handbook\README.md</code>를 고친 뒤 안쪽 저장소에서 <code>git status</code>를 보면 아무 변경도 없고, 바깥 폴더에서 실행하면 <code>fatal: not a git repository</code>가 나옵니다. 지금 작업 중인 진짜 저장소는 이렇게 확인합니다.</p>
+    <ul>
+      <li><b>GitHub Desktop</b> — Repository → <b>Show in Explorer</b>(Ctrl+Shift+F)로 Desktop이 보고 있는 실제 폴더를 엽니다.</li>
+      <li><b>터미널</b> — <code>git rev-parse --show-toplevel</code>의 출력이 진짜 저장소 루트입니다.</li>
+    </ul>
+    <h3>저장소 폴더 옮기기</h3>
+    <figure class="fig"><a href="img/f14-move.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f14-move.svg" alt="D:\GitProjects\sample-project를 .git 포함 통째로 E:\Development로 옮겨도 GitHub 원격 주소는 그대로" width="760" height="250" loading="lazy"></a><figcaption>그림 14. .git째 통째로 옮기면 이력도 따라가고, 원격 주소는 바뀌지 않는다</figcaption></figure>
+    <ol class="steps">
+      <li><b>프로그램 닫기</b>GitHub Desktop·VS Code·에이전트처럼 그 폴더를 연 프로그램을 닫습니다.</li>
+      <li><b>통째로 이동</b><code>.git</code>을 포함한 프로젝트 폴더 전체를 새 위치로 옮깁니다.</li>
+      <li><b>다시 연결</b>Desktop에서 저장소를 열면 “찾을 수 없음”이 뜨는데, <b>Locate…</b>로 새 위치를 지정하거나 목록에서 지우고 Add local repository로 다시 추가합니다.</li>
+    </ol>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>일상 작업과 여러 PC</h2>
+    <figure class="fig"><a href="img/f15-fetch-pull.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f15-fetch-pull.svg" alt="작업 폴더에서 로컬 저장소로 add와 commit, 원격으로 push, 원격에서 로컬로 fetch, pull은 fetch와 통합" width="760" height="360" loading="lazy"></a><figcaption>그림 15. fetch는 가져오기만, pull은 가져와서 내 작업에 통합</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>git add</code></th><td>다음 커밋에 넣을 변경 고르기</td></tr>
+        <tr><th><code>git commit</code></th><td>로컬에 버전 하나 기록</td></tr>
+        <tr><th><code>git push</code></th><td>로컬 커밋을 원격으로 전송</td></tr>
+        <tr><th><code>git fetch</code></th><td>원격의 새 이력만 가져옴 — 내 파일은 그대로</td></tr>
+        <tr><th><code>git pull</code></th><td>fetch + 현재 브랜치에 통합(fast-forward·merge·rebase 중 설정대로)</td></tr>
+        <tr><th><code>git clone</code></th><td>저장소를 처음 통째로 복제</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>매일의 순서</span><button class="copy">복사</button></div>
+<pre><code>cd D:\GitProjects\sample-project
+git status              # 시작 전 깨끗한지
+git pull --ff-only      # 원격 최신 받기(갈라졌으면 멈춤)
+# … 파일 수정·저장 …
+git status
+git diff                # 무엇을 바꿨나
+git add .
+git diff --cached       # 무엇을 커밋하나
+git commit -m "Update project documents"
+git push</code></pre>
+</div>
+    <p class="cap"><code>--ff-only</code>는 이력이 갈라져 병합이 필요하면 멈춥니다. 의도치 않은 병합 커밋을 막는 안전장치이고, 멈추면 14장 ④대로 확인한 뒤 merge나 rebase를 고릅니다. 실습에서 다른 PC가 올린 커밋이 있을 때 <code>git fetch</code> 후 <code>git status -sb</code>는 <code>## main...origin/main [behind 1]</code>을 보여 줬습니다(받을 커밋 1개).</p>
+    <figure class="fig"><a href="img/f16-multi-pc.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f16-multi-pc.svg" alt="GitHub 저장소 하나를 사무실 PC, 자택 PC, 노트북이 각자 다른 경로에 clone해 push와 pull로 공유" width="760" height="440" loading="lazy"></a><figcaption>그림 16. 여러 PC — 각자 clone, 시작할 때 pull · 끝낼 때 commit + push</figcaption></figure>
+    <p class="cap">PC마다 경로가 달라도 됩니다(사무실 <code>D:\GitProjects\…</code>, 자택 <code>E:\Development\…</code>, 노트북 <code>C:\Projects\…</code>). 같은 파일을 두 곳에서 따로 고치면 병합 충돌이 날 수 있으니 습관이 중요합니다. 충돌 해결은 <a href="../git-github/#s6">22편 6장</a>을 보세요.</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>원격 설정 바꾸기</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>하고 싶은 것</th><th>명령</th><th>알아 둘 점</th></tr></thead>
+      <tbody>
+        <tr><th>주소 보기</th><td><code>git remote -v</code> · <code>git remote get-url origin</code></td><td>—</td></tr>
+        <tr><th>주소 바꾸기</th><td><code>git remote set-url origin https://github.com/example-developer/new-project.git</code></td><td>바꾸기만으로 옛 저장소 파일이 지워지거나 새 저장소로 올라가지 않음. 새 저장소에 이력이 있으면 push 전에 확인</td></tr>
+        <tr><th>연결 끊기</th><td><code>git remote remove origin</code></td><td>로컬 파일·커밋, GitHub 저장소 모두 그대로</td></tr>
+        <tr><th>원격 추가</th><td><code>git remote add backup https://github.com/example-backup/sample-project.git</code></td><td>저장소 하나에 원격 여럿 가능</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="fig"><a href="img/f17-multi-remote.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f17-multi-remote.svg" alt="로컬 저장소 하나가 origin인 GitHub A와 backup인 GitHub B 두 원격으로 각각 push" width="760" height="320" loading="lazy"></a><figcaption>그림 17. 원격 여러 개 — <code>git push origin main</code> · <code>git push backup main</code></figcaption></figure>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">12</span>.gitignore와 올리지 말 자료</h2>
+    <p><code>.gitignore</code>는 <b>아직 추적하지 않는</b> 파일을 Git이 무시하도록 하는 규칙 파일입니다. 저장소 루트에 두고, 이 파일 자체는 올립니다. 템플릿의 <a href="templates/starter/gitignore-template.txt">gitignore-template.txt</a>를 복사해 <code>.gitignore</code>로 이름을 바꿔 쓰면 됩니다.</p>
+    <figure class="fig"><a href="img/f18-gitignore.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f18-gitignore.svg" alt="analysis-agent 저장소에서 SKILL.md, README.md, main.py, templates는 관리 대상, .env, confidential, output은 제외" width="760" height="330" loading="lazy"></a><figcaption>그림 18. 관리 대상과 제외 대상</figcaption></figure>
+<div class="code">
+  <div class="head"><span>.gitignore 핵심만</span><button class="copy">복사</button></div>
+<pre><code># 비밀정보
+.env
+.env.*
+!.env.example
+credentials.json
+*.pem
+*.key
+# Python · 임시 파일
+__pycache__/
+.venv/
+*.log
+~$*
+Thumbs.db
+# 산출물 · 기밀
+output/
+confidential/
+client-documents/</code></pre>
+</div>
+    <h3>이미 추적 중인 파일은 .gitignore로 안 빠진다</h3>
+    <p>실습에서 <code>.env</code>를 커밋한 뒤 <code>.gitignore</code>에 넣어도 계속 추적됐습니다. 추적만 멈추려면 아래처럼 합니다. 로컬 파일은 남습니다.</p>
+<div class="code">
+  <div class="head"><span>PowerShell</span><button class="copy">복사</button></div>
+<pre><code>git rm --cached .env
+git add .gitignore
+git commit -m "Stop tracking .env"</code></pre>
+</div>
+    <p class="cap">과거 커밋에는 그대로 남습니다(<code>git log -- .env</code>로 보임). 진짜 키였다면 <b>먼저 폐기·재발급</b>하고 이력 정리는 <a href="../git-github/#s8">22편 8장</a>을 따릅니다. 올리기 전 비밀정보 점검 도구도 22편에 있습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>GitHub에 두기 좋은 자료</th><th>따로 보안 관리할 자료</th></tr></thead>
+      <tbody>
+        <tr><td>공개 가능한 코드·Markdown 문서</td><td>API 키·비밀번호·토큰</td></tr>
+        <tr><td>일반 프롬프트·SKILL.md·템플릿</td><td>개인정보·고객 자료·계약서</td></tr>
+        <tr><td>공개 문헌 기반 예제·분석 스크립트</td><td>미공개 발명·영업비밀·내부 데이터</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Private 저장소라고 해서 기밀을 올려도 된다는 뜻은 아닙니다. 조직 보안 정책·비밀유지 계약·개인정보 규정이 우선입니다.</p>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h2><span class="no">13</span>동기화 폴더·여러 도구</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>OneDrive·Dropbox·Google Drive·Synology Drive</th><th>Git·GitHub</th></tr></thead>
+      <tbody>
+        <tr><th>목적</th><td>파일 보관·백업·동기화</td><td>버전 관리·협업</td></tr>
+        <tr><th>방식</th><td>대체로 자동·실시간</td><td>push·pull할 때만</td></tr>
+        <tr><th>기록 단위</th><td>파일</td><td>커밋(변경 이유 메시지 포함)</td></tr>
+        <tr><th>브랜치·병합</th><td>거의 없음</td><td>핵심 기능</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="fig"><a href="img/f19-cloud-split.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f19-cloud-split.svg" alt="D:\GitProjects는 GitHub로 버전 관리, D:\CloudDrive는 동기화 서비스로 문서 보관과 백업" width="760" height="300" loading="lazy"></a><figcaption>그림 19. 저장소 영역과 동기화 영역을 나누면 가장 안전하다</figcaption></figure>
+    <p class="cap">실시간 동기화 폴더 안에서 두 PC가 같은 저장소를 동시에 열면 <code>.git</code> 안의 파일이 서로 덮어써져 저장소가 꼬일 수 있습니다. 부득이 동기화 폴더 안에 둔다면 한 번에 한 PC에서만 작업하고, 다른 PC는 동기화 폴더 밖에 각자 clone해 GitHub로 주고받습니다.</p>
+    <figure class="fig"><a href="img/f20-tools-share.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f20-tools-share.svg" alt="GitHub와 연결된 하나의 로컬 저장소를 GitHub Desktop, VS Code, AI 에이전트가 함께 사용" width="760" height="450" loading="lazy"></a><figcaption>그림 20. 도구마다 따로 clone하지 않는다 — 같은 폴더를 함께 쓴다</figcaption></figure>
+    <p class="cap">VS Code에서 고친 파일은 GitHub Desktop의 Changes에 바로 보이고, Desktop에서 커밋·push하면 VS Code에서 다시 할 필요가 없습니다. 다만 두 도구가 동시에 git 명령을 실행하면 <code>index.lock</code> 오류가 날 수 있으니, 한쪽 작업이 끝난 뒤 다른 쪽을 씁니다.</p>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <h2><span class="no">14</span>오류 해결 — 실제로 재현한 메시지</h2>
+    <p>아래 메시지는 모두 작성 환경에서 일부러 일으켜 받은 출력입니다(<a href="templates/sample/practice-lab-log.txt">전체 기록</a>). 공통 원칙은 하나입니다 — <b>오류가 나면 다음 명령으로 넘어가지 말고</b> <code>git status</code>부터 봅니다.</p>
+    <h3>① fatal: not a git repository</h3>
+<div class="code">
+  <div class="head"><span>재현</span><button class="copy">복사</button></div>
+<pre><code>$ git status
+fatal: not a git repository (or any of the parent directories): .git</code></pre>
+</div>
+    <p class="cap">저장소가 아닌 폴더(상위 관리 폴더, 중복 구조의 바깥 폴더 포함)에서 실행했습니다. 진짜 저장소로 이동합니다. 새로 시작하는 폴더일 때만 <code>git init</code>.</p>
+    <h3>② error: remote origin already exists.</h3>
+    <p class="cap">origin이 이미 등록돼 있습니다. <code>git remote -v</code>로 확인하고, 주소를 바꿔야 할 때만 <code>git remote set-url origin &lt;주소&gt;</code>. clone한 저장소에는 origin이 이미 있습니다.</p>
+    <h3>③ error: src refspec main does not match any</h3>
+<div class="code">
+  <div class="head"><span>재현 — 커밋 없이 push</span><button class="copy">복사</button></div>
+<pre><code>$ git push -u origin main
+error: src refspec main does not match any
+error: failed to push some refs to '…/empty-project.git'</code></pre>
+</div>
+    <p class="cap">커밋이 하나도 없거나 브랜치 이름이 main이 아닙니다. <code>git status</code>·<code>git branch --show-current</code>로 확인 → <code>git add .</code> → <code>git commit -m "Initial commit"</code> → 다시 push. 이름이 <code>master</code>면 <code>git branch -M main</code>.</p>
+    <h3>④ ! [rejected] … (fetch first) / (non-fast-forward)</h3>
+<div class="code">
+  <div class="head"><span>재현 — 두 PC가 따로 고친 경우</span><button class="copy">복사</button></div>
+<pre><code>$ git push
+ ! [rejected]        main -> main (fetch first)
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. …
+$ git pull --ff-only
+fatal: Not possible to fast-forward, aborting.
+$ git log --oneline --graph --all
+* f2ea423 Edit at office
+| * c280323 Edit at home
+|/
+* 267af9d Add notes from home PC</code></pre>
+</div>
+    <p class="cap">원격에 내가 없는 커밋이 있습니다. 원격만 앞서 있으면 <code>git pull --ff-only</code> → <code>git push</code>로 끝납니다. 위처럼 <b>갈라졌다면</b> <code>git pull --no-rebase</code>(병합 커밋을 만듦) 또는 <code>git pull --rebase</code>(내 커밋을 위로 다시 쌓음) 중 고릅니다. 실습에서는 서로 다른 파일이라 merge가 바로 됐습니다. <b><code>git push --force</code>로 덮어쓰지 않습니다</b> — 다른 PC·다른 사람의 작업이 사라질 수 있습니다.</p>
+    <h3>⑤ fatal: refusing to merge unrelated histories</h3>
+<div class="code">
+  <div class="head"><span>재현 — GitHub에서 README를 만든 저장소에 연결</span><button class="copy">복사</button></div>
+<pre><code>$ git push -u origin main
+ ! [rejected]        main -> main (fetch first)
+$ git pull origin main --no-rebase
+fatal: refusing to merge unrelated histories
+$ git pull origin main --no-rebase --allow-unrelated-histories
+Merge made by the 'ort' strategy.
+ README.md | 1 +
+$ git push -u origin main
+branch 'main' set up to track 'origin/main'.</code></pre>
+</div>
+    <p class="cap">로컬과 GitHub가 각자 따로 최초 커밋을 만들었습니다. 예방은 6장대로 <b>빈 저장소</b>로 만드는 것. 이미 생겼다면 GitHub 쪽 파일(README 등)이 무엇인지 확인한 뒤 위처럼 <b>한 번만</b> 합칩니다. 같은 이름 파일이 양쪽에 있으면 충돌이 나니 그때는 내용을 골라 정리합니다.</p>
+    <h3>⑥ 중복 폴더 — 오류는 없는데 변경이 안 보인다</h3>
+    <p class="cap">9장 그림 13의 상황입니다. 바깥 폴더에서 고친 파일은 안쪽 저장소가 모릅니다. <code>git rev-parse --show-toplevel</code>로 진짜 루트를 확인하고 거기서만 작업합니다. 진단 도구가 “중복 폴더 구조로 보입니다”로 알려 줍니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>그 밖의 메시지</th><th>원인 → 조치</th></tr></thead>
+      <tbody>
+        <tr><th><code>remote: Support for password authentication was removed</code></th><td>GitHub 계정 비밀번호로 HTTPS 인증 시도 → 브라우저 로그인(GCM)·Desktop 로그인·토큰·SSH 키</td></tr>
+        <tr><th><code>destination path '…' already exists and is not an empty directory</code></th><td>clone 대상 폴더가 비어 있지 않음 → 다른 경로나 빈 폴더 지정</td></tr>
+        <tr><th><code>Unable to create '…/.git/index.lock': File exists</code></th><td>다른 프로그램이 git 작업 중이거나 비정상 종료 → 다른 도구를 닫고 다시. 아무것도 실행 중이 아닐 때만 lock 파일 삭제</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 15 -->
+  <section id="s15">
+    <h2><span class="no">15</span>명령어 생성기와 진단 도구</h2>
+    <figure class="fig"><a href="img/f21-decision.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/f21-decision.svg" alt="시작 → GitHub에 저장소가 있으면 git clone, 없으면 로컬 프로젝트 유무와 이미 Git 저장소인지에 따라 새 폴더 git init, 기존 폴더 git init, init 생략으로 나뉘고 첫 커밋 후 빈 GitHub 저장소에 remote add와 push -u" width="760" height="640" loading="lazy"></a><figcaption>그림 21. 상황별 저장소 구축 의사결정 흐름도</figcaption></figure>
+    <h3>명령어 생성기 (이 페이지에서 바로)</h3>
+    <p>상황과 값을 고르면 한 줄씩 실행할 명령을 만들어 줍니다. <b>명령을 실행하지도, 내 저장소를 검사하지도 않습니다.</b> 값은 이 브라우저 안에서만 쓰입니다.</p>
+    <div class="gen" id="gen">
+      <fieldset>
+        <legend>상황</legend>
+        <div class="opts">
+          <label><input type="radio" name="sc" value="new" checked> 새 폴더에 저장소를 만들고 GitHub에 연결</label>
+          <label><input type="radio" name="sc" value="existing"> 기존 일반 폴더를 저장소로 전환하고 연결</label>
+          <label><input type="radio" name="sc" value="connect"> 이미 Git 저장소인 폴더를 GitHub에 연결</label>
+          <label><input type="radio" name="sc" value="clone"> GitHub에 있는 저장소를 내 PC로 복제</label>
+          <label><input type="radio" name="sc" value="inspect"> 현재 저장소 설정 확인(바꾸지 않음)</label>
+        </div>
+      </fieldset>
+      <label><span>로컬 저장소의 최종 경로</span><input type="text" id="g-path" value="D:\GitProjects\sample-project"></label>
+      <div class="row" style="margin-top:12px">
+        <label><span>GitHub 계정(또는 조직)</span><input type="text" id="g-owner" value="example-developer"></label>
+        <label><span>저장소 이름</span><input type="text" id="g-repo" value="sample-project"></label>
+      </div>
+      <div class="row">
+        <label><span>브랜치</span><input type="text" id="g-branch" value="main"></label>
+        <label><span>연결 방식 · 셸</span>
+          <select id="g-opt">
+            <option value="https|powershell">HTTPS · Windows PowerShell</option>
+            <option value="ssh|powershell">SSH · Windows PowerShell</option>
+            <option value="https|bash">HTTPS · macOS/Linux/Git Bash</option>
+            <option value="ssh|bash">SSH · macOS/Linux/Git Bash</option>
+          </select>
+        </label>
+      </div>
+      <p class="err" id="g-err"></p>
+<div class="code" style="margin:6px 0 0">
+  <div class="head"><span id="g-title">명령</span><button class="copy">복사</button></div>
+<pre><code id="g-out"></code></pre>
+</div>
+    </div>
+    <p class="cap">같은 규칙의 명령줄 도구도 있습니다: <code>python tools/make_commands.py new --path D:\GitProjects\sample-project --owner example-developer --repo sample-project</code> (<a href="templates/sample/commands-new.ps1.txt">출력 예</a>).</p>
+
+    <h3>저장소 진단 — repo_doctor.py</h3>
+    <p>폴더 하나를 주면 <b>저장소 여부 · 진짜 루트 · 최초 커밋 · origin · 추적 관계 · 중복 폴더 · 저장소 안의 저장소 · 민감 파일 · 동기화 폴더 위치 · 원격 주소에 박힌 토큰</b>을 한 번에 봅니다. 읽기만 하고 아무것도 바꾸지 않으며, 네트워크도 쓰지 않습니다(<code>--fetch</code>를 줄 때만 <code>git fetch</code>).</p>
+<div class="code">
+  <div class="head"><span>터미널 (추가 설치 없음 · Python 3)</span><button class="copy">복사</button></div>
+<pre><code>python tools/repo_doctor.py D:\GitProjects\sample-project
+python tools/repo_doctor.py D:\GitProjects --report work/doctor.md
+python tools/practice_lab.py --out work/lab.txt     # GitHub 없이 전 과정 연습
+# 종료 코드 0 이상 없음 · 1 경고 · 2 실패</code></pre>
+</div>
+    <div class="tbl"><table>
+      <thead><tr><th>시범 대상</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>연결을 마친 저장소</td><td><b>이상 없음</b> — 루트·origin·추적 관계 정상, “아직 올리지 않은 커밋 2” 참고 표시 (<a href="templates/sample/doctor-sample-project.md">보고서</a>)</td></tr>
+        <tr><td>중복 구조의 바깥 폴더</td><td><b>경고</b> — “바깥 web-handbook에는 .git이 없고 안쪽이 진짜 저장소” (<a href="templates/sample/doctor-duplicate-outer.md">보고서</a>)</td></tr>
+        <tr><td>상위 관리 폴더</td><td><b>참고</b> — 저장소가 아니며 하위 저장소 4개 나열 (<a href="templates/sample/doctor-parent-folder.md">보고서</a>)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 16 -->
+  <section id="s16">
+    <h2><span class="no">16</span>AI 도구와 함께</h2>
+    <p>저장소 구조를 알고 나면 에이전트에게 말로 맡겨도 안전합니다. 핵심은 <b>먼저 진단, 바꾸기 전 승인, 한 줄씩</b>입니다. 템플릿 <code>starter</code>에 규칙(AGENTS.md·repo-safety)과 스킬(repo-setup), 프롬프트 4종이 들어 있습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>환경</th><th>쓰는 법</th></tr></thead>
+      <tbody>
+        <tr><th>Google Antigravity</th><td><code>starter</code> 폴더를 작업 공간으로 열면 AGENTS.md(항상)·<code>repo-safety</code> 규칙(상황별)·<code>repo-setup</code> 스킬이 적용됩니다. “이 폴더를 진단하고 GitHub 빈 저장소에 연결해 줘”라고 하면 repo_doctor → make_commands → 승인 → 한 줄씩 실행합니다.</td></tr>
+        <tr><th>Claude Code · Codex · Gemini CLI · GitHub Copilot(에이전트 모드)</th><td>내 PC의 git을 직접 실행합니다. 스킬 폴더를 각 도구의 스킬 위치(예: <code>.claude/skills/</code>)에 두거나 AGENTS.md를 저장소 루트에 둡니다. push·remote 변경은 승인 후 실행하게 합니다.</td></tr>
+        <tr><th>Claude · ChatGPT · Gemini 앱 · Microsoft 365 Copilot (웹·앱)</th><td>내 PC의 git을 실행하지 못합니다. 스킬 묶음(<code>upload/</code>)이나 <code>errors.md</code>를 올려 두고 <b>오류 메시지 해석·명령 작성 도우미</b>로 씁니다. 실제 실행은 PowerShell이나 GitHub Desktop에서 합니다.</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>에이전트에게 (prompts/02-new-and-connect.md 요약)</span><button class="copy">복사</button></div>
+<pre><code>D:\GitProjects\research-tool 을 로컬 저장소로 만들고 GitHub에 연결하려고 해.
+1) repo_doctor로 먼저 점검하고 2) 맞는 상황의 명령을 make_commands.py로 만들어 보여 줘.
+3) GitHub에는 README·.gitignore·라이선스 없이 빈 저장소(Private)로 만들라고 안내해 줘.
+4) 내가 승인하면 한 줄씩 실행하고, 오류가 나면 멈추고 원인과 조치를 알려 줘.
+5) 끝나면 저장소 루트·origin 주소·git branch -vv 결과를 알려 줘.</code></pre>
+</div>
+    <p class="cap">원격 작업은 공식 GitHub·GitHub Desktop·로컬 git으로만 합니다. 출처가 불분명한 중계 서버나 확장으로 저장소 권한을 넘기지 않습니다.</p>
+  </section>
+
+  <!-- 17 -->
+  <section id="s17">
+    <h2><span class="no">17</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>주의할 점</th></tr></thead>
+      <tbody>
+        <tr><th>GitHub에 이미 있는 저장소</th><td>init + remote add로 다시 만들지 말고 clone합니다.</td></tr>
+        <tr><th>새 GitHub 저장소</th><td>로컬에 커밋이 있으면 README·.gitignore·라이선스를 끈 빈 저장소로. 공개 범위는 처음엔 Private.</td></tr>
+        <tr><th>저장 = 업로드?</th><td>Save·Commit만으로는 GitHub에 안 올라갑니다. push해야 합니다. 연결 후에도 자동 동기화가 아닙니다.</td></tr>
+        <tr><th>어느 폴더인가</th><td>상위 관리 폴더·중복 구조의 바깥 폴더에서 작업하지 않습니다. <code>git rev-parse --show-toplevel</code>로 확인.</td></tr>
+        <tr><th>Clone 경로</th><td>Desktop의 Local path가 최종 폴더인지 확인해 같은 이름 폴더가 한 겹 더 생기지 않게 합니다.</td></tr>
+        <tr><th>push 거절</th><td>fetch → status → log --graph로 원인부터. <code>--force</code>로 덮어쓰지 않습니다.</td></tr>
+        <tr><th>.gitignore 늦게 추가</th><td>이미 추적 중인 파일은 안 빠집니다. <code>git rm --cached</code> 후 커밋. 올라간 키는 폐기·재발급.</td></tr>
+        <tr><th>인증</th><td>GitHub 비밀번호는 Git에 안 됩니다. 브라우저 로그인(GCM)·Desktop 로그인. 원격 주소에 토큰을 넣지 않습니다.</td></tr>
+        <tr><th>한글 파일을 PowerShell로</th><td>5.1의 <code>Set-Content</code>·<code>&gt;</code>는 UTF-8이 아닙니다. <code>-Encoding utf8</code>을 붙이거나 편집기로 만듭니다.</td></tr>
+        <tr><th>동기화 폴더</th><td>저장소를 두 PC에서 동시에 열지 않습니다. 가능하면 PC마다 동기화 폴더 밖에 clone.</td></tr>
+        <tr><th>.git 지우기·옮기기</th><td>지우면 로컬 이력이 사라집니다. 옮길 때는 프로그램을 닫고 폴더째. Worktree·Submodule은 따로 확인.</td></tr>
+        <tr><th>여러 도구 동시 실행</th><td>Desktop·VS Code·에이전트가 같은 저장소에 동시에 git 명령을 내리면 lock 오류가 납니다.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/git-repo-setup-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 18 -->
+  <section id="s18">
+    <h2><span class="no">부록</span>명령어 총정리 · 용어 · 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>명령</th><th>기능</th></tr></thead>
+      <tbody>
+        <tr><th><code>git --version</code></th><td>설치 확인</td></tr>
+        <tr><th><code>git init -b main</code></th><td>현재 폴더를 저장소로(기본 브랜치 main)</td></tr>
+        <tr><th><code>git clone URL [폴더]</code></th><td>원격 저장소 복제</td></tr>
+        <tr><th><code>git status</code> · <code>git status -sb</code></th><td>변경·스테이징 상태 · 원격 대비 ahead/behind</td></tr>
+        <tr><th><code>git rev-parse --show-toplevel</code></th><td>진짜 저장소 루트</td></tr>
+        <tr><th><code>git add .</code> · <code>git commit -m "…"</code></th><td>스테이징 · 커밋</td></tr>
+        <tr><th><code>git diff</code> · <code>git diff --cached</code></th><td>스테이징 전 · 후 변경 비교</td></tr>
+        <tr><th><code>git log --oneline --graph --all</code></th><td>이력 그래프</td></tr>
+        <tr><th><code>git branch -vv</code> · <code>git branch -M main</code></th><td>추적 관계 보기 · 브랜치 이름 바꾸기</td></tr>
+        <tr><th><code>git remote -v</code> · <code>add</code> · <code>set-url</code> · <code>remove</code></th><td>원격 보기 · 등록 · 변경 · 해제</td></tr>
+        <tr><th><code>git fetch</code> · <code>git pull --ff-only</code> · <code>git push</code></th><td>가져오기 · 받아서 통합(앞으로만) · 전송</td></tr>
+        <tr><th><code>git config --list --show-origin</code></th><td>설정값과 출처 파일</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>용어</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>Repository</th><td>프로젝트 파일 + 버전 관리 정보</td></tr>
+        <tr><th>.git</th><td>저장소의 관리 데이터가 든 숨김 폴더</td></tr>
+        <tr><th>Commit</th><td>버전 하나의 기록</td></tr>
+        <tr><th>Branch / main</th><td>독립된 이력의 흐름 / 관례적 기본 브랜치</td></tr>
+        <tr><th>Remote / origin</th><td>원격 저장소 연결 정보 / 관례적 별칭</td></tr>
+        <tr><th>Upstream(추적)</th><td>로컬 브랜치가 따라가는 원격 브랜치(<code>-u</code>로 설정)</td></tr>
+        <tr><th>Clone · Fetch · Pull · Push</th><td>복제 · 가져오기 · 가져와서 통합 · 전송</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 11. 29. 확인.</p>
+    <ul>
+      <li>Git, <a href="https://git-scm.com/install/windows">Git for Windows 설치</a> (최신 2.56.1, 2026-11-10 · winget 명령) · <a href="https://git-scm.com/book/ko/v2">Pro Git 한국어판</a> · <a href="https://git-scm.com/docs">명령어 매뉴얼</a>(<a href="https://git-scm.com/docs/git-init">init</a> · <a href="https://git-scm.com/docs/git-clone">clone</a> · <a href="https://git-scm.com/docs/git-remote">remote</a> · <a href="https://git-scm.com/docs/git-config">config</a> · <a href="https://git-scm.com/docs/git-pull">pull</a>)</li>
+      <li>GitHub Docs, <a href="https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github">로컬 코드를 GitHub에 추가</a> (빈 저장소 생성, <code>git init -b main</code>은 2.28 이상, <code>gh repo create</code>) · <a href="https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git">Git에 GitHub 자격 증명 저장</a> (Git Credential Manager)</li>
+      <li>GitHub Blog, <a href="https://github.blog/security/application-security/token-authentication-requirements-for-git-operations">Git 작업의 토큰 인증 요구</a> (2021. 8. 13.부터 계정 비밀번호 인증 중단)</li>
+      <li>GitHub Docs, <a href="https://docs.github.com/en/desktop">GitHub Desktop</a> · <a href="https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-a-repository-from-your-local-computer-to-github-desktop">로컬 저장소 추가</a></li>
+      <li>Microsoft Learn, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-5.1">about_Character_Encoding</a> (5.1의 Set-Content 기본 ANSI, <code>&gt;</code>는 UTF-16, PowerShell 7은 utf8NoBOM)</li>
+      <li>작성자 원고 「Git과 GitHub의 개념, 로컬 저장소 생성 및 원격 저장소 연동 실무 가이드」(PDF·Word 2종). 유튜브 링크는 제공되지 않았습니다.</li>
+    </ul>
+    <p>함께 읽기: <a href="../git-github/">22편 바이브 코딩을 위한 Git·GitHub</a>(비밀정보 사전 차단·브랜치·PR·유출 대응) · <a href="../antigravity/">16편 Antigravity</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 11. 29. · CC BY-NC 4.0<br>
+    작성자의 원고를 바탕으로 생성형 AI의 도움을 받아 최신 사실을 공식 문서로 확인하고, 진단·명령 생성·실습 도구를 만들어 가짜 원격 저장소로 명령과 오류를 실제 재현했으며, 사람이 검토했습니다. 본문의 계정·이메일·저장소·경로는 모두 가상의 예시이고, GitHub·GitHub Desktop 화면 그림은 교육용 개념도입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+<script id="gen-logic">
+  /* make_commands.py 와 같은 규칙 — 명령을 만들기만 하고 실행하지 않는다 */
+  var SCEN = {
+    "new": "새 폴더에 저장소를 만들고 GitHub에 연결",
+    "existing": "기존 일반 폴더를 저장소로 전환하고 연결",
+    "connect": "이미 Git 저장소인 폴더를 GitHub에 연결",
+    "clone": "GitHub에 있는 저장소를 내 PC로 복제",
+    "inspect": "현재 저장소 설정 확인(바꾸지 않음)"
+  };
+  var OWNER_RE = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+  var REPO_RE = /^[A-Za-z0-9._-]{1,100}$/;
+  var BAD_BRANCH = /(\s|\.\.|[~^:?*\[\\]|@\{|^-|^\/|\/$|\.lock$|\.$|\/\/)/;
+  function q(v, sh) { return sh === "powershell" ? "'" + v.replace(/'/g, "''") + "'" : "'" + v.replace(/'/g, "'\\''") + "'"; }
+  function titleCase(r) { return r.replace(/[-_]/g, " ").replace(/\w\S*/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }); }
+  function dirname(p, sh) {
+    var s = p.replace(/[\\\/]+$/, "");
+    var i = sh === "powershell" ? Math.max(s.lastIndexOf("\\"), s.lastIndexOf("/")) : s.lastIndexOf("/");
+    if (i < 0) return ".";
+    var d = s.slice(0, i);
+    if (sh === "powershell" && /^[A-Za-z]:$/.test(d)) return d + "\\";
+    return d || "/";
+  }
+  function buildCommands(o) {
+    var sc = o.scenario, path = o.path || "", owner = o.owner || "", repo = o.repo || "", br = o.branch || "", proto = o.protocol || "https", sh = o.shell || "powershell";
+    if (!SCEN[sc]) throw new Error("상황을 고르세요.");
+    if (!path.trim()) throw new Error("경로를 입력하세요.");
+    if (sc !== "inspect") {
+      if (!OWNER_RE.test(owner)) throw new Error("GitHub 계정 이름은 영문·숫자·하이픈(-)만, 39자 이내이며 하이픈으로 시작·끝날 수 없습니다.");
+      if (!REPO_RE.test(repo) || repo === "." || repo === "..") throw new Error("저장소 이름은 영문·숫자와 . _ - 만 쓸 수 있습니다.");
+      if (/\.git$/i.test(repo)) throw new Error("저장소 이름에 .git 은 붙이지 마세요(주소에서 자동으로 붙습니다).");
+    }
+    if (!br || BAD_BRANCH.test(br)) throw new Error("브랜치 이름이 올바르지 않습니다(공백·..·~^:?*[\\ 사용 불가).");
+    var ps = sh === "powershell", P = q(path, sh), B = q(br, sh);
+    var url = sc === "inspect" ? "" : (proto === "ssh" ? "git@github.com:" + owner + "/" + repo + ".git" : "https://github.com/" + owner + "/" + repo + ".git");
+    var U = url ? q(url, sh) : "";
+    var cd = ps ? "Set-Location -LiteralPath " + P : "cd " + P;
+    var L = [];
+    function c(t) { L.push("# " + t); }
+    if (sc === "new") {
+      c("전제: GitHub에 README·.gitignore·라이선스 없이 '빈' 저장소를 먼저 만들어 둡니다.");
+      L.push(ps ? "New-Item -ItemType Directory -Force -Path " + P : "mkdir -p " + P);
+      L.push(cd);
+      L.push("git init -b " + B);
+      var readme = q("# " + (titleCase(repo) || "Project"), sh);
+      L.push(ps ? "Set-Content -Path README.md -Value " + readme + " -Encoding utf8" : "printf '%s\\n' " + readme + " > README.md");
+      L.push("git status", "git add .", "git commit -m " + q("Initial commit", sh), "git remote add origin " + U, "git remote -v", "git push -u origin " + B);
+    } else if (sc === "existing") {
+      c("전제: GitHub에 빈 저장소를 만들고, 민감 파일(.env·키·고객자료)을 .gitignore로 먼저 제외합니다.");
+      L.push(cd, "git rev-parse --is-inside-work-tree   # 'true'가 나오면 이미 저장소 → 'connect'를 쓰세요", "git init -b " + B, "git status");
+      c("올라갈 목록을 확인한 뒤 진행합니다.");
+      L.push("git add .", "git diff --cached --stat", "git commit -m " + q("Initial commit", sh), "git remote add origin " + U, "git push -u origin " + B);
+    } else if (sc === "connect") {
+      c("전제: 커밋이 1개 이상 있고, origin이 아직 없으며, GitHub 저장소는 비어 있습니다.");
+      L.push(cd, "git status", "git log --oneline -1", "git remote -v   # 이미 origin이 보이면 add 대신 set-url", "git branch -M " + B, "git remote add origin " + U, "git push -u origin " + B);
+    } else if (sc === "clone") {
+      var parent = dirname(path, sh);
+      c("전제: 대상 폴더가 없거나 비어 있어야 합니다. init·remote add는 필요 없습니다.");
+      L.push(ps ? "Set-Location -LiteralPath " + q(parent, sh) : "cd " + q(parent, sh));
+      L.push("git clone " + U + " " + P, cd, "git remote -v", "git branch -vv");
+    } else {
+      L.push(cd, "git rev-parse --show-toplevel", "git status", "git branch -vv", "git remote -v", "git config --list --show-origin");
+    }
+    return L;
+  }
+  (function () {
+    var root = document.getElementById("gen");
+    if (!root) return;
+    function render() {
+      var sc = root.querySelector("input[name=sc]:checked").value;
+      var opt = document.getElementById("g-opt").value.split("|");
+      var o = { scenario: sc, path: document.getElementById("g-path").value, owner: document.getElementById("g-owner").value.trim(),
+        repo: document.getElementById("g-repo").value.trim(), branch: document.getElementById("g-branch").value.trim(), protocol: opt[0], shell: opt[1] };
+      document.getElementById("g-owner").disabled = document.getElementById("g-repo").disabled = sc === "inspect";
+      document.getElementById("g-title").textContent = SCEN[sc];
+      try {
+        document.getElementById("g-out").textContent = buildCommands(o).join("\n");
+        document.getElementById("g-err").textContent = "";
+      } catch (e) {
+        document.getElementById("g-out").textContent = "";
+        document.getElementById("g-err").textContent = e.message;
+      }
+    }
+    root.addEventListener("input", render);
+    root.addEventListener("change", render);
+    render();
+  })();
+</script>
+</body>
+</html>

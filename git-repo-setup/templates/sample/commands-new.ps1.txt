@@ -1,0 +1,12 @@
+# 새 폴더에 저장소를 만들고 GitHub에 연결
+# 전제: GitHub에 README·.gitignore·라이선스 없이 '빈' 저장소를 먼저 만들어 둡니다.
+New-Item -ItemType Directory -Force -Path 'D:\GitProjects\sample-project'
+Set-Location -LiteralPath 'D:\GitProjects\sample-project'
+git init -b 'main'
+Set-Content -Path README.md -Value '# Sample Project' -Encoding utf8
+git status
+git add .
+git commit -m 'Initial commit'
+git remote add origin 'https://github.com/example-developer/sample-project.git'
+git remote -v
+git push -u origin 'main'

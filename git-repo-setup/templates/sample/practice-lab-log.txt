@@ -1,0 +1,256 @@
+================================================================
+실습 1. 새 로컬 저장소 → 빈 원격 저장소에 연결 → 최초 push
+================================================================
+[LAB/github/example-developer] $ git init --bare -b main LAB/github/example-developer/sample-project.git
+    Initialized empty Git repository in LAB/github/example-developer/sample-project.git/
+  ※ 위 줄은 GitHub에서 '빈 저장소'를 만든 것과 같습니다(README 없이).
+[LAB/pc1/GitProjects/sample-project] $ git init -b main
+    Initialized empty Git repository in LAB/pc1/GitProjects/sample-project/.git/
+[LAB/pc1/GitProjects/sample-project] (편집기로 저장) README.md
+[LAB/pc1/GitProjects/sample-project] $ git status --short
+    ?? README.md
+[LAB/pc1/GitProjects/sample-project] $ git add README.md
+[LAB/pc1/GitProjects/sample-project] $ git commit -m "Initial commit"
+    [main (root-commit) b0e9bc8] Initial commit
+     1 file changed, 1 insertion(+)
+     create mode 100644 README.md
+[LAB/pc1/GitProjects/sample-project] $ git remote add origin LAB/github/example-developer/sample-project.git
+[LAB/pc1/GitProjects/sample-project] $ git remote -v
+    origin	LAB/github/example-developer/sample-project.git (fetch)
+    origin	LAB/github/example-developer/sample-project.git (push)
+  ※ 주소를 등록했을 뿐 아직 아무것도 전송되지 않았습니다.
+[LAB/pc1/GitProjects/sample-project] $ git push -u origin main
+    branch 'main' set up to track 'origin/main'.
+    To LAB/github/example-developer/sample-project.git
+     * [new branch]      main -> main
+[LAB/pc1/GitProjects/sample-project] $ git branch -vv
+    * main b0e9bc8 [origin/main] Initial commit
+  ※ -u 덕분에 main 이 origin/main 을 추적합니다. 이제 git push / git pull 만으로 됩니다.
+
+================================================================
+실습 2. 다른 PC에서 clone → 수정·push → 첫 PC에서 pull
+================================================================
+[LAB/pc2/Development] $ git clone LAB/github/example-developer/sample-project.git sample-project
+    Cloning into 'sample-project'...
+    done.
+[LAB/pc2/Development/sample-project] $ git remote -v
+    origin	LAB/github/example-developer/sample-project.git (fetch)
+    origin	LAB/github/example-developer/sample-project.git (push)
+  ※ clone은 origin 등록과 추적 관계까지 자동으로 해 줍니다(init·remote add 불필요).
+[LAB/pc2/Development/sample-project] (편집기로 저장) notes.md
+[LAB/pc2/Development/sample-project] $ git add notes.md
+[LAB/pc2/Development/sample-project] $ git commit -m "Add notes from home PC"
+    [main f3e25ab] Add notes from home PC
+     1 file changed, 1 insertion(+)
+     create mode 100644 notes.md
+[LAB/pc2/Development/sample-project] $ git push
+    To LAB/github/example-developer/sample-project.git
+       b0e9bc8..f3e25ab  main -> main
+[LAB/pc1/GitProjects/sample-project] $ git fetch
+    From LAB/github/example-developer/sample-project
+       b0e9bc8..f3e25ab  main       -> origin/main
+[LAB/pc1/GitProjects/sample-project] $ git status -sb
+    ## main...origin/main [behind 1]
+  ※ fetch는 원격 이력만 가져오고 내 파일은 그대로입니다. behind 1 = 받을 커밋 1개.
+[LAB/pc1/GitProjects/sample-project] $ git pull --ff-only
+    Updating b0e9bc8..f3e25ab
+    Fast-forward
+     notes.md | 1 +
+     1 file changed, 1 insertion(+)
+     create mode 100644 notes.md
+[LAB/pc1/GitProjects/sample-project] $ git log --oneline
+    f3e25ab Add notes from home PC
+    b0e9bc8 Initial commit
+
+================================================================
+오류 1. fatal: not a git repository
+================================================================
+[LAB/pc1/GitProjects/plain-folder] $ git status
+    fatal: not a git repository (or any of the parent directories): .git
+  ※ 저장소 폴더로 이동하지 않았거나, 아직 git init 하지 않은 일반 폴더입니다.
+
+================================================================
+오류 2. remote origin already exists
+================================================================
+[LAB/pc1/GitProjects/sample-project] $ git remote add origin LAB/github/example-developer/sample-project.git
+    error: remote origin already exists.
+[LAB/pc1/GitProjects/sample-project] $ git remote get-url origin
+    LAB/github/example-developer/sample-project.git
+  ※ 주소를 바꿀 때만 git remote set-url origin <새 주소>.
+
+================================================================
+오류 3. src refspec main does not match any (커밋 없이 push)
+================================================================
+[LAB/github/example-developer] $ git init --bare -b main LAB/github/example-developer/empty-project.git
+    Initialized empty Git repository in LAB/github/example-developer/empty-project.git/
+[LAB/pc1/GitProjects/empty-project] $ git init -b main
+    Initialized empty Git repository in LAB/pc1/GitProjects/empty-project/.git/
+[LAB/pc1/GitProjects/empty-project] $ git remote add origin LAB/github/example-developer/empty-project.git
+[LAB/pc1/GitProjects/empty-project] $ git push -u origin main
+    error: src refspec main does not match any
+    error: failed to push some refs to 'LAB/github/example-developer/empty-project.git'
+[LAB/pc1/GitProjects/empty-project] (편집기로 저장) README.md
+[LAB/pc1/GitProjects/empty-project] $ git add .
+[LAB/pc1/GitProjects/empty-project] $ git commit -m "Initial commit"
+    [main (root-commit) 4e430c0] Initial commit
+     1 file changed, 1 insertion(+)
+     create mode 100644 README.md
+[LAB/pc1/GitProjects/empty-project] $ git push -u origin main
+    branch 'main' set up to track 'origin/main'.
+    To LAB/github/example-developer/empty-project.git
+     * [new branch]      main -> main
+  ※ 최초 커밋을 만든 뒤에는 정상적으로 올라갑니다.
+
+================================================================
+오류 4. rejected (fetch first / non-fast-forward) — 두 PC가 따로 고친 경우
+================================================================
+[LAB/pc2/Development/sample-project] (편집기로 저장) home.md
+[LAB/pc2/Development/sample-project] $ git add .
+[LAB/pc2/Development/sample-project] $ git commit -m "Edit at home"
+    [main a768cc2] Edit at home
+     1 file changed, 1 insertion(+)
+     create mode 100644 home.md
+[LAB/pc2/Development/sample-project] $ git push
+    To LAB/github/example-developer/sample-project.git
+       f3e25ab..a768cc2  main -> main
+[LAB/pc1/GitProjects/sample-project] (편집기로 저장) office.md
+[LAB/pc1/GitProjects/sample-project] $ git add .
+[LAB/pc1/GitProjects/sample-project] $ git commit -m "Edit at office"
+    [main abd742f] Edit at office
+     1 file changed, 1 insertion(+)
+     create mode 100644 office.md
+[LAB/pc1/GitProjects/sample-project] $ git push
+    To LAB/github/example-developer/sample-project.git
+     ! [rejected]        main -> main (fetch first)
+    error: failed to push some refs to 'LAB/github/example-developer/sample-project.git'
+    hint: Updates were rejected because the remote contains work that you do not
+    hint: have locally. This is usually caused by another repository pushing to
+    hint: the same ref. If you want to integrate the remote changes, use
+    hint: 'git pull' before pushing again.
+    hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[LAB/pc1/GitProjects/sample-project] $ git pull --ff-only
+    From LAB/github/example-developer/sample-project
+       f3e25ab..a768cc2  main       -> origin/main
+    hint: Diverging branches can't be fast-forwarded, you need to either:
+    hint: 
+    hint: 	git merge --no-ff
+    hint: 
+    hint: or:
+    hint: 
+    hint: 	git rebase
+    hint: 
+    hint: Disable this message with "git config advice.diverging false"
+    fatal: Not possible to fast-forward, aborting.
+  ※ --ff-only는 이력이 갈라지면 멈춥니다(의도치 않은 병합 방지).
+[LAB/pc1/GitProjects/sample-project] $ git log --oneline --graph --all
+    * abd742f Edit at office
+    | * a768cc2 Edit at home
+    |/  
+    * f3e25ab Add notes from home PC
+    * b0e9bc8 Initial commit
+[LAB/pc1/GitProjects/sample-project] $ git pull --no-rebase --no-edit
+    Merge made by the 'ort' strategy.
+     home.md | 1 +
+     1 file changed, 1 insertion(+)
+     create mode 100644 home.md
+[LAB/pc1/GitProjects/sample-project] $ git push
+    To LAB/github/example-developer/sample-project.git
+       a768cc2..18e1143  main -> main
+  ※ 서로 다른 파일을 고쳤으므로 merge로 깔끔하게 합쳐졌습니다. 강제 푸시(--force)는 쓰지 않습니다.
+
+================================================================
+오류 5. GitHub에서 README를 만들어 둔 저장소에 로컬 저장소를 연결한 경우
+================================================================
+[LAB/github/example-developer] $ git init --bare -b main LAB/github/example-developer/readme-first.git
+    Initialized empty Git repository in LAB/github/example-developer/readme-first.git/
+[LAB/github-web-seed] $ git clone LAB/github/example-developer/readme-first.git w
+    Cloning into 'w'...
+    warning: You appear to have cloned an empty repository.
+    done.
+[LAB/github-web-seed/w] (편집기로 저장) README.md
+[LAB/github-web-seed/w] $ git add .
+[LAB/github-web-seed/w] $ git commit -m "Initial commit"
+    [main (root-commit) b351454] Initial commit
+     1 file changed, 1 insertion(+)
+     create mode 100644 README.md
+[LAB/github-web-seed/w] $ git push -u origin main
+    branch 'main' set up to track 'origin/main'.
+    To LAB/github/example-developer/readme-first.git
+     * [new branch]      main -> main
+  ※ 위 4줄은 GitHub 웹에서 'Add README'를 켠 것과 같습니다.
+[LAB/pc1/GitProjects/readme-first] $ git init -b main
+    Initialized empty Git repository in LAB/pc1/GitProjects/readme-first/.git/
+[LAB/pc1/GitProjects/readme-first] (편집기로 저장) main.py
+[LAB/pc1/GitProjects/readme-first] $ git add .
+[LAB/pc1/GitProjects/readme-first] $ git commit -m "Initial commit"
+    [main (root-commit) 594d6f7] Initial commit
+     1 file changed, 1 insertion(+)
+     create mode 100644 main.py
+[LAB/pc1/GitProjects/readme-first] $ git remote add origin LAB/github/example-developer/readme-first.git
+[LAB/pc1/GitProjects/readme-first] $ git push -u origin main
+    To LAB/github/example-developer/readme-first.git
+     ! [rejected]        main -> main (fetch first)
+    error: failed to push some refs to 'LAB/github/example-developer/readme-first.git'
+    hint: Updates were rejected because the remote contains work that you do not
+    hint: have locally. This is usually caused by another repository pushing to
+    hint: the same ref. If you want to integrate the remote changes, use
+    hint: 'git pull' before pushing again.
+    hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[LAB/pc1/GitProjects/readme-first] $ git pull origin main --no-rebase
+    From LAB/github/example-developer/readme-first
+     * branch            main       -> FETCH_HEAD
+     * [new branch]      main       -> origin/main
+    fatal: refusing to merge unrelated histories
+  ※ 서로 무관한 최초 커밋 두 개 → 'unrelated histories'. 처음부터 빈 저장소로 만들면 생기지 않습니다.
+[LAB/pc1/GitProjects/readme-first] $ git pull origin main --no-rebase --allow-unrelated-histories --no-edit
+    Merge made by the 'ort' strategy.
+     README.md | 1 +
+     1 file changed, 1 insertion(+)
+     create mode 100644 README.md
+    From LAB/github/example-developer/readme-first
+     * branch            main       -> FETCH_HEAD
+[LAB/pc1/GitProjects/readme-first] $ git push -u origin main
+    branch 'main' set up to track 'origin/main'.
+    To LAB/github/example-developer/readme-first.git
+       b351454..be6a809  main -> main
+  ※ 이미 생겼다면 내용을 확인한 뒤 --allow-unrelated-histories 로 한 번 합칩니다.
+
+================================================================
+오류 6. 중복 폴더 — 바깥 폴더를 고쳐도 Git이 모른다
+================================================================
+[LAB/pc1/GitProjects/web-handbook] $ git clone LAB/github/example-developer/sample-project.git web-handbook
+    Cloning into 'web-handbook'...
+    done.
+[LAB/pc1/GitProjects/web-handbook] (편집기로 저장) README.md
+[LAB/pc1/GitProjects/web-handbook/web-handbook] $ git status --short
+  ※ 바깥 web-handbook/README.md를 고쳤지만 안쪽 저장소의 status는 비어 있습니다.
+[LAB/pc1/GitProjects/web-handbook/web-handbook] $ git rev-parse --show-toplevel
+    LAB/pc1/GitProjects/web-handbook/web-handbook
+[LAB/pc1/GitProjects/web-handbook] $ git status
+    fatal: not a git repository (or any of the parent directories): .git
+
+================================================================
+덧붙임. .gitignore와 이미 추적 중인 파일
+================================================================
+[LAB/pc1/GitProjects/sample-project] (편집기로 저장) .env
+[LAB/pc1/GitProjects/sample-project] $ git add .env
+[LAB/pc1/GitProjects/sample-project] $ git commit -m "Oops: add env"
+    [main 16f97c3] Oops: add env
+     1 file changed, 1 insertion(+)
+     create mode 100644 .env
+[LAB/pc1/GitProjects/sample-project] (편집기로 저장) .gitignore
+[LAB/pc1/GitProjects/sample-project] $ git status --short
+    ?? .gitignore
+  ※ .gitignore에 넣어도 이미 추적 중인 .env 는 계속 추적됩니다.
+[LAB/pc1/GitProjects/sample-project] $ git rm --cached .env
+    rm '.env'
+[LAB/pc1/GitProjects/sample-project] $ git add .gitignore
+[LAB/pc1/GitProjects/sample-project] $ git commit -m "Stop tracking .env"
+    [main f42f60f] Stop tracking .env
+     2 files changed, 1 insertion(+), 1 deletion(-)
+     delete mode 100644 .env
+     create mode 100644 .gitignore
+[LAB/pc1/GitProjects/sample-project] $ git log --oneline -3 -- .env
+    f42f60f Stop tracking .env
+    16f97c3 Oops: add env
+  ※ 로컬 파일은 남고 추적만 멈춥니다. 과거 커밋에는 남으므로 진짜 키였다면 폐기·재발급(22편 8장).

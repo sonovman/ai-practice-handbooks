@@ -41,6 +41,7 @@
 | 33 | 진보성(비자명성) 판단 — 절차·심리 기준·판단 방법 (+30~33편 통합 오케스트레이터 v2) | [화면](https://sonovman.github.io/ai-practice-handbooks/obviousness/) | [템플릿](obviousness/templates/) · [통합 키트 v2](obviousness/downloads/claim-suite-kit.zip) |
 | 34 | 공개특허로 읽는 경쟁기술 동향과 C레벨 보고서 (+Copilot·SharePoint 방식) | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-intelligence/) | [구축 가이드](patent-intelligence/guide/) · [템플릿](patent-intelligence/templates/) · [키트](patent-intelligence/downloads/patent-intelligence-kit.zip) |
 | 35 | 발명신고서에서 특허명세서 초안까지 — 대화형 작성 에이전트 | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-spec-agent/) | [템플릿](patent-spec-agent/templates/) · [키트](patent-spec-agent/downloads/patent-spec-agent-kit.zip) |
+| 37 | Git과 GitHub — 로컬 저장소 만들고 연결하기 | [화면](https://sonovman.github.io/ai-practice-handbooks/git-repo-setup/) | [템플릿](git-repo-setup/templates/) · [키트](git-repo-setup/downloads/git-repo-setup-kit.zip) |
 
 ## 폴더 구성
 
@@ -87,6 +88,7 @@ ai-practice-handbooks/
 ├── obviousness/        33편 (templates/ starter 작업 폴더·obviousness 스킬·obviousness_check.py·chart_lint.py·프롬프트 5종·가상 시범, upload/ 웹 앱용, suite/ 30~33편 통합 오케스트레이터 v2(claim-suite·PROJECT_INSTRUCTIONS·suite_status.py·예시 사건 2개), upload-suite/ 스킬 6종, downloads/ ZIP 2종)
 ├── patent-intelligence/  34편 (guide/ 초보자 구축·운영 가이드, templates/ starter 작업 폴더·patent-intelligence 스킬·pi_intake·pi_stats·pi_gate·report_lint·render_report·export_for_copilot·프롬프트 7종·PROJECT/COPILOT 지침·가상 시범, upload/ 웹 앱용, downloads/ ZIP)
 ├── patent-spec-agent/   35편 (templates/ starter 작업 폴더·patent-spec-drafter 스킬·spec_lint·claims_to_ledger·프롬프트 A~I·플랫폼 지침·예시 산출물, upload/ 웹 앱용, downloads/ ZIP)
+├── git-repo-setup/      37편 (img/ 그림 SVG 21종, templates/ starter 작업 폴더·repo-setup 스킬·repo_doctor·make_commands·practice_lab·프롬프트 4종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 └── data/               공용 자료
 ```
 

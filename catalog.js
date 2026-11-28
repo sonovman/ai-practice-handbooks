@@ -621,4 +621,22 @@ window.CATALOG = [
       { label: "키트 ZIP", href: "patent-spec-agent/downloads/patent-spec-agent-kit.zip" }
     ]
   }
+  ,{
+    id: "git-repo-setup",
+    no: "37",
+    category: "개발 도구",
+    title: "Git과 GitHub — 로컬 저장소 만들고 연결하기",
+    subtitle: "새 폴더·기존 폴더·clone 세 갈래, GitHub 연동, 경로·여러 PC·오류 해결",
+    summary: "Git과 GitHub의 차이부터 로컬 저장소를 새로 만들거나 기존 폴더를 전환하고, 빈 GitHub 저장소에 연결하거나 clone하는 법까지 PowerShell·GitHub Desktop 기준 단계별로 정리했습니다. 실제로 재현한 오류 6가지의 해결법, 그림 21종, 명령어 생성기와 저장소 진단 도구를 함께 제공합니다.",
+    reader: "Git·GitHub를 처음 쓰거나 폴더·연결 구조가 헷갈리는 실무자",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 35분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "git-repo-setup/", primary: true },
+      { label: "템플릿 내려받기", href: "git-repo-setup/templates/" },
+      { label: "키트 ZIP", href: "git-repo-setup/downloads/git-repo-setup-kit.zip" }
+    ]
+  }
 ];

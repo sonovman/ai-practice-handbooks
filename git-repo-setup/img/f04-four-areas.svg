@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="Git의 4단계 데이터 관리 구조">
+<title>Git의 4단계 데이터 관리 구조</title>
+
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="as-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="as-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="as-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="as-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="as-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="as-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker><marker id="as-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="518.5" rx="16" class="bg" stroke-width="1.5"/>
+<rect x="200" y="30" width="360" height="80" rx="12" class="f-ink" stroke-width="2"/>
+<text x="380.0" y="66.0" class="t b" text-anchor="middle">Working Directory · 작업 폴더</text>
+<text x="380.0" y="88.0" class="s sub" text-anchor="middle">실제 파일을 편집하고 저장하는 곳</text>
+<rect x="200" y="150" width="360" height="80" rx="12" class="f-orange" stroke-width="2"/>
+<text x="380.0" y="186.0" class="t b" text-anchor="middle">Staging Area · 스테이징</text>
+<text x="380.0" y="208.0" class="s sub" text-anchor="middle">다음 커밋에 넣을 변경을 골라 담는 곳</text>
+<rect x="200" y="270" width="360" height="80" rx="12" class="f-green" stroke-width="2"/>
+<text x="380.0" y="306.0" class="t b" text-anchor="middle">Local Repository · 로컬 저장소</text>
+<text x="380.0" y="328.0" class="s sub" text-anchor="middle">내 PC에 확정된 버전 이력(커밋)</text>
+<rect x="200" y="410" width="360" height="80" rx="12" class="f-blue" stroke-width="2"/>
+<text x="380.0" y="446.0" class="t b" text-anchor="middle">Remote Repository · 원격 저장소</text>
+<text x="380.0" y="468.0" class="s sub" text-anchor="middle">GitHub에 있는 저장소</text>
+<line x1="380" y1="112" x2="380" y2="146" class="ln s-gray" marker-end="url(#a-gray)"/>
+<rect x="430.3" y="115" width="79.39999999999999" height="26" rx="13" class="f-gray" stroke-width="1.2"/>
+<text x="470" y="133" class="s mono" text-anchor="middle">git add</text>
+<line x1="380" y1="232" x2="380" y2="266" class="ln s-gray" marker-end="url(#a-gray)"/>
+<rect x="423.0" y="235" width="104.0" height="26" rx="13" class="f-gray" stroke-width="1.2"/>
+<text x="475" y="253" class="s mono" text-anchor="middle">git commit</text>
+<line x1="340" y1="352" x2="340" y2="406" class="ln s-green" marker-end="url(#a-green)"/>
+<text x="290" y="384" class="s b mono c-green" text-anchor="middle">git push</text>
+<line x1="420" y1="406" x2="420" y2="352" class="ln s-blue" marker-end="url(#a-blue)"/>
+<text x="474" y="384" class="s b mono c-blue" text-anchor="middle">git pull</text>
+<text x="40" y="70" class="t b" text-anchor="start">Save</text>
+<text x="40" y="90" class="s sub" text-anchor="start">파일 저장</text>
+<text x="40" y="190" class="t b" text-anchor="start">Add</text>
+<text x="40" y="210" class="s sub" text-anchor="start">커밋 대상 지정</text>
+<text x="40" y="310" class="t b" text-anchor="start">Commit</text>
+<text x="40" y="330" class="s sub" text-anchor="start">로컬 버전 확정</text>
+<text x="40" y="450" class="t b" text-anchor="start">Push</text>
+<text x="40" y="470" class="s sub" text-anchor="start">GitHub로 전송</text>
+<text x="590" y="192" class="s sub" text-anchor="start">저장만으로는</text>
+<text x="590" y="212" class="s sub" text-anchor="start">GitHub에 반영</text>
+<text x="590" y="232" class="s sub" text-anchor="start">되지 않습니다</text>
+</svg>
