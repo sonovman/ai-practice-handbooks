@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미니 서바이버 — Codex 바이브 코딩 예제</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #10131a; color: #e8ecf1; font-family: "Pretendard", "Malgun Gothic", sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; top: 10px; font-size: 14px; line-height: 1.6; text-shadow: 0 1px 2px #000; }
+  #msg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 28px; background: rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="msg"></div>
+<script>
+// ── 미니 서바이버: 방향키·WASD로 이동, 가장 가까운 적에게 자동 발사 ──
+// 핵심 1) 무한 맵: 세계 좌표에 경계가 없고, 카메라가 주인공을 따라감
+// 핵심 2) 4프레임 걷기 + 좌우 반전: hero.png는 오른쪽만, 왼쪽은 scale(-1,1)
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const hud = document.getElementById('hud'), msg = document.getElementById('msg');
+function fit() { cv.width = innerWidth; cv.height = innerHeight; ctx.imageSmoothingEnabled = false; }
+addEventListener('resize', fit); fit();
+
+const sprite = new Image(); sprite.src = 'hero.png';
+const FRAME = 64, FRAMES = 4;
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === 'r' && state.over) reset(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+let state;
+function reset() {
+  state = { x: 0, y: 0, facing: 1, frame: 0, frameTime: 0, moving: false,
+            hp: 5, kills: 0, time: 0, enemies: [], shots: [], spawnT: 0, shootT: 0, hurtT: 0, over: false };
+  msg.style.display = 'none';
+}
+reset();
+
+function step(dt) {
+  const s = state; if (s.over) return;
+  s.time += dt;
+  let dx = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0);
+  let dy = (keys['arrowdown'] || keys['s'] ? 1 : 0) - (keys['arrowup'] || keys['w'] ? 1 : 0);
+  s.moving = dx !== 0 || dy !== 0;
+  if (s.moving) {
+    const len = Math.hypot(dx, dy); s.x += dx / len * 180 * dt; s.y += dy / len * 180 * dt;  // 경계 없음
+    if (dx !== 0) s.facing = dx > 0 ? 1 : -1;
+    s.frameTime += dt; if (s.frameTime > 0.12) { s.frameTime = 0; s.frame = (s.frame + 1) % FRAMES; }
+  } else { s.frame = 0; }
+
+  // 적 생성: 화면 밖 원 위에서, 시간이 갈수록 자주
+  s.spawnT -= dt;
+  if (s.spawnT <= 0) {
+    s.spawnT = Math.max(0.25, 1.1 - s.time * 0.02);
+    const a = Math.random() * Math.PI * 2, r = Math.max(cv.width, cv.height) * 0.65;
+    s.enemies.push({ x: s.x + Math.cos(a) * r, y: s.y + Math.sin(a) * r, hp: 2, sp: 70 + Math.random() * 40 });
+  }
+  for (const e of s.enemies) {
+    const ax = s.x - e.x, ay = s.y - e.y, d = Math.hypot(ax, ay) || 1;
+    e.x += ax / d * e.sp * dt; e.y += ay / d * e.sp * dt;
+    if (d < 26 && s.hurtT <= 0) { s.hp -= 1; s.hurtT = 0.8; }
+  }
+  s.hurtT -= dt;
+  // 자동 발사
+  s.shootT -= dt;
+  if (s.shootT <= 0 && s.enemies.length) {
+    s.shootT = 0.45;
+    let best = null, bd = 1e9;
+    for (const e of s.enemies) { const d = Math.hypot(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; best = e; } }
+    if (best && bd < 520) { const d = bd || 1; s.shots.push({ x: s.x, y: s.y, vx: (best.x - s.x) / d * 420, vy: (best.y - s.y) / d * 420, life: 1.4 }); }
+  }
+  for (const b of s.shots) {
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    for (const e of s.enemies) if (e.hp > 0 && Math.hypot(e.x - b.x, e.y - b.y) < 18) { e.hp -= 1; b.life = 0; if (e.hp <= 0) s.kills++; break; }
+  }
+  s.shots = s.shots.filter(b => b.life > 0);
+  s.enemies = s.enemies.filter(e => e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < 2000);
+  if (s.hp <= 0) { s.over = true; msg.textContent = `끝! 처치 ${s.kills} · ${s.time.toFixed(0)}초 — R로 다시`; msg.style.display = 'flex'; }
+}
+
+function draw() {
+  const s = state, W = cv.width, H = cv.height, camX = s.x - W / 2, camY = s.y - H / 2;
+  ctx.fillStyle = '#10131a'; ctx.fillRect(0, 0, W, H);
+  // 무한 격자 바닥: 카메라 위치에 맞춰 반복
+  const G = 64; ctx.strokeStyle = '#1d2330'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = -((camX % G) + G) % G; x < W; x += G) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = -((camY % G) + G) % G; y < H; y += G) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+  ctx.fillStyle = '#e5484d';
+  for (const e of s.enemies) { ctx.beginPath(); ctx.arc(e.x - camX, e.y - camY, 12, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#ffd166';
+  for (const b of s.shots) { ctx.fillRect(b.x - camX - 3, b.y - camY - 3, 6, 6); }
+  // 주인공: 4프레임 중 현재 프레임, 왼쪽이면 좌우 반전
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(s.facing, 1);
+  if (s.hurtT > 0 && Math.floor(s.hurtT * 10) % 2) ctx.globalAlpha = 0.4;
+  if (sprite.complete && sprite.naturalWidth) ctx.drawImage(sprite, s.frame * FRAME, 0, FRAME, FRAME, -FRAME / 2, -FRAME / 2, FRAME, FRAME);
+  else { ctx.fillStyle = '#2f80ed'; ctx.fillRect(-16, -24, 32, 48); }
+  ctx.restore();
+  hud.innerHTML = `체력 ${'♥'.repeat(Math.max(0, s.hp))} · 처치 ${s.kills} · ${s.time.toFixed(0)}초<br>` +
+                  `좌표 (${s.x.toFixed(0)}, ${s.y.toFixed(0)}) · 방향키/WASD 이동`;
+}
+
+let last = performance.now();
+function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; step(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.__game = () => state;  // 시험용 확인 창구
+</script>
+</body>
+</html>

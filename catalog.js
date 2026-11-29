@@ -746,5 +746,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "antigravity-handson/templates/" },
       { label: "키트 ZIP", href: "antigravity-handson/downloads/antigravity-handson-kit.zip" }
     ]
+  },
+  {
+    id: "codex-cli-handson",
+    no: "44",
+    category: "개발 도구",
+    title: "초보자도 따라 하는 Codex CLI — 설치·설정·AGENTS.md·스킬·바이브 코딩",
+    subtitle: "공식 스크립트로 설치하고, 권한은 기본으로, 약속은 AGENTS.md에, 절차는 스킬에 — 여러 세션·MCP·ChatGPT 앱까지",
+    summary: "OpenAI Codex CLI를 처음 쓰는 사람을 위한 단계별 가이드입니다. ChatGPT 데스크톱 앱(Chat·Work·Codex)과의 관계, Windows·macOS 설치와 샌드박스, /model·/statusline·/permissions 설정, 명령과 단축키, AGENTS.md와 스킬로 에이전트를 다루는 하네스, 미니 서바이버 게임 바이브 코딩, 화면 나누기·워크트리·Orca, MCP와 메일 초안, ChatGPT에서 쓰는 방법을 점검 도구·스프라이트 도구·예제 게임과 함께 담았습니다.",
+    reader: "ChatGPT는 써 봤지만 터미널·코딩 에이전트는 처음인 실무자, Codex 앱에서 CLI로 넘어가려는 분",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "codex-cli-handson/", primary: true },
+      { label: "템플릿 내려받기", href: "codex-cli-handson/templates/" },
+      { label: "키트 ZIP", href: "codex-cli-handson/downloads/codex-cli-handson-kit.zip" }
+    ]
   }
 ];

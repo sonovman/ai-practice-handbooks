@@ -1,0 +1,78 @@
+== 1. 처음 접근으로 만든 작업 폴더 점검 ==
+
+$ python3 <키트>/tools/codex_doctor.py . --codex-home <시범폴더>/codexhome
+# Codex 점검: <시범폴더>/codex_study
+
+## 1. 작업 폴더
+- [정상] 작업 폴더: <시범폴더>/codex_study
+- [경고] Git 저장소가 아님 — 'git init' 후 첫 커밋(코덱스에게 시켜도 됨)
+
+## 2. AGENTS.md
+- [경고] AGENTS.md 없음 — /init 으로 만들거나 키트의 AGENTS.md 복사
+- [실패] agent.md — 이름이 달라 Codex가 읽지 않음. 정확히 'AGENTS.md'(복수형·대문자)로
+
+## 3. 스킬
+- [경고] 낱장 스킬 파일 ['skill-vibe-coding.md', 'skill-document.md'] — 스킬은 .agents/skills/<이름>/SKILL.md 폴더여야 인식됨
+
+## 4. 설정(config.toml)
+- [정상] 사용자 설정 없음(<시범폴더>/codexhome/config.toml) — 기본값 사용
+
+## 5. 비밀값
+- [경고] .gitignore에 .env 규칙 없음 — 미리 넣어 두기
+
+결과: 실패 (실패 1 · 경고 4)
+(종료 코드 2)
+
+== 2. 키트 + 예시 설정으로 시작한 작업 폴더 점검 ==
+
+$ python3 tools/codex_doctor.py . --codex-home <시범폴더>/codexhome
+# Codex 점검: <시범폴더>/codex-study
+
+## 1. 작업 폴더
+- [정상] 작업 폴더: <시범폴더>/codex-study
+- [정상] Git 저장소 — /review·되돌리기에 필요
+
+## 2. AGENTS.md
+- [정상] AGENTS.md 18줄 · 937바이트
+
+## 3. 스킬
+- [정상] mail-draft-only: 머리말 정상 ($ 또는 /skills로 확인)
+- [정상] vibe-game-builder: 머리말 정상 ($ 또는 /skills로 확인)
+
+## 4. 설정(config.toml)
+- [정상] 사용자 config.toml 문법 정상: <시범폴더>/codexhome/config.toml
+- [정상] 권한: sandbox_mode=workspace-write · approval_policy=on-request · default_permissions=-
+- [정상] 상태줄 항목: model-with-reasoning, current-dir, context-remaining, five-hour-limit, weekly-limit
+
+## 5. 비밀값
+- [정상] .gitignore에 .env 있음
+
+결과: 정상 (실패 0 · 경고 0)
+
+== 3. 4프레임 스프라이트 시트 만들기 ==
+
+$ python3 tools/sprite_sheet.py -o work/hero.png
+만듦: work/hero.png (256×64, 프레임 4개 × 64px) — 왼쪽 이동은 코드에서 좌우 반전
+
+== 4. 예제 게임을 헤드리스 브라우저로 실행 (오른쪽 2.5초 → 왼쪽 0.7초 → 1.5초 대기) ==
+{
+ "start_x": 0,
+ "after_right": {
+  "x": 452.97,
+  "facing": 1,
+  "frame": 2,
+  "moving": true
+ },
+ "after_left": {
+  "x": 326.97,
+  "facing": -1
+ },
+ "later": {
+  "kills": 3,
+  "enemies": 3,
+  "shots": 1,
+  "hp": 5,
+  "time": 5.4022000000000565
+ },
+ "errors": []
+}

@@ -1,0 +1,19 @@
+# ~/.codex/config.toml 예시 — 사용자 폴더의 .codex 폴더에 복사해 쓴다(Windows: C:\Users\내이름\.codex\config.toml)
+# 이 파일 하나를 CLI·IDE 확장·ChatGPT 데스크톱 앱(Codex)이 함께 읽는다. 문법이 깨지면 셋 다 설정을 못 읽는다.
+
+# 모델은 /model 에서 고르는 것을 권장(이름이 자주 바뀜). 고정하고 싶을 때만 아래 주석을 풀고 목록의 이름을 그대로 적는다.
+# model = "목록에서-고른-모델-이름"
+# model_reasoning_effort = "high"
+
+# 권한: 작업 폴더 안에서는 자동, 밖으로 나가거나 네트워크가 필요하면 묻기(공식 저위험 기본 조합)
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[tui]
+# /statusline 메뉴에서 고른 것과 같은 효과
+status_line = ["model-with-reasoning", "current-dir", "context-remaining", "five-hour-limit", "weekly-limit"]
+
+# MCP 서버 예시(필요할 때 주석 해제). 토큰은 여기에 쓰지 말고 환경 변수 이름만 넘긴다.
+# [mcp_servers.context7]
+# command = "npx"
+# args = ["-y", "@upstash/context7-mcp"]

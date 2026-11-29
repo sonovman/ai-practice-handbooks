@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="하네스: 전역 AGENTS.md와 프로젝트 AGENTS.md는 대화마다 먼저 붙고 합쳐서 32KiB까지, 스킬은 이름표만 보이다가 필요할 때 SKILL.md 본문을 읽는다">
+<title>AGENTS.md는 늘, 스킬은 필요할 때</title>
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker></defs>
+<rect class="bg" x="1" y="1" width="758" height="328" rx="14"/>
+<text class="h" x="24" y="36">고삐(하네스) — 늘 붙는 약속과 꺼내 쓰는 절차</text>
+<rect class="f-blue" x="24" y="56" width="340" height="150" rx="12"/>
+<text class="t b" x="40" y="82">AGENTS.md — 대화마다 먼저</text>
+<text class="xs sub mono" x="40" y="106">~/.codex/AGENTS.md (전역)</text>
+<text class="xs sub" x="60" y="124">↓ 이어 붙음</text>
+<text class="xs sub mono" x="40" y="142">프로젝트/AGENTS.md → 하위폴더/AGENTS.md</text>
+<text class="xs sub" x="40" y="166">가까운 폴더가 우선 · 합쳐서 32KiB까지</text>
+<text class="xs sub" x="40" y="186">짧은 원칙만 · 이름은 정확히 AGENTS.md</text>
+<rect class="f-green" x="396" y="56" width="340" height="150" rx="12"/>
+<text class="t b" x="412" y="82">스킬 — 필요할 때만</text>
+<text class="xs sub mono" x="412" y="106">.agents/skills/vibe-game-builder/SKILL.md</text>
+<text class="xs sub mono" x="412" y="124">.agents/skills/mail-draft-only/SKILL.md</text>
+<text class="xs sub" x="412" y="148">평소엔 이름·설명만 → 맞는 일이면 본문</text>
+<text class="xs sub" x="412" y="168">$이름 또는 /skills로 직접 부름</text>
+<text class="xs sub" x="412" y="186">references/ · scripts/ 함께</text>
+<rect class="f-orange" x="24" y="222" width="712" height="88" rx="12"/>
+<text class="t b" x="40" y="248">메타프롬프팅 — 잘 끝난 대화를 문서로</text>
+<text class="xs sub" x="40" y="272">/init → AGENTS.md 뼈대 · “지금 대화에서 늘 지킬 규칙만 30줄로” · “이 절차를 .agents/skills/이름/SKILL.md로”</text>
+<text class="xs sub" x="40" y="292">만든 뒤 python tools/codex_doctor.py 로 이름·위치·머리말 점검</text>
+</svg>

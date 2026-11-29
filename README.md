@@ -48,6 +48,7 @@
 | 41 | 에이전트와 스킬 관리 표준 — 빈칸 하네스·스킬 패키지·세 가지 기억·딥트윈 | [화면](https://sonovman.github.io/ai-practice-handbooks/agent-skill-standard/) | [템플릿](agent-skill-standard/templates/) · [키트](agent-skill-standard/downloads/agent-skill-standard-kit.zip) |
 | 42 | Claude Code 입문에서 실무까지 — 0~4단계 따라 하기와 오케스트라 | [화면](https://sonovman.github.io/ai-practice-handbooks/claude-code-handson/) | [템플릿](claude-code-handson/templates/) · [키트](claude-code-handson/downloads/claude-code-handson-kit.zip) |
 | 43 | 안티그래비티 종합 실전 — 개발을 몰라도 말로 앱 만들기 | [화면](https://sonovman.github.io/ai-practice-handbooks/antigravity-handson/) | [템플릿](antigravity-handson/templates/) · [키트](antigravity-handson/downloads/antigravity-handson-kit.zip) |
+| 44 | 초보자도 따라 하는 Codex CLI — 설치·설정·AGENTS.md·스킬·바이브 코딩 | [화면](https://sonovman.github.io/ai-practice-handbooks/codex-cli-handson/) | [템플릿](codex-cli-handson/templates/) · [키트](codex-cli-handson/downloads/codex-cli-handson-kit.zip) |
 
 ## 폴더 구성
 
@@ -101,6 +102,7 @@ ai-practice-handbooks/
 ├── agent-skill-standard/ 41편 (img/ 그림 SVG 3종, templates/ starter agentkit 도구(lint·checkpoint·sync·ledger·health)·agent-harness 스킬·규칙·특허 8단계 가이드·체크포인트 양식·예시 스킬·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 ├── claude-code-handson/ 42편 (img/ 그림 SVG 3종, templates/ starter CLAUDE.md·AGENTS.md·settings.json·Stop 훅·weekly-report·md-office 스킬·reviewer 에이전트·cc_doctor·md2docx 도구·프롬프트 6종·예제, sample/ 시범 기록·Word, upload/ 웹 앱용, downloads/ ZIP)
 ├── antigravity-handson/ 43편 (img/ 그림 SVG 3종, templates/ starter AGENTS.md·privacy-api 규칙·beginner-app-builder 스킬·project_check·pseudonym·api_request 도구·프롬프트 6종·가상 예제, sample/ 시범 기록, upload/ 웹 앱용, downloads/ ZIP)
+├── codex-cli-handson/ 44편 (img/ 그림 SVG 3종, templates/ starter AGENTS.md·vibe-game-builder·mail-draft-only 스킬·config.toml 예시·codex_doctor·sprite_sheet 도구·예제 게임·프롬프트 7종, sample/ 시범 기록·게임 화면, upload/ 웹 앱용, downloads/ ZIP)
 └── data/               공용 자료
 ```
 
