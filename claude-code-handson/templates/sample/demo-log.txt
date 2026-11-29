@@ -1,0 +1,162 @@
+== 1. 처음 접근으로 만든 작업 폴더 점검 ==
+
+$ python3 <키트>/tools/cc_doctor.py .
+# Claude Code 작업 폴더 점검: <시범폴더>/first
+
+
+## 1. 작업 폴더
+- [정상] 작업 폴더: <시범폴더>/first
+- [경고] Git 저장소가 아님 — 바이브 코딩 전 `git init` 후 첫 커밋 권장(되돌리기 안전벨트)
+
+## 2. 지침 파일
+- [정상] CLAUDE.md 5줄
+
+## 3. 비밀 파일 차단
+- [경고] .claude/settings.json 없음 — 비밀 파일 차단(deny)은 설정 파일로 해야 강제됨
+- [경고] CLAUDE.md에 비밀 파일 금지를 적었지만 deny 규칙이 없음 — CLAUDE.md는 '부탁'일 뿐 강제되지 않음
+- [실패] .env가 있는데 .gitignore에 없음 — 커밋·푸시하면 비밀키가 공개됨
+
+## 5. 훅
+- [정상] 설정된 훅 없음
+
+## 6. 프로젝트 스킬
+- [경고] weekly-report: allowed-tools의 ['FileEdit', 'View']는 Claude Code 도구 이름이 아님(Read·Edit·Write·Bash 등). 또 allowed-tools는 '제한'이 아니라 '미리 허락' — 제한은 disallowed-tools
+- [정상] weekly-report: 머리말 정상
+
+결과: 실패 (실패 1 · 경고 4)
+(종료 코드 2)
+
+== 2. 키트를 복사한 작업 폴더 점검 ==
+
+$ python3 tools/cc_doctor.py .
+# Claude Code 작업 폴더 점검: <시범폴더>/study-cc
+
+
+## 1. 작업 폴더
+- [정상] 작업 폴더: <시범폴더>/study-cc
+- [정상] Git 저장소 — 커밋으로 되돌릴 지점을 만들 수 있음
+
+## 2. 지침 파일
+- [정상] CLAUDE.md 7줄
+
+## 3. 비밀 파일 차단
+- [정상] permissions.deny에 .env 읽기 차단 있음
+- [정상] .gitignore에 .env 있음
+- [정상] 참고: deny는 Claude의 파일 도구와 cat 같은 명령에 적용되고, 스크립트가 직접 여는 파일까지 막으려면 /sandbox
+
+## 4. 권한 모드
+- [정상] 기본 모드 설정 없음(제품 기본값 사용)
+
+## 5. 훅
+- [정상] Stop: .claude/hooks/stop_check.py 있음
+
+## 6. 프로젝트 스킬
+- [정상] md-office: 머리말 정상
+- [정상] weekly-report: 머리말 정상
+
+결과: 정상 (실패 0 · 경고 0)
+
+$ git check-ignore -v .env
+.gitignore:1:.env	.env
+
+== 3. 마크다운 → Word ==
+
+$ python3 tools/md2docx.py examples/trend-report.md -o work/trend-report.docx
+만듦: work/trend-report.docx  (제목 5 · 문단 2 · 목록 5 · 표 1 · 코드 1)
+PDF가 필요하면 Word에서 열어 '다른 이름으로 저장 → PDF'를 고르세요.
+
+$ python-docx로 다시 열어 내용 확인
+제목: ['업무 자동화 트렌드 (예시 보고서)', '한 줄 요약', '핵심 3가지', '비교', '향후 전망']
+표: 1 개, 첫 표 4 행 x 3 열
+첫 표 머리행: ['구분', '채팅형', '로컬 에이전트']
+
+== 4. Stop 훅 자동 교정 루프 ==
+
+$ (Claude가 sub 함수를 잘못 고친 상황을 흉내: return a + b)
+
+$ echo '{"session_id":"demo","stop_hook_active":false}' | python .claude/hooks/stop_check.py
+끝내기 전 시험이 실패했습니다(1/3회). 아래 출력을 보고 원인을 고친 뒤 다시 끝내세요.
+명령: python -m unittest discover -s examples/calc/tests -t examples/calc
+---
+..F
+======================================================================
+FAIL: test_sub (tests.test_calc.CalcTest.test_sub)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<시범폴더>/study-cc/examples/calc/tests/test_calc.py", line 11, in test_sub
+    self.assertEqual(sub(5, 3), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 8 != 2
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=1)
+(종료 코드 2 → Claude는 멈추지 않고 고침)
+
+$ echo '{"session_id":"demo","stop_hook_active":true}' | python .claude/hooks/stop_check.py
+끝내기 전 시험이 실패했습니다(2/3회). 아래 출력을 보고 원인을 고친 뒤 다시 끝내세요.
+명령: python -m unittest discover -s examples/calc/tests -t examples/calc
+---
+..F
+======================================================================
+FAIL: test_sub (tests.test_calc.CalcTest.test_sub)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<시범폴더>/study-cc/examples/calc/tests/test_calc.py", line 11, in test_sub
+    self.assertEqual(sub(5, 3), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 8 != 2
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=1)
+(종료 코드 2 → Claude는 멈추지 않고 고침)
+
+$ (Claude가 고침: return a - b)
+
+$ echo '{"session_id":"demo","stop_hook_active":true}' | python .claude/hooks/stop_check.py
+(종료 코드 0 → 끝내기 허용)
+
+$ cat work/hook-log.txt
+[실패 1/3] python -m unittest discover -s examples/calc/tests -t examples/calc
+[실패 2/3] python -m unittest discover -s examples/calc/tests -t examples/calc
+[통과] 2회 실패 뒤 시험 통과: python -m unittest discover -s examples/calc/tests -t examples/calc
+
+== 5. Git 안전벨트 (말로 지시하면 Claude가 실행하는 명령들) ==
+
+$ ("곱하기를 추가하고 시험이 통과하면 '곱하기 추가'로 커밋해 줘")
+
+$ python3 -m unittest discover -s examples/calc/tests -t examples/calc
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+$ git -c user.name=demo -c user.email=demo@example.com -c init.defaultBranch=main commit -qam 곱하기 추가
+
+$ ("theme-experiment 브랜치를 만들어 거기서 실험해 줘")
+
+$ git switch -c theme-experiment
+Switched to a new branch 'theme-experiment'
+
+$ git diff --stat
+ examples/calc/calc.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ ("꼬였어. 마지막 커밋 상태로 이 파일을 되돌려 줘" — 지우는 reset --hard 대신 restore)
+
+$ git restore examples/calc/calc.py
+
+$ git status --short
+
+$ ("실험은 접고 main으로 돌아가 줘")
+
+$ git switch main
+Switched to branch 'main'
+
+$ git log --oneline --all --graph
+* 01c33dd 곱하기 추가
+* b54efdc 키트 시작

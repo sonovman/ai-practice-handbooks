@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code 입문에서 실무까지 — 0~4단계 따라 하기와 오케스트라</title>
+<meta name="description" content="Claude Code를 처음 설치하는 사람이 0~4단계로 따라 하는 실습서. 네이티브 설치와 작업 폴더, 터미널 조작과 작업대(컨텍스트)·권한 모드, 마크다운 보고서를 Word·Marp 슬라이드로, CLAUDE.md·settings.json·스킬 분리, Git 안전벨트·Stop 훅·샌드박스·모드, 서브에이전트·에이전트 팀과 Orca·Codex·Gemini·Copilot을 묶는 오케스트라까지. 점검 도구·변환 도구·훅 포함.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .fig { margin: 22px 0 26px; }
+  .fig a { display: block; }
+  .fig img { width: 100%; height: auto; display: block; }
+  .fig figcaption { font-size: 13.5px; color: var(--sub); margin-top: 8px; text-align: center; }
+  .fig.doc img { max-width: 520px; margin: 0 auto; border: 1px solid var(--line); }
+  .key code { background: rgba(255,255,255,.16); color: inherit; }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 0~4단계 한눈에</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 0단계 설치·작업 폴더</a></li>
+      <li><a href="#s4">4. 1단계 터미널·작업대·모드</a></li>
+      <li><a href="#s5">5. 2단계 보고서·Word·슬라이드</a></li>
+      <li><a href="#s6">6. 3단계 지침·권한·스킬</a></li>
+      <li><a href="#s7">7. 4단계 Git·훅·샌드박스·모드</a></li>
+      <li><a href="#s8">8. Claude 안의 오케스트라</a></li>
+      <li><a href="#s9">9. 플랫폼별 사용법·설정</a></li>
+      <li><a href="#s10">10. 주의할 점</a></li>
+      <li><a href="#s11">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 42 · Claude 활용</div>
+  <h1>Claude Code 입문에서 실무까지 — 0~4단계 따라 하기와 오케스트라</h1>
+  <p class="lead">웹 채팅창에 묻고 답을 복사하던 방식과 달리, Claude Code는 <strong>내 컴퓨터의 작업 폴더</strong>에 들어와 파일을 읽고 만들고, 명령을 실행하고, 시험까지 돌립니다. 그래서 개발뿐 아니라 보고서·Word·슬라이드 같은 사무 일에도 쓸 수 있습니다. 대신 “어디까지 맡길지”를 정하는 장치가 함께 필요합니다. 이 편은 처음 설치하는 사람이 0단계(설치·작업 폴더)부터 4단계(Git·훅·여러 세션 지휘)까지 화면을 보며 그대로 따라 하도록 명령어·프롬프트·실제 출력·설정 파일을 담았고, Claude 앱·터미널은 물론 Orca와 ChatGPT(Codex)·Gemini·Microsoft 365 Copilot을 한 팀으로 묶는 방법까지 정리했습니다.</p>
+  <div class="meta">
+    <b>독자</b><span>Claude Code를 처음 써 보는 비전공자·실무자, 채팅형 AI에서 로컬 에이전트로 넘어가려는 분</span>
+    <b>분량</b><span>읽기 약 35분 · 실습 약 1시간 · 그림 3종 · 템플릿(작업 폴더 키트: CLAUDE.md·AGENTS.md·settings.json·Stop 훅·스킬 2종·검수 에이전트 · 점검 도구 cc_doctor · 변환 도구 md2docx · 단계별 프롬프트 6종 · 시범)</span>
+    <b>판</b><span>1.0 · 2026. 11. 29.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">전용 폴더에서 시작하고, 말로 부탁할 것(CLAUDE.md)과 기계로 강제할 것(settings.json·훅·샌드박스)을 나누고, 되돌릴 길(Git·되감기)을 먼저 만든 뒤에 맡기는 범위를 넓히세요.</p>
+      <p style="opacity:.75;font-size:15px">실천 순서: ① 네이티브 설치 → <code>claude --version</code> ② 빈 폴더 <code>study-cc</code>에서 <code>claude</code> ③ 멈춤은 <code>Esc</code>, 되감기는 <code>Esc Esc</code>, 모드는 <code>Shift+Tab</code> ④ 키트 복사 → <code>python tools/cc_doctor.py</code> ⑤ 보고서는 마크다운 한 벌 → Word·Marp ⑥ <code>git init</code> 후 첫 커밋 ⑦ 끝내기 전 시험은 Stop 훅에 ⑧ 여러 에이전트는 “고치는 쪽 하나, 나머지는 검수”.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 설치 명령, 단축키, 권한 모드, CLAUDE.md·AGENTS.md 읽는 규칙, 권한 규칙, 훅의 종료 코드, 스킬 머리말, 모드(Mod), 에이전트 팀은 2026. 11. 29. Claude Code 공식 문서로 확인했습니다(부록). 키트의 점검 도구·Word 변환 도구·Stop 훅은 시험 16개를 통과했고, 처음 접근으로 만든 폴더와 키트 폴더를 실제로 점검하고, 보고서를 Word로 바꿔 다시 열어 보고, 일부러 망가뜨린 계산기로 훅의 자동 교정 흐름과 Git 되돌리기를 돌렸습니다(<a href="templates/sample/demo-log.txt">시범 기록</a>). Claude Code 자체와 Codex·Gemini·Copilot CLI는 작성 환경에서 로그인해 실행할 수 없어, 그 부분은 공식 문서의 명령과 설정으로 안내합니다. 이번 원고에는 유튜브 링크가 제공되지 않았습니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>0~4단계 한눈에</h2>
+    <figure class="fig"><a href="img/c01-roadmap.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/c01-roadmap.svg" alt="0단계 설치와 작업 폴더, 1단계 터미널 조작과 작업대 관리, 2단계 문서와 슬라이드, 3단계 지침과 권한과 스킬, 4단계 Git과 훅과 여러 세션 지휘로 올라가는 계단" width="760" height="360" loading="lazy"></a><figcaption>그림 1. Claude Code 학습 계단</figcaption></figure>
+    <div class="graph">
+      <div class="node end"><span class="id">0단계</span><b>설치하고 전용 폴더에서 시작</b><p>네이티브 설치 → <code>claude --version</code> → <code>study-cc</code> 폴더 → 로그인</p></div>
+      <div class="edge"><span>말을 걸 수 있게 되면</span></div>
+      <div class="node"><span class="id">1단계</span><b>멈추고 · 되감고 · 비우고 · 모드 바꾸기</b><p>Esc · Esc Esc · /clear · /compact · Shift+Tab(Manual → acceptEdits → Plan → auto)</p></div>
+      <div class="edge"><span>결과물이 파일로 나오면</span></div>
+      <div class="node"><span class="id">2단계</span><b>마크다운 한 벌 → Word · 슬라이드</b><p>VS Code에서 보며 report.md → md2docx → Marp</p></div>
+      <div class="edge"><span>반복되면</span></div>
+      <div class="node"><span class="id">3단계</span><b>부탁·강제·매뉴얼 나누기</b><p>CLAUDE.md(부탁) · settings.json(강제) · 스킬(필요할 때 꺼내는 매뉴얼)</p></div>
+      <div class="edge"><span>코드를 맡기면</span></div>
+      <div class="node dark"><span class="id">4단계</span><b>되돌릴 길 + 스스로 고치는 고리 + 여럿이 분업</b><p>Git · Stop 훅(종료 코드 2) · 샌드박스 · 서브에이전트·팀 · Orca·다른 CLI</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <div class="note"><b>① “Node.js부터 깔고 npm으로 설치, 안 되면 Path를 손으로” → 네이티브 설치가 기본, Node.js는 필요 없음</b> — 처음에는 Node.js LTS를 설치하고 <code>npm install -g</code>로 받는 길을 안내했습니다. 지금은 공식 문서가 <b>네이티브 설치</b>(PowerShell 한 줄)를 권하고, 이 방식은 Node.js 없이 돌아가며 백그라운드로 자동 업데이트됩니다. npm 설치도 여전히 지원되지만 Node.js 22 이상이 필요합니다. 설치 뒤 “인식할 수 없는 명령”이 나오면 대개 <b>새 터미널 창</b>을 열면 해결되고, 그래도 안 되면 공식 문제 해결의 PATH 안내를 따릅니다. Windows는 Git for Windows를 함께 설치하면 Bash 도구를 쓸 수 있습니다(없으면 PowerShell로 실행). 무료 claude.ai 요금제에는 Claude Code가 포함되지 않습니다(3장).</div>
+    <div class="note"><b>② “승인 묻는 게 번거로우면 <code>--dangerously-skip-permissions</code>” → 일반 PC에서는 auto·acceptEdits, 건너뛰기는 컨테이너 안에서만</b> — 모든 확인을 건너뛰는 모드는 공식 문서도 “인터넷이 막힌 컨테이너·VM에서만” 쓰라고 하고, 프롬프트 주입이나 의도치 않은 동작을 막지 못한다고 경고합니다. 확인을 줄이고 싶다면 <b>auto 모드</b>(별도 분류기가 위험한 동작을 걸러 줌)나 <b>acceptEdits</b>(폴더 안 파일 수정만 자동)를 씁니다. 지시가 모호할 때는 <b>Plan 모드</b>로 계획부터 받습니다(4장).</div>
+    <div class="note"><b>③ “멈추려면 Ctrl+C 두 번” → 멈춤은 <code>Esc</code>, Ctrl+C 두 번은 종료</b> — 작업 중 <code>Ctrl+C</code>는 동작을 끊지만, 아무것도 안 돌 때 두 번 누르면 Claude Code가 꺼집니다. 방향을 바꾸고 싶을 뿐이라면 <b><code>Esc</code></b>(지금까지 한 일은 유지)를, 앞 시점으로 돌아가려면 빈 입력창에서 <b><code>Esc</code> 두 번</b>(되감기 메뉴)을 씁니다. 화면 캡처 붙여넣기는 Windows에서 <code>Alt+V</code>입니다.</div>
+    <div class="note"><b>④ “모델은 ○○ Sonnet을 골라라” → 지금 목록에서 역할로 고르기</b> — 모델 이름과 판은 몇 달마다 바뀝니다. <code>/model</code>에서 현재 목록을 보고, 일상 작업은 균형형, 어려운 설계는 상위 모델처럼 역할로 고르며, 생각의 깊이는 <code>/effort</code>(또는 모델 메뉴의 좌우 방향키)로 조절합니다. “작업대가 100만 토큰이니 넉넉하다”는 생각도 모델·요금제마다 다르므로, <code>/context</code>로 지금 얼마나 찼는지 보는 습관을 권합니다. 사용량 표시줄은 외부 애드온 대신 내장 <code>/statusline</code>으로 만들 수 있습니다.</div>
+    <div class="note"><b>⑤ “PDF와 Word로 바꿔 줘라고 하면 바로 나온다” → 변환 도구가 있어야 한다</b> — Claude Code에 Word 변환기가 들어 있는 것은 아닙니다. pandoc 같은 도구가 깔려 있거나 문서 스킬이 있어야 실제 파일이 만들어지고, 없으면 그럴듯한 말만 남을 수 있습니다. 그래서 키트에 <b>설치 없이 돌아가는 <code>md2docx.py</code></b>(Python 표준 라이브러리)를 넣었고, 시범에서 만든 Word를 다시 열어 제목 5개·표 1개가 그대로인지 확인했습니다. PDF는 Word에서 “다른 이름으로 저장 → PDF”가 가장 확실합니다. 더 정교한 문서는 Anthropic이 공개한 문서 스킬(docx·pdf·pptx·xlsx)을 설치해 씁니다(5장).</div>
+    <div class="note"><b>⑥ “디자인 슬라이드는 디자인 MCP를 붙이면 된다” → 먼저 Marp, MCP는 출처와 데이터 경로를 확인한 뒤</b> — MCP로 외부 디자인 도구를 연결하면 화려한 슬라이드를 만들 수 있지만, 연결하는 순간 그 도구가 내 내용을 읽습니다. 개인이 운영하는 공개 서버를 거치는 연결은 쓰지 않고, 공식 배포·로컬 실행인지 확인한 뒤 붙입니다. 시작은 마크다운 그대로 슬라이드가 되는 Marp, PowerPoint 파일이 필요하면 pptx 문서 스킬이 안전합니다.</div>
+    <div class="note"><b>⑦ “CLAUDE.md에 ‘.env는 절대 열지 말 것’” → 지침은 부탁, 차단은 settings.json의 <code>deny</code></b> — 공식 문서는 CLAUDE.md의 내용이 Claude가 무엇을 시도할지에 영향을 줄 뿐 <b>허용 범위를 바꾸지 않는다</b>고 밝힙니다. 비밀 파일 차단은 <code>.claude/settings.json</code>의 <code>"deny": ["Read(./.env)"]</code>로 해야 강제되고, deny는 모든 모드에서 유효합니다. 다만 deny도 Python 스크립트가 직접 여는 파일까지 막지는 못하므로, 그 수준이 필요하면 <b>샌드박스</b>를 켭니다. 시범에서 CLAUDE.md에만 금지 문구를 쓴 폴더는 점검 도구가 “강제되지 않음”과 “.env가 .gitignore에 없음(실패)”을 잡았습니다(6장).</div>
+    <div class="note"><b>⑧ “CLAUDE.md는 200~500줄” → 200줄 안쪽, AGENTS.md와 함께 쓰면 첫 줄에 <code>@AGENTS.md</code></b> — CLAUDE.md는 매 대화에 통째로 올라가므로 공식 권장은 200줄 안쪽입니다. 또 최신 Claude Code는 CLAUDE.md가 없을 때 AGENTS.md를 읽지만, <b>둘 다 있으면 기본으로 CLAUDE.md만</b> 읽습니다. Codex·Gemini와 같은 규칙을 쓰려면 공통 규칙은 AGENTS.md에, CLAUDE.md 첫 줄은 <code>@AGENTS.md</code>로 둡니다.</div>
+    <div class="note"><b>⑨ “<code>allowed-tools: FileEdit, View</code>로 스킬이 쓸 도구를 제한” → 이름도 뜻도 다르다</b> — Claude Code의 도구 이름은 <code>Read</code>·<code>Edit</code>·<code>Write</code>·<code>Bash(git commit *)</code> 같은 형식이고, <code>allowed-tools</code>는 제한이 아니라 “그 스킬을 쓰는 동안 <b>묻지 않고 허락</b>”입니다. 도구를 빼려면 <code>disallowed-tools</code>를 씁니다. 꼭 필요하지 않으면 비워 두는 편이 안전합니다.</div>
+    <div class="note"><b>⑩ “스킬 이름이 겹치면 엔터프라이즈 > 개인 > 프로젝트 > 플러그인” → 플러그인 스킬은 이름표가 따로 붙어 겹치지 않는다</b> — 플러그인 스킬은 <code>/플러그인:스킬</code>처럼 이름공간이 붙습니다. 실무에서 주의할 것은 <b>개인(전역) 스킬이 같은 이름의 프로젝트 스킬을 가린다</b>는 점입니다. 공유는 심볼릭 링크보다 복사와 동기화 점검이 안전합니다(<a href="../skill-shelf/">39편</a>·<a href="../agent-skill-standard/">41편</a>).</div>
+    <div class="note"><b>⑪ “꼬이면 체크아웃으로 되돌려 줘” → 되돌리는 방법을 골라서, 지우는 명령은 승인 후에</b> — <code>checkout</code>은 브랜치 이동과 파일 되돌리기를 함께 뜻해 오해가 생기기 쉽습니다. 파일은 <code>git restore</code>, 브랜치는 <code>git switch</code>, Claude가 이번 대화에서 바꾼 것은 <code>Esc Esc</code> 되감기로 돌립니다. <code>reset --hard</code>·강제 푸시처럼 기록을 지우는 명령은 키트의 settings.json에서 <code>ask</code>로 묶었습니다(7장).</div>
+    <div class="note"><b>⑫ “모드로 파일 탐색기를 만들면 즉시 장착” → 모드는 내 권한으로 도는 코드, 설치 전에 목록 확인</b> — 모드(Mod)는 JavaScript·TypeScript로 만든 플러그인으로, 화면에 패널을 그리거나 도구 호출에 끼어듭니다. 샌드박스 밖에서 내 권한으로 돌아 파일·비밀값·네트워크에 닿을 수 있으므로, 남이 만든 모드는 <code>claude plugin validate &lt;폴더&gt;</code>로 어떤 이벤트와 호출을 쓰는지 먼저 봅니다. 터미널은 v2.1.287 이상에서 기본으로 켜져 있습니다.</div>
+    <div class="note"><b>⑬ “팀장 세션이 실무 세션 여러 개를 띄워 지휘” → 서브에이전트·에이전트 팀·agent view 중 골라서, 파일은 나눠 맡기기</b> — 곁일을 맡기고 요약만 받을 때는 <b>서브에이전트</b>, 팀원끼리 대화하며 일을 나눌 때는 <b>에이전트 팀</b>(실험 기능, 기본 꺼짐), 독립된 일을 백그라운드로 여럿 돌릴 때는 <b>agent view</b>(<code>claude agents</code>)를 씁니다. 세션이 늘수록 사용량도 그만큼 늘고, 같은 파일을 둘이 고치면 덮어쓰므로 파일 단위로 나눕니다(8장).</div>
+    <div class="note"><b>⑭ “종료 코드 2 훅이면 통과할 때까지 알아서 고친다” → 고리에는 멈춤 장치가 있어야 한다</b> — Stop 훅이 종료 코드 2를 돌려주면 Claude는 끝내지 않고 이어서 일합니다. 그런데 항상 실패하는 시험이면 끝없이 돕니다. 키트의 <code>stop_check.py</code>는 <b>연속 3회 실패하면 멈추고 “사람 확인 필요”를 기록</b>하며, 새 지시가 오면 횟수를 다시 셉니다. 시범에서 2회 실패 뒤 고쳐서 통과하는 흐름을 확인했습니다(7장).</div>
+    <div class="note"><b>⑮ “구글 로그인 예제: 시크릿은 .env로 분리” → .env 분리 + .gitignore + deny 세 겹</b> — 시크릿을 .env로 빼는 것만으로는 부족합니다. .gitignore에 없으면 커밋·푸시로 공개되고, deny가 없으면 Claude가 내용을 읽어 화면에 보일 수 있습니다. 키트는 세 가지를 모두 갖추고 <code>.env.example</code>에는 이름만 둡니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>0단계 — 설치와 작업 폴더</h2>
+    <ol class="steps">
+      <li><b>계정 확인</b> — Claude Pro·Max·Team·Enterprise 구독 또는 Claude Console(API 선불) 계정이 필요합니다.</li>
+      <li><b>터미널 열기</b> — Windows는 시작 메뉴에서 PowerShell(프롬프트가 <code>PS C:\</code>로 시작). Windows는 <a href="https://git-scm.com/downloads/win">Git for Windows</a>를 먼저 설치해 두면 좋습니다.</li>
+      <li><b>설치 명령 붙여 넣기</b> — 아래 중 내 환경에 맞는 한 줄. 진행 표시 없이 내려받으니 잠시 기다립니다.</li>
+      <li><b>새 터미널 창에서 확인</b> — <code>claude --version</code>이 <code>2.x.x (Claude Code)</code>처럼 나오면 성공. <code>claude doctor</code>로 설치 상태를 한 번 더 봅니다.</li>
+      <li><b>전용 폴더에서 시작</b> — 바탕화면·홈·시스템 폴더에서 실행하지 않고, 빈 폴더를 만들어 들어간 뒤 <code>claude</code>. 처음 실행하면 브라우저가 열려 로그인합니다.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre># Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+
+# Windows CMD
+curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd
+
+# macOS · Linux · WSL
+curl -fsSL https://claude.ai/install.sh | bash
+
+# (선택) 패키지 관리자 — 자동 업데이트 안 됨
+winget install Anthropic.ClaudeCode
+brew install --cask claude-code</pre></div>
+    <div class="code"><button class="copy">복사</button><pre>claude --version
+claude doctor
+mkdir study-cc
+cd study-cc
+claude</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>화면에 이렇게 나오면</th><th>뜻</th><th>할 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>'irm' is not recognized…</code></th><td>CMD에 PowerShell 명령을 넣음</td><td>CMD용 명령을 쓰거나 PowerShell 열기</td></tr>
+        <tr><th><code>The token '&amp;&amp;' is not a valid…</code></th><td>PowerShell에 CMD 명령을 넣음</td><td>PowerShell용 한 줄 쓰기</td></tr>
+        <tr><th><code>claude : 인식할 수 없는…</code></th><td>설치 폴더가 아직 PATH에 반영 안 됨</td><td>터미널을 닫고 새로 열기 → 그래도 안 되면 공식 문제 해결의 PATH 안내</td></tr>
+        <tr><th><code>claude</code> 실행 뒤 로그인 화면</th><td>정상</td><td>브라우저에서 구독 계정으로 승인. 나중에 계정을 바꾸려면 <code>/login</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>폴더 팁</b> — 탐색기에서 폴더를 터미널 창으로 끌어다 놓으면 경로가 입력됩니다(<code>cd </code> 뒤에 놓기). 키트(<a href="downloads/claude-code-handson-kit.zip" download>ZIP</a>)의 <code>starter</code> 내용을 이 폴더에 복사하면 3~4단계 설정이 미리 들어갑니다.</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>1단계 — 터미널 조작, 작업대, 권한 모드</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>하고 싶은 것</th><th>누르거나 입력</th><th>알아 둘 점</th></tr></thead>
+      <tbody>
+        <tr><th>폴더 안 파일 보기</th><td><code>dir</code>(Windows) · <code>ls</code>(macOS·Linux)</td><td>Claude Code 안에서는 <code>!dir</code>처럼 앞에 <code>!</code>를 붙이면 셸 명령으로 실행</td></tr>
+        <tr><th>폴더 이동</th><td><code>cd 폴더</code> · <code>cd ..</code></td><td>Claude Code 안에서 작업 폴더를 바꾸려면 <code>/cd 경로</code></td></tr>
+        <tr><th>지난 입력 다시</th><td><code>↑</code> · 검색은 <code>Ctrl+R</code></td><td></td></tr>
+        <tr><th>답을 멈추고 방향 바꾸기</th><td><code>Esc</code></td><td>한 일은 유지. 권한 질문에서는 “아니요”</td></tr>
+        <tr><th>앞 시점으로 되감기</th><td>빈 입력창에서 <code>Esc</code> 두 번</td><td>코드·대화를 이전 지점으로(체크포인트)</td></tr>
+        <tr><th>Claude Code 끄기</th><td><code>/exit</code> · <code>Ctrl+D</code> 두 번 · <code>Ctrl+C</code> 두 번</td><td>Ctrl+C 한 번은 입력 지우기·동작 끊기</td></tr>
+        <tr><th>화면 캡처 붙이기</th><td><code>Win+Shift+S</code> → Windows <code>Alt+V</code> (macOS <code>Ctrl+V</code>)</td><td><code>[Image #1]</code> 칩이 붙음</td></tr>
+        <tr><th>작업대 비우기 · 줄이기 · 보기</th><td><code>/clear</code> · <code>/compact</code> · <code>/context</code></td><td>주제가 바뀌면 clear, 같은 일이 길어지면 compact</td></tr>
+        <tr><th>모델 · 생각 깊이</th><td><code>/model</code> · <code>/effort</code></td><td>이름은 바뀌니 목록에서 역할로</td></tr>
+        <tr><th>권한 모드 바꾸기</th><td><code>Shift+Tab</code></td><td>아래 표</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>모드</th><th>묻지 않고 하는 일</th><th>언제</th></tr></thead>
+      <tbody>
+        <tr><th>Manual(<code>default</code>)</th><td>읽기만. 수정·명령·네트워크는 매번 물음</td><td>처음 배울 때</td></tr>
+        <tr><th><code>acceptEdits</code></th><td>폴더 안 파일 수정과 흔한 파일 명령</td><td>문서·코드를 같이 고칠 때</td></tr>
+        <tr><th><code>plan</code></th><td>읽고 탐색만. 계획을 승인하기 전엔 수정 안 함</td><td>지시가 모호하거나 큰 일의 시작</td></tr>
+        <tr><th><code>auto</code></th><td>대부분, 별도 분류기가 위험 동작을 걸러 냄</td><td>확인을 줄이고 싶을 때(지원 모델·요금제 확인)</td></tr>
+        <tr><th><code>bypassPermissions</code></th><td>거의 전부</td><td><b>인터넷이 막힌 컨테이너·VM에서만</b></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Plan 모드 따라 하기</h3>
+    <div class="code"><button class="copy">복사</button><pre>/plan 오늘 공부한 내용을 마크다운 일기로 정리하는 도구를 만들고 싶어.
+정해야 할 것(파일 이름 형식, 일기 항목)이 있으면 먼저 물어봐.</pre></div>
+    <p>Claude가 질문을 하고 계획을 보여 주면, 고칠 점을 말하거나 승인합니다. 승인하면 Plan 모드를 벗어나 실행합니다. 키트의 <a href="templates/starter/prompts/01-first-session.md">prompts/01</a>에 그대로 있습니다.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>2단계 — 보고서 한 벌로 Word와 슬라이드까지</h2>
+    <ol class="steps">
+      <li><b>VS Code로 보며 일하기</b> — VS Code에서 파일 → 폴더 열기로 <code>study-cc</code>를 열고, 확장 탭에서 공식 Claude Code 확장을 설치합니다. 채팅 패널에서 바뀐 부분을 나란히 비교(diff)하며 승인할 수 있고, 통합 터미널에서 <code>claude</code>를 실행해도 됩니다.</li>
+      <li><b>보고서 쓰기</b> — <a href="templates/starter/prompts/02-report-docx-slides.md">prompts/02</a>의 1) 을 붙여 넣습니다. “확인하지 못한 수치는 쓰지 마”를 넣어야 근거 없는 숫자를 막을 수 있습니다.</li>
+      <li><b>미리보기</b> — 만들어진 <code>.md</code>를 열고 <code>Ctrl+Shift+V</code>.</li>
+      <li><b>Word로</b> — “md-office 스킬로 Word로 바꿔 줘” 또는 직접 <code>python tools/md2docx.py reports/trend-report.md</code>. PDF는 Word에서 다른 이름으로 저장.</li>
+      <li><b>슬라이드로</b> — “같은 보고서로 Marp 슬라이드 5장”. VS Code 확장 Marp for VS Code로 미리 보고, PDF·PPTX가 필요하면 <code>npx @marp-team/marp-cli slides.md --pdf</code>(Node.js 필요).</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>python tools/md2docx.py examples/trend-report.md -o work/trend-report.docx
+만듦: work/trend-report.docx  (제목 5 · 문단 2 · 목록 5 · 표 1 · 코드 1)
+PDF가 필요하면 Word에서 열어 '다른 이름으로 저장 → PDF'를 고르세요.</pre></div>
+    <figure class="fig doc"><a href="templates/sample/trend-report.docx" title="내려받기"><img src="templates/sample/trend-report-preview.png" alt="md2docx로 만든 Word 문서 첫 쪽. 제목, 인용 상자, 한 줄 요약, 번호 목록, 회색 머리행이 있는 3열 표, 글머리표 목록, 코드 줄이 보인다" width="745" height="1053" loading="lazy"></a><figcaption>그림 2. 키트의 md2docx로 만든 Word 첫 쪽(작성 환경에서 PDF로 열어 확인)</figcaption></figure>
+    <div class="code"><button class="copy">복사</button><pre>---
+marp: true
+theme: default
+paginate: true
+---
+
+# 업무 자동화 트렌드
+### 내 폴더에서 일하는 AI 에이전트
+
+---
+
+## 1. 로컬 에이전트
+- 폴더를 읽고 파일을 직접 만든다
+- 명령을 실행하고 시험까지 돌린다</pre></div>
+    <div class="note"><b>문서 스킬을 더 쓰려면</b> — Claude Code 안에서 <code>/plugin marketplace add anthropics/skills</code> → <code>/plugin install document-skills@anthropic-agent-skills</code>로 Anthropic이 공개한 docx·pdf·pptx·xlsx 스킬을 설치할 수 있습니다. 공개 저장소의 설명대로 교육·시연용이므로 중요한 문서는 결과를 직접 확인합니다.</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>3단계 — 부탁(CLAUDE.md) · 강제(settings.json) · 매뉴얼(스킬)</h2>
+    <figure class="fig"><a href="img/c02-safety.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/c02-safety.svg" alt="CLAUDE.md와 AGENTS.md는 부탁, settings.json 권한 규칙은 Claude Code가 강제, 샌드박스는 운영체제 수준 차단, 훅은 끝내기 전 시험, Git과 되감기는 되돌리기" width="760" height="380" loading="lazy"></a><figcaption>그림 3. 부탁과 강제를 나누는 다섯 층</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>CLAUDE.md · AGENTS.md</th><th>.claude/settings.json</th><th>스킬 (.claude/skills)</th></tr></thead>
+      <tbody>
+        <tr><th>성격</th><td>부탁(모델이 따르려 함)</td><td>강제(Claude Code가 막음)</td><td>필요할 때 꺼내는 매뉴얼</td></tr>
+        <tr><th>읽히는 때</th><td>매 대화 시작마다 통째로</td><td>항상 적용</td><td>이름표는 항상, 본문은 쓸 때</td></tr>
+        <tr><th>분량</th><td>200줄 안쪽</td><td>필요한 규칙만</td><td>SKILL.md 500줄 안쪽</td></tr>
+        <tr><th>넣을 것</th><td>말투, 보고서 양식, 파일 알림 습관</td><td>비밀 파일 deny, 위험 명령 ask, 훅</td><td>주간 보고서, 문서 변환, 사내 API 절차</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><button class="copy">복사</button><pre>{
+  "permissions": {
+    "allow": ["Bash(python tools/*)", "Bash(python -m unittest *)", "Bash(git status *)", "Bash(git diff *)"],
+    "ask":   ["Bash(git push *)", "Bash(git reset *)"],
+    "deny":  ["Read(./.env)", "Read(./.env.*)", "Read(**/credentials.json)", "Read(**/*.pem)", "Read(**/*.key)", "Edit(./.env)"]
+  },
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "command": "python",
+                           "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/stop_check.py"] }] }]
+  }
+}</pre></div>
+    <div class="code"><button class="copy">복사</button><pre>---
+name: weekly-report
+description: 이번 주 한 일·수치·다음 주 계획을 주간 업무 보고서로 정리할 때 사용한다. 팀 실적 요약, 주간 보고, 주보 요청에 쓴다.
+---
+# 주간 업무 보고서
+## 절차
+1. 사용자가 준 내용을 [완료] / [진행 중] / [이슈] 세 갈래로 나눈다.
+2. 수치는 지난주 대비 증감률(%)을 붙인다. 지난주 값이 없으면 "(비교값 없음)" — 숫자를 지어내지 않는다.
+3. 다음 주 계획은 우선순위 1~3으로 적는다.
+4. assets/weekly-template.md 양식으로 reports/weekly-YYYY-MM-DD.md에 저장한다.</pre></div>
+    <p>스킬은 description을 읽고 스스로 불립니다. “이번 주 랜딩페이지 완료, 유입 15% 증가. 주간 보고서로 정리해 줘”처럼 말하면 이름을 대지 않아도 <code>weekly-report</code>가 쓰입니다. 직접 부르려면 <code>/weekly-report</code>.</p>
+    <h3>점검 도구로 확인</h3>
+    <div class="code"><button class="copy">복사</button><pre>python tools/cc_doctor.py</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>점검</th><th>처음 접근 폴더</th><th>키트 폴더</th></tr></thead>
+      <tbody>
+        <tr><th>비밀 파일</th><td><b>실패</b> — .env가 .gitignore에 없음 · 경고 — CLAUDE.md 금지는 강제 안 됨, deny 없음</td><td>정상 — deny·.gitignore 모두 있음</td></tr>
+        <tr><th>스킬</th><td>경고 — <code>FileEdit, View</code>는 도구 이름 아님, allowed-tools는 ‘미리 허락’</td><td>정상 — md-office·weekly-report</td></tr>
+        <tr><th>Git · 훅</th><td>경고 — Git 저장소 아님</td><td>정상 — Git 저장소, Stop 훅 파일 있음</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>4단계 — Git 안전벨트, 스스로 고치는 고리, 샌드박스, 모드</h2>
+    <h3>Git — 말로 하는 저장·실험·되돌리기</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>이렇게 말하면</th><th>Claude가 실행하는 것(시범)</th></tr></thead>
+      <tbody>
+        <tr><th>“곱하기 추가하고 시험 통과하면 ‘곱하기 추가’로 커밋해 줘”</th><td><code>python -m unittest …</code> → OK → <code>git commit -am "곱하기 추가"</code></td></tr>
+        <tr><th>“theme-experiment 브랜치에서 실험해 줘”</th><td><code>git switch -c theme-experiment</code></td></tr>
+        <tr><th>“꼬였어. 마지막 커밋 상태로 이 파일을 되돌려 줘”</th><td><code>git restore examples/calc/calc.py</code> (지우는 <code>reset --hard</code> 대신)</td></tr>
+        <tr><th>“실험은 접고 main으로”</th><td><code>git switch main</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>처음이면 <code>git init</code> → 첫 커밋부터 합니다. 저장소 만들기와 GitHub 연결은 <a href="../git-repo-setup/">37편</a>, 비밀을 막고 협업하는 법은 <a href="../git-github/">22편</a>에 있습니다.</p>
+    <h3>Stop 훅 — 끝내기 전에 시험, 실패면 계속 고치기</h3>
+    <ol class="steps">
+      <li><b>시험 명령 적기</b> — <code>.claude/hooks/test-command.txt</code> 첫 줄에 시험 명령(키트는 계산기 시험).</li>
+      <li><b>훅 연결</b> — 위 settings.json의 <code>"Stop"</code> 항목(키트에 들어 있음). macOS·Linux에서 <code>python</code>이 없으면 <code>python3</code>로 바꿉니다.</li>
+      <li><b>동작</b> — Claude가 끝내려 할 때 시험이 실패하면 훅이 실패 출력을 돌려주고 종료 코드 2 → Claude는 멈추지 않고 고칩니다. 연속 3회 실패하면 멈추고 <code>work/hook-log.txt</code>에 “사람 확인 필요”.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>[실패 1/3] python -m unittest discover -s examples/calc/tests -t examples/calc
+   → AssertionError: 8 != 2  (sub가 더하기로 망가진 상태)  → 종료 코드 2, Claude 계속 수정
+[실패 2/3] …                                               → 종료 코드 2
+[통과] 2회 실패 뒤 시험 통과                                 → 종료 코드 0, 끝내기 허용</pre></div>
+    <div class="note"><b>샌드박스</b> — deny 규칙은 Claude의 파일 도구와 <code>cat</code> 같은 명령에 적용되지만, 스크립트가 스스로 여는 파일이나 <code>sh -c</code> 안의 명령까지 다 막지는 못합니다. 운영체제 수준으로 파일·네트워크를 막으려면 Claude Code의 샌드박스(설정 안내는 공식 Sandboxing 문서)를 켭니다. 비밀이 많은 저장소일수록 먼저 켜 둡니다.</div>
+    <div class="note"><b>모드(Mod)</b> — 화면 옆 패널, 맞춤 <code>/명령</code>, 위험 명령을 붙잡는 장치를 직접 만들 수 있습니다. Claude Code 안에서 “현재 폴더 파일을 트리로 보여 주는 패널 모드를 만들어 줘”라고 하면 내장 plugin-authoring 스킬로 만들어 줍니다. 설치한 모드는 <code>/plugin</code>에서 확인하고, 남이 만든 것은 <code>claude plugin validate ./폴더</code>로 훅·호출 목록을 먼저 봅니다. 한 세션만 모두 끄려면 <code>claude --safe-mode</code>.</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>Claude 안의 오케스트라 — 서브에이전트, 에이전트 팀, agent view</h2>
+    <figure class="fig"><a href="img/c03-orchestra.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/c03-orchestra.svg" alt="사람이 승인하고 합치며, Claude Code 지휘 세션이 Claude 안의 서브에이전트와 에이전트 팀, 다른 회사 CLI의 비대화 검수, Orca의 워크트리별 에이전트로 일을 나눈다" width="760" height="400" loading="lazy"></a><figcaption>그림 4. Claude Code를 지휘자로 — 안에서, 바깥 CLI로, Orca로</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>방식</th><th>무엇</th><th>시작</th><th>이럴 때</th></tr></thead>
+      <tbody>
+        <tr><th>서브에이전트</th><td>한 세션 안의 일꾼. 자기 작업대에서 곁일을 하고 요약만 돌려줌</td><td>“reviewer 에이전트에게 검수 맡겨 줘” (키트 <code>.claude/agents/reviewer.md</code>)</td><td>검색·로그가 많아 본 대화를 어지럽힐 때, 수정 없는 검수</td></tr>
+        <tr><th>에이전트 팀(실험)</th><td>팀장 세션 + 팀원 세션, 공유 할 일 목록, 팀원끼리 메시지</td><td>settings.json <code>"env": {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"}</code> 뒤 “팀원 3명 만들어 줘…”</td><td>조사·검수처럼 독립 관점이 필요한 일. 처음엔 코드 작성보다 검수부터</td></tr>
+        <tr><th>agent view</th><td>백그라운드 세션 여러 개를 한 화면에서 보내고 지켜보기</td><td><code>claude agents</code></td><td>서로 독립된 일 여러 건</td></tr>
+        <tr><th>워크트리</th><td>세션마다 따로 복제한 작업 책상</td><td><code>claude --worktree</code></td><td>여러 세션이 같은 저장소를 동시에 고칠 때</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><button class="copy">복사</button><pre>계산기에 곱하기·거듭제곱을 추가하려고 해. 팀원 3명을 만들어 줘:
+- 구현: examples/calc/calc.py만 고친다
+- 시험: examples/calc/tests/만 고친다
+- 검수: reviewer 유형, 파일 수정 금지, 문제·위치·제안을 표로
+서로 같은 파일을 고치지 않게 하고, 끝나면 결과를 모아 내가 고를 수 있게 보여 줘.</pre></div>
+    <div class="note"><b>주의</b> — 팀원 수만큼 사용량이 늘어납니다(공식 권장 3~5명). 팀원의 권한 질문은 팀장 화면에 모이니 자주 쓰는 명령은 미리 allow에 넣어 둡니다. 팀장 세션을 <code>--dangerously-skip-permissions</code>로 띄우면 팀원도 모두 그렇게 되므로 피합니다.</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>플랫폼별 사용법과 설정</h2>
+
+    <h3>Claude — 앱·웹에서</h3>
+    <ol class="steps">
+      <li><b>데스크톱 앱의 Code 탭</b> — Claude 데스크톱 앱에서 Code 탭을 열고 작업 폴더를 고르면 터미널 없이 같은 Claude Code를 씁니다(앱 안에 Claude Code가 들어 있음). 여러 세션을 나란히 띄우고 바뀐 내용을 비교해 승인할 수 있습니다.</li>
+      <li><b>웹(claude.ai/code)</b> — 클라우드에서 돌아 PC가 꺼져도 일이 이어집니다. GitHub 저장소를 연결해 쓰며, 내 PC 폴더를 직접 보지는 않습니다.</li>
+      <li><b>스킬을 Claude 앱에도</b> — 키트의 <code>upload/md-office.zip</code>(폴더가 ZIP 맨 위)을 Customize → Skills에 올리면 채팅에서도 같은 변환 절차를 씁니다(코드 실행 켜기 필요).</li>
+    </ol>
+
+    <h3>터미널에서</h3>
+    <p>3~8장이 터미널 기준입니다. 자주 쓰는 셸 명령: <code>claude</code>(시작) · <code>claude "할 일"</code> · <code>claude -c</code>(이어서) · <code>claude -r</code>(골라서 이어서) · <code>claude -p "질문"</code>(한 번 묻고 끝, 스크립트용) · <code>claude update</code> · <code>claude doctor</code>.</p>
+
+    <h3>Orca — 책상을 나눠 여러 에이전트를 한 화면에</h3>
+    <ol class="steps">
+      <li><b>준비</b> — Claude Code·Codex·Gemini CLI 등이 각각 터미널에서 실행되고 로그인돼 있어야 합니다. 프로젝트는 Git 저장소(첫 커밋)여야 합니다.</li>
+      <li><b>워크트리</b> — Orca에서 프로젝트를 추가하고 작업마다 워크트리를 만듭니다. 한 칸에 Claude Code(구현), 다른 칸에 Codex·Gemini(검수)를 띄웁니다.</li>
+      <li><b>규칙 공유</b> — 키트의 <code>AGENTS.md</code>는 모든 에이전트가 읽고, Claude Code는 <code>CLAUDE.md</code>의 <code>@AGENTS.md</code>로 같은 규칙을 씁니다. 스킬은 <code>.claude/skills</code>(Claude Code)와 <code>.agents/skills</code>(Codex·Gemini·Cursor)에 같은 내용을 둡니다.</li>
+      <li><b>합치기</b> — 워크트리의 결과를 합치는 일과 최종 판단은 사람이 합니다. 설치와 코디네이터 사용법은 <a href="../orca-agents/">38편</a>.</li>
+    </ol>
+
+    <h3>ChatGPT — Codex를 검수 담당으로</h3>
+    <ol class="steps">
+      <li><b>설치·로그인</b> — Codex CLI를 설치하고 ChatGPT 계정으로 로그인합니다(같은 폴더에서 <code>codex</code>).</li>
+      <li><b>규칙·스킬</b> — Codex는 <code>AGENTS.md</code>와 <code>.agents/skills</code>(개인은 <code>~/.agents/skills</code>)를 읽습니다. 키트에 둘 다 있습니다.</li>
+      <li><b>Claude Code가 부르는 검수</b> — Claude Code에게 “git diff를 work/diff.txt로 뽑고 <code>codex exec "work/diff.txt를 검수해. 고치지 말고 문제·위치·제안만 표로."</code>를 실행해 결과를 work/review-codex.md에 저장해 줘”라고 맡깁니다. <code>codex exec</code>는 비대화 모드입니다.</li>
+      <li><b>웹 ChatGPT</b> — 사이드바 Plugins → Skills에서 <code>md-office-flat.zip</code>을 올려 문서 변환 절차를 쓸 수 있습니다(요금제·관리자 설정에 따라).</li>
+    </ol>
+
+    <h3>Gemini — Gemini CLI·Antigravity를 검수·조사 담당으로</h3>
+    <ol class="steps">
+      <li><b>설치·로그인</b> — Gemini CLI(<code>gemini</code>) 또는 Antigravity(<code>agy</code>)를 Google 계정으로 로그인합니다.</li>
+      <li><b>규칙·스킬</b> — Antigravity는 <code>AGENTS.md</code>·<code>.agents/rules</code>·<code>.agents/skills</code>를 읽습니다(<a href="../antigravity/">16편</a>).</li>
+      <li><b>Claude Code가 부르는 검수</b> — <code>gemini -p "work/diff.txt를 검수해. 고치지 말고 문제·위치·제안만 표로."</code> — 결과를 파일로 남겨 Claude가 합칩니다.</li>
+      <li><b>웹 Gemini</b> — Customize → Skills에서 <code>md-office-flat.zip</code>(SKILL.md가 맨 위)을 올립니다. 인터넷이 필요한 스크립트는 돌지 않습니다.</li>
+    </ol>
+
+    <h3>Microsoft 365 Copilot — 회사 문서 쪽 검수와 GitHub Copilot CLI</h3>
+    <ol class="steps">
+      <li><b>코드 검수</b> — 회사가 GitHub Copilot을 쓴다면 GitHub Copilot CLI(<code>copilot</code>)를 Orca 칸이나 비대화 검수(<code>copilot -p "…"</code>, 옵션은 <code>copilot --help</code>로 확인)로 붙입니다.</li>
+      <li><b>문서 검수</b> — md2docx로 만든 Word를 Microsoft 365 Copilot(Word·Copilot Chat)에서 열어 “근거 없는 수치·표현을 표로 짚어 줘”처럼 검수만 맡기고, 고치는 일은 Claude Code의 원본 마크다운에서 합니다(원본 한 벌 유지).</li>
+      <li><b>스킬 배포</b> — Copilot Chat의 Skills, PowerPoint의 개인 스킬(OneDrive에 SKILL.md 폴더), Copilot Studio 에이전트의 Skills가 같은 SKILL.md 형식을 받습니다. 회사 계정은 관리자 허용 범위를 먼저 확인합니다(<a href="../agent-skill-standard/">41편</a>).</li>
+    </ol>
+    <div class="note"><b>오케스트라의 원칙</b> — ① 파일을 고치는 쪽은 하나(Claude Code 지휘 세션) ② 다른 회사 에이전트는 검수만, 결과는 파일로 ③ 채택과 합치기는 사람 ④ 비밀 파일은 모든 에이전트에서 막기(AGENTS.md 규칙 + 각 도구의 차단 설정). 키트의 <a href="templates/starter/prompts/05-orchestra.md">prompts/05</a>에 세 가지 방식의 프롬프트가 있습니다.</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><th>작업 폴더</th><td>홈·바탕화면·시스템 폴더에서 실행하지 않습니다. 일마다 빈 폴더.</td></tr>
+        <tr><th>권한 건너뛰기</th><td><code>--dangerously-skip-permissions</code>는 컨테이너·VM 전용. 일반 PC는 auto·acceptEdits·plan.</td></tr>
+        <tr><th>부탁 vs 강제</th><td>CLAUDE.md의 금지는 강제가 아닙니다. 차단은 settings.json deny, 그 이상은 샌드박스.</td></tr>
+        <tr><th>비밀</th><td>.env는 .gitignore + deny + <code>.env.example</code>(이름만). 이미 커밋했다면 키를 바로 폐기·재발급.</td></tr>
+        <tr><th>변환 결과</th><td>“변환했습니다”는 말이 아니라 파일로 확인. 표·제목 수를 대조.</td></tr>
+        <tr><th>되돌리기</th><td>파일은 restore, 대화는 Esc Esc. 지우는 Git 명령은 승인 후.</td></tr>
+        <tr><th>훅 고리</th><td>횟수 제한 없는 종료 코드 2는 끝없이 돕니다. 키트 훅은 3회에서 멈춤.</td></tr>
+        <tr><th>모드·플러그인·MCP</th><td>내 권한으로 도는 코드. 출처 확인, <code>claude plugin validate</code>, 공개 개인 서버 경유 금지.</td></tr>
+        <tr><th>여러 세션</th><td>사용량이 세션 수만큼. 같은 파일을 나눠 맡기지 않기.</td></tr>
+        <tr><th>바뀌는 사실</th><td>명령·단축키·모드 이름은 판마다 바뀝니다. 이 편은 2026. 11. 29. 기준, 의심되면 <code>/help</code>와 공식 문서.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/claude-code-handson-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">부록</span>로드맵 요약 · 명령 모음 · 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>목표</th><th>핵심 명령·파일</th><th>실습 산출물</th></tr></thead>
+      <tbody>
+        <tr><th>0 설치</th><td>실행되는 CLI와 전용 폴더</td><td>네이티브 설치 · <code>claude --version</code> · <code>claude doctor</code></td><td><code>study-cc</code> 폴더, 로그인</td></tr>
+        <tr><th>1 터미널</th><td>멈추고 되감고 비우기</td><td><code>Esc</code> · <code>Esc Esc</code> · <code>/clear</code> · <code>/compact</code> · <code>/context</code> · <code>Shift+Tab</code></td><td>Plan 모드로 받은 계획</td></tr>
+        <tr><th>2 문서</th><td>마크다운 한 벌 → 여러 형식</td><td>VS Code 확장 · <code>md2docx.py</code> · Marp</td><td>report.md · .docx · slides.md</td></tr>
+        <tr><th>3 지침</th><td>부탁·강제·매뉴얼 분리</td><td>CLAUDE.md(@AGENTS.md) · settings.json · SKILL.md · <code>cc_doctor.py</code></td><td>weekly-report 스킬, 점검 정상</td></tr>
+        <tr><th>4 코딩·지휘</th><td>되돌릴 길과 스스로 고치는 고리</td><td>Git · Stop 훅 · 샌드박스 · 서브에이전트·팀 · Orca</td><td>계산기, 훅 로그, 검수표</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/cc_doctor.py [폴더] [--report 파일]</code></th><td>작업 폴더 점검(읽기 전용). 0 정상 · 1 경고 · 2 실패</td></tr>
+        <tr><th><code>python tools/md2docx.py 파일.md [-o 출력.docx] [--font 글꼴]</code></th><td>마크다운 → Word(표준 라이브러리)</td></tr>
+        <tr><th><code>.claude/hooks/stop_check.py [--max 3]</code></th><td>Stop 훅: 시험 실패 시 종료 코드 2, 연속 3회면 멈춤</td></tr>
+        <tr><th><code>python tools/test_kit.py</code> · <code>python tools/build_upload.py</code></th><td>시험 16개 · 웹 업로드 묶음</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 11. 29. 확인.</p>
+    <ul>
+      <li>Claude Code 공식 문서: <a href="https://code.claude.com/docs/en/quickstart">빠른 시작(설치 명령)</a> · <a href="https://code.claude.com/docs/en/setup">설치·업데이트·Node.js 요건</a> · <a href="https://code.claude.com/docs/en/interactive-mode">단축키(Esc·Alt+V·Shift+Tab)</a> · <a href="https://code.claude.com/docs/en/permission-modes">권한 모드</a> · <a href="https://code.claude.com/docs/en/permissions">권한 규칙(deny·CLAUDE.md는 강제 아님)</a> · <a href="https://code.claude.com/docs/en/memory">CLAUDE.md·AGENTS.md</a> · <a href="https://code.claude.com/docs/en/skills">스킬</a> · <a href="https://code.claude.com/docs/en/hooks">훅(종료 코드 2)</a> · <a href="https://code.claude.com/docs/en/sandboxing">샌드박스</a> · <a href="https://code.claude.com/docs/en/plugins/mods/overview">모드</a> · <a href="https://code.claude.com/docs/en/agents">병렬 실행 비교</a> · <a href="https://code.claude.com/docs/en/agent-teams">에이전트 팀</a> · <a href="https://code.claude.com/docs/en/vs-code">VS Code</a> · <a href="https://code.claude.com/docs/en/desktop">데스크톱 앱</a></li>
+      <li>Anthropic 문서 스킬: <a href="https://github.com/anthropics/skills">anthropics/skills</a></li>
+      <li>OpenAI: <a href="https://developers.openai.com/codex/noninteractive">Codex 비대화 모드(codex exec)</a></li>
+      <li>Marp: <a href="https://marp.app/">marp.app</a></li>
+      <li>작성자 원고 2종 「Claude Code 완벽 입문 및 실무 마스터 단계별 실습 가이드」 「Claude Code 실습 가이드」(유튜브 링크 미제공)</li>
+    </ul>
+    <p>함께 읽기: <a href="../git-github/">22편 Git·GitHub</a> · <a href="../claude-master/">23편 Claude 마스터 가이드</a> · <a href="../token-saving/">27편 토큰 절약</a> · <a href="../git-repo-setup/">37편 로컬 저장소</a> · <a href="../orca-agents/">38편 Orca</a> · <a href="../skill-shelf/">39편 스킬 서랍</a> · <a href="../agent-skill-standard/">41편 에이전트·스킬 관리 표준</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 11. 29. · CC BY-NC 4.0<br>
+    작성자의 원고 2종을 바탕으로 생성형 AI의 도움을 받아 Claude Code 공식 문서로 최신 사실을 확인하고, 점검·변환 도구와 Stop 훅을 만들어 시범 폴더에서 실행·검증했으며, 사람이 검토했습니다. 시범의 보고서·계산기·비밀값은 가상입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

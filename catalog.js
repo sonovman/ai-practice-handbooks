@@ -710,5 +710,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "agent-skill-standard/templates/" },
       { label: "키트 ZIP", href: "agent-skill-standard/downloads/agent-skill-standard-kit.zip" }
     ]
+  },
+  {
+    id: "claude-code-handson",
+    no: "42",
+    category: "Claude 활용",
+    title: "Claude Code 입문에서 실무까지 — 0~4단계 따라 하기와 오케스트라",
+    subtitle: "전용 폴더에서 시작하고, 부탁과 강제를 나누고, 되돌릴 길을 먼저 — 설치부터 Orca·Codex·Gemini·Copilot 협업까지",
+    summary: "Claude Code를 처음 설치하는 사람이 화면을 보며 따라 하는 0~4단계 실습서입니다. 네이티브 설치와 작업 폴더, 멈춤·되감기·권한 모드, 마크다운 보고서를 Word·Marp 슬라이드로, CLAUDE.md·settings.json·스킬 분리, Git 안전벨트·Stop 훅·샌드박스·모드, 서브에이전트·에이전트 팀과 Orca·Codex·Gemini·Microsoft 365 Copilot을 묶는 오케스트라까지 점검·변환 도구와 함께 담았습니다.",
+    reader: "Claude Code를 처음 써 보는 비전공자·실무자, 채팅형 AI에서 로컬 에이전트로 넘어가려는 분",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 35분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "claude-code-handson/", primary: true },
+      { label: "템플릿 내려받기", href: "claude-code-handson/templates/" },
+      { label: "키트 ZIP", href: "claude-code-handson/downloads/claude-code-handson-kit.zip" }
+    ]
   }
 ];

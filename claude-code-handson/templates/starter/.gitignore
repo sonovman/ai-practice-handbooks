@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+__pycache__/
+*.pyc
+work/.stop-attempts-*.json
+node_modules/
+work/hook-log.txt

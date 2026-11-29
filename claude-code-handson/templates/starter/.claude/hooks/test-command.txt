@@ -1,0 +1,2 @@
+# Stop 훅이 끝내기 전에 돌릴 시험 명령 (첫 줄만 사용). 비워 두면 훅은 아무것도 안 함.
+python -m unittest discover -s examples/calc/tests -t examples/calc

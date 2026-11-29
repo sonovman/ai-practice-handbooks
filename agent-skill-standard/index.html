@@ -325,7 +325,7 @@ python tools/agentkit.py health work/run-log.jsonl --max-tokens 150000 --max-sec
 
     <h3>ChatGPT</h3>
     <ol class="steps">
-      <li><b>메뉴</b> — 왼쪽 사이드바 <b>Plugins</b> → 위쪽 <b>Skills</b> 탭.</li>
+      <li><b>메뉴</b> — 왼쪽 사이드바 Plugins → 위쪽 Skills 탭.</li>
       <li><b>만들기</b> — Create → <i>Create with chat</i>(대화로) · <i>Create with editor</i>(편집기) · <i>Upload from your computer</i>(키트 ZIP 업로드). 올린 스킬은 검사를 거친 뒤 쓸 수 있습니다. “스킬 만들어 줘”라고 하면 기본 skill-creator가 돕습니다.</li>
       <li><b>쓰기</b> — 관련 요청이면 자동으로 쓰이고, <code>@스킬이름</code>으로 직접 부를 수도 있습니다. 일별 기억은 Projects로 나눕니다.</li>
       <li><b>요금제·관리자</b> — 개인 스킬은 Business·Enterprise·Healthcare·Edu에서 정식 제공되며(다른 유료 요금제는 제공 범위가 다를 수 있음), 회사 워크스페이스는 관리자가 ‘스킬 사용’·‘스킬 업로드’ 권한을 켜야 보입니다.</li>
@@ -334,8 +334,8 @@ python tools/agentkit.py health work/run-log.jsonl --max-tokens 150000 --max-sec
 
     <h3>Gemini (앱·웹)</h3>
     <ol class="steps">
-      <li><b>메뉴</b> — gemini.google.com · Gemini 모바일 앱 · Mac용 Gemini 앱에서 <b>Customize → Skills</b>. (2026. 9. 30.부터 Gems를 대신하는 기능으로 배포)</li>
-      <li><b>만들기</b> — Gemini와 함께 만들기, 템플릿 편집, 빈 템플릿, <b>파일·폴더 업로드</b> 가운데 고릅니다. 업로드는 <code>SKILL.md</code>가 맨 위에 있어야 하므로 <code>agent-harness-flat.zip</code> 또는 폴더째 올립니다. name은 소문자·하이픈이어야 합니다.</li>
+      <li><b>메뉴</b> — gemini.google.com · Gemini 모바일 앱 · Mac용 Gemini 앱에서 Customize → Skills. (2026. 9. 30.부터 Gems를 대신하는 기능으로 배포)</li>
+      <li><b>만들기</b> — Gemini와 함께 만들기, 템플릿 편집, 빈 템플릿, 파일·폴더 업로드 가운데 고릅니다. 업로드는 <code>SKILL.md</code>가 맨 위에 있어야 하므로 <code>agent-harness-flat.zip</code> 또는 폴더째 올립니다. name은 소문자·하이픈이어야 합니다.</li>
       <li><b>제한</b> — 전체 100MB, 인터넷이 필요한 스크립트는 실행되지 않습니다. <code>.DS_Store</code>·<code>.pyc</code> 같은 숨김·캐시 파일이 있으면 업로드가 실패할 수 있어 <code>agentkit.py lint --upload</code>로 먼저 확인합니다. 참고 파일을 바꾸려면 스킬 전체를 다시 올립니다.</li>
       <li><b>쓰기</b> — 대화에서 <code>/</code>(또는 <code>@</code>)로 고르거나, 켜 둔 스킬은 관련 요청에 자동으로 쓰입니다. 자동 사용을 끄려면 Skills 페이지에서 Deactivate. 공유는 웹에서만 됩니다.</li>
     </ol>
