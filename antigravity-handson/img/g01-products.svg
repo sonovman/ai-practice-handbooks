@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="안티그래비티 세 가지 모양: 앱은 프로젝트와 대화, IDE는 편집기와 에이전트 패널, CLI는 터미널의 agy. 모두 같은 에이전트와 규칙, 스킬을 쓴다">
+<title>안티그래비티 2.0 — 같은 에이전트, 세 가지 화면</title>
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker></defs>
+<rect class="bg" x="1" y="1" width="758" height="328" rx="14"/>
+<text class="h" x="24" y="36">같은 에이전트, 세 가지 화면</text>
+<rect class="f-blue" x="24" y="54" width="230" height="190" rx="10"/><text class="t b" x="40" y="80">앱 (Antigravity 2.0)</text>
+<text class="xs sub" x="40" y="104">왼쪽 프로젝트·대화 목록</text><text class="xs sub" x="40" y="124">오른쪽 대화·계획·결과물</text><text class="xs sub" x="40" y="144">New Project → Add Folder</text><text class="xs sub" x="40" y="164">코드를 몰라도 말로 진행</text><text class="xs sub" x="40" y="184">파일·변경 내용은 열어 볼 수 있음</text>
+<text class="s b c-blue" x="40" y="224">처음이면 여기서</text>
+<rect class="f-purple" x="265" y="54" width="230" height="190" rx="10"/><text class="t b" x="281" y="80">IDE</text>
+<text class="xs sub" x="281" y="104">파일 탐색기 + 편집기</text><text class="xs sub" x="281" y="124">오른쪽 Agent 패널</text><text class="xs sub" x="281" y="144">아래 내장 터미널</text><text class="xs sub" x="281" y="164">코드를 직접 보고 고침</text><text class="xs sub" x="281" y="184">VS Code·JetBrains 확장도</text>
+<text class="s b c-purple" x="281" y="224">코드를 눈으로 확인하고 싶으면</text>
+<rect class="f-green" x="506" y="54" width="230" height="190" rx="10"/><text class="t b" x="522" y="80">CLI (agy)</text>
+<text class="xs sub" x="522" y="104">터미널 화면(TUI)</text><text class="xs sub mono" x="522" y="124">cd 폴더 → agy</text><text class="xs sub" x="522" y="144">/grill-me · /goal · /model</text><text class="xs sub" x="522" y="164">여러 창·다른 CLI와 함께</text><text class="xs sub" x="522" y="184">옛 Gemini CLI를 대신함</text>
+<text class="s b c-green" x="522" y="224">터미널이 익숙하면</text>
+<rect class="f-gray" x="24" y="260" width="712" height="50" rx="10"/>
+<text class="s" x="40" y="290">공통: Google 계정 로그인 · 모델 선택(Gemini·Claude 등) · 권한 프리셋 · AGENTS.md · .agents/rules · .agents/skills</text>
+</svg>

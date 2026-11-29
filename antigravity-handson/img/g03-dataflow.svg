@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="개인정보 흐름: 실명 CSV는 내 PC의 data 폴더에만 두고, 가명 처리 후 이름만 바꾼 글을 API로 보내며, 대응표와 키는 내 PC에 남기고, 응답은 실명으로 되돌린다">
+<title>학생 정보는 내 PC에, 밖으로는 가명만</title>
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker></defs>
+<rect class="bg" x="1" y="1" width="758" height="330" rx="14"/>
+<rect class="card dash" x="24" y="24" width="470" height="282" rx="12"/>
+<text class="s b sub" x="40" y="48">내 PC (밖으로 나가지 않음)</text>
+<rect class="f-gray" x="40" y="62" width="200" height="66" rx="8"/><text class="s b" x="54" y="86">data/students.csv</text><text class="xs sub" x="54" y="106">실명·키워드 · Git 제외</text>
+<rect class="f-blue" x="276" y="62" width="200" height="66" rx="8"/><text class="s b" x="290" y="86">pseudonym.py</text><text class="xs sub" x="290" y="106">김하늘 → 학생01</text>
+<rect class="f-orange" x="40" y="150" width="200" height="66" rx="8"/><text class="s b" x="54" y="174">work/name-map.json</text><text class="xs sub" x="54" y="194">대응표 · Git 제외</text>
+<rect class="f-purple" x="276" y="150" width="200" height="66" rx="8"/><text class="s b" x="290" y="174">api_request.py</text><text class="xs sub" x="290" y="194">미리보기 · 실명 남으면 중단</text>
+<rect class="f-red" x="40" y="236" width="200" height="56" rx="8"/><text class="s b" x="54" y="260">API 키</text><text class="xs sub" x="54" y="278">.env · 운영체제 보관함</text>
+<rect class="f-green" x="276" y="236" width="200" height="56" rx="8"/><text class="s b" x="290" y="260">unmask</text><text class="xs sub" x="290" y="278">학생01 → 김하늘 · 교사 검토</text>
+<path class="ln s-ink" d="M240 95 H272" marker-end="url(#ar)"/>
+<path class="ln s-ink" d="M376 128 V146" marker-end="url(#ar)"/>
+<path class="ln s-ink dash" d="M276 112 L240 160" marker-end="url(#ar)"/>
+<rect class="f-ink" x="540" y="140" width="196" height="86" rx="10"/><text class="t b" x="556" y="168">외부 AI API</text><text class="xs sub" x="556" y="190">가명 + 키워드만</text><text class="xs sub" x="556" y="208">생년월일·연락처 ✕</text>
+<path class="ln s-ink" d="M476 183 H536" marker-end="url(#ar)"/>
+<path class="ln s-green" d="M600 226 C600 264 520 264 480 264" marker-end="url(#arg)"/>
+</svg>

@@ -728,5 +728,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "claude-code-handson/templates/" },
       { label: "키트 ZIP", href: "claude-code-handson/downloads/claude-code-handson-kit.zip" }
     ]
+  },
+  {
+    id: "antigravity-handson",
+    no: "43",
+    category: "개발 도구",
+    title: "안티그래비티 종합 실전 — 개발을 몰라도 말로 앱 만들기",
+    subtitle: "앱·IDE·CLI 고르기부터 /grill-me 인터뷰·계획 검토·실행, 개인정보는 가명으로 API 연결까지",
+    summary: "Google Antigravity 2.0으로 코드를 몰라도 업무용 앱을 만드는 과정을 생활기록부 초안 도우미 예로 따라 합니다. 설치와 로그인, 전용 폴더·권한 프리셋·생각 수준, 인터뷰와 구현 계획 검토, 실행·오류 수정·커밋, 학생 이름을 가명 처리해 OpenAI API에 붙이는 법, 디자인·문장 품질, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 연동을 점검·가명 처리·API 미리보기 도구와 함께 담았습니다.",
+    reader: "개발 경험 없이 업무용 작은 프로그램을 직접 만들어 보려는 교사·실무자, 안티그래비티를 처음 설치하는 분",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "antigravity-handson/", primary: true },
+      { label: "템플릿 내려받기", href: "antigravity-handson/templates/" },
+      { label: "키트 ZIP", href: "antigravity-handson/downloads/antigravity-handson-kit.zip" }
+    ]
   }
 ];
