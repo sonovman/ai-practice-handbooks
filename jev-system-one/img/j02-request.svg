@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Jev 요청 한 번의 구조 — state + questions → answers">
+<title>Jev 요청 한 번의 구조 — state + questions → answers</title>
+
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="as-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="as-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="as-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="as-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="as-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="as-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker><marker id="as-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="328.5" rx="16" class="bg" stroke-width="1.5"/>
+<rect x="30" y="40" width="200" height="90" rx="12" class="f-ink" stroke-width="2"/>
+<text x="130.0" y="81.0" class="h" text-anchor="middle">state</text>
+<text x="130.0" y="103.0" class="xs sub" text-anchor="middle">판단할 글(특허 요약·청구항)</text>
+<rect x="30" y="150" width="200" height="160" rx="12" class="card" stroke-width="1.4"/>
+<text x="46" y="176" class="s b" text-anchor="start">questions (여러 개 한 번에)</text>
+<rect x="40.0" y="191" width="80" height="26" rx="13" class="f-green" stroke-width="1.2"/>
+<text x="80" y="209" class="s mono" text-anchor="middle">noul</text>
+<text x="130" y="210" class="xs" text-anchor="start">예/아니오 확률</text>
+<rect x="40.0" y="219" width="80" height="26" rx="13" class="f-blue" stroke-width="1.2"/>
+<text x="80" y="237" class="s mono" text-anchor="middle">choice</text>
+<text x="130" y="238" class="xs" text-anchor="start">선택지 하나</text>
+<rect x="40.0" y="247" width="80" height="26" rx="13" class="f-purple" stroke-width="1.2"/>
+<text x="80" y="265" class="s mono" text-anchor="middle">score</text>
+<text x="130" y="266" class="xs" text-anchor="start">단계 위 점수</text>
+<rect x="40.0" y="275" width="80" height="26" rx="13" class="f-gray" stroke-width="1.2"/>
+<text x="80" y="293" class="s mono" text-anchor="middle">box</text>
+<text x="130" y="294" class="xs" text-anchor="start">이미지 위치</text>
+<line x1="234" y1="160" x2="312" y2="160" class="ln s-gray" marker-end="url(#a-gray)"/>
+<rect x="316" y="110" width="150" height="100" rx="12" class="f-orange" stroke-width="2"/>
+<text x="391.0" y="156.0" class="h" text-anchor="middle">Jev</text>
+<text x="391.0" y="178.0" class="xs mono sub" text-anchor="middle">POST /v1/systemone</text>
+<line x1="470" y1="160" x2="540" y2="160" class="ln s-gray" marker-end="url(#a-gray)"/>
+<rect x="544" y="40" width="186" height="270" rx="12" class="card" stroke-width="1.4"/>
+<text x="560" y="66" class="s b" text-anchor="start">answers</text>
+<text x="560" y="98" class="xs mono" text-anchor="start">noul</text>
+<text x="714" y="98" class="xs mono" text-anchor="end">0.97</text>
+<text x="560" y="126" class="xs mono" text-anchor="start">choice</text>
+<text x="714" y="126" class="xs mono" text-anchor="end">"delivery"</text>
+<text x="560" y="154" class="xs mono" text-anchor="start">  confidence</text>
+<text x="714" y="154" class="xs mono" text-anchor="end">0.62</text>
+<text x="560" y="182" class="xs mono" text-anchor="start">  probabilities</text>
+<text x="714" y="182" class="xs mono" text-anchor="end">{…}</text>
+<text x="560" y="210" class="xs mono" text-anchor="start">score</text>
+<text x="714" y="210" class="xs mono" text-anchor="end">1.6</text>
+<text x="560" y="238" class="xs mono" text-anchor="start">  confidence</text>
+<text x="714" y="238" class="xs mono" text-anchor="end">0.41</text>
+<text x="560" y="266" class="xs mono" text-anchor="start">usage</text>
+<text x="714" y="266" class="xs mono" text-anchor="end">input_tokens</text>
+<text x="560" y="296" class="xs sub" text-anchor="start">Noul에는 confidence 없음</text>
+</svg>

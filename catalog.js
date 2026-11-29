@@ -674,5 +674,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "skill-shelf/templates/" },
       { label: "키트 ZIP", href: "skill-shelf/downloads/skill-shelf-kit.zip" }
     ]
+  },
+  {
+    id: "jev-system-one",
+    no: "40",
+    category: "개발 도구",
+    title: "글을 쓰지 않는 AI, Jev — 빠른 판단 모델 설치·설정·사용 가이드",
+    subtitle: "TypeSafe System One 모델로 분류·선별·라우팅, 공개특허 1차 스크리닝까지",
+    summary: "글 대신 확률·선택지·점수만 돌려주는 판단 전용 모델 Jev가 무엇이고 어디에 맞는지, 가입·API 키·질문 4종(Noul·Choice·Score·Box)·SDK·코딩 에이전트 연동을 익힙니다. 신뢰도로 자동 처리·사람 확인·전문가 검토를 나누는 설계와, 공개특허 목록을 1차 스크리닝·기술분류하는 실습을 표준 라이브러리 도구로 따라 합니다.",
+    reader: "분류·선별을 대량으로 반복하는 실무자, 공개특허 스크리닝·기술분류를 하는 IP 실무자",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "jev-system-one/", primary: true },
+      { label: "템플릿 내려받기", href: "jev-system-one/templates/" },
+      { label: "키트 ZIP", href: "jev-system-one/downloads/jev-system-one-kit.zip" }
+    ]
   }
 ];

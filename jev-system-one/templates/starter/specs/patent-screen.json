@@ -1,0 +1,39 @@
+{
+  "id_column": "번호",
+  "fields": {"title": "발명의명칭", "abstract": "요약", "claim_1": "대표청구항"},
+  "model": "jev-latest",
+  "routing": {"drop_below": 0.2, "keep_above": 0.8, "risk_review": 1.5, "choice_conf_min": 0.3, "max_state_chars": 4000},
+  "questions": {
+    "in_scope": {
+      "type": "noul",
+      "instructions": "`claim_1` recites winglets whose tilt angle is changed by an actuator.",
+      "criteria": {"true": "Claim expressly recites movable or tilting winglets driven by an actuator or servo.",
+                   "false": "Fixed wings, passive winglets, or no winglet at all."},
+      "hint": "윙릿 틸트 각도 액추에이터 서보 가변 tilting winglet actuator servo"
+    },
+    "tech_domain": {
+      "type": "choice",
+      "instructions": "Classify the main technical contribution of this patent.",
+      "criteria": {
+        "aerodynamic_control": "Movable winglets, flaps, active aerodynamic surfaces (윙릿 플랩 공력)",
+        "rotor_propulsion": "Rotors, propellers, motors, powertrain (로터 프로펠러 모터)",
+        "navigation_software": "Sensors, positioning, path planning, control software (센서 경로 GPS)",
+        "battery_power": "Batteries, charging, power management (배터리 충전)"
+      }
+    },
+    "domain_fits": {
+      "type": "noul",
+      "instructions": "One of the listed domains fits this patent.",
+      "hint": "윙릿 플랩 로터 프로펠러 모터 센서 경로 배터리 충전 드론"
+    },
+    "overlap": {
+      "type": "score",
+      "instructions": "Rate the structural overlap between `claim_1` and our design: dual counter-rotating rotors plus actuator-tilted winglets.",
+      "criteria": [
+        "Little overlap: different mechanism or unrelated architecture.",
+        "Partial overlap: some shared elements or a mechanical alternative (일부 로터).",
+        "Strong overlap: dual counter-rotating rotors and actuator-tilted winglets both recited (이중 반전 로터 윙릿 액추에이터)."
+      ]
+    }
+  }
+}

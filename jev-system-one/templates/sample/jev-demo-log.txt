@@ -1,0 +1,87 @@
+$ python tools/jev_lint.py specs/patent-screen.json
+정상 — 문제를 찾지 못했습니다
+
+$ python tools/jev_client.py --spec specs/hello.json --state "주문한 지 5일이 지났는데 아직 배송이 안 왔어요. 내일까지 안 오면 환불해 주세요." --dry-run
+{
+  "model": "jev-latest",
+  "state": "주문한 지 5일이 지났는데 아직 배송이 안 왔어요. 내일까지 안 오면 환불해 주세요.",
+  "questions": {
+    "is_urgent": {
+      "type": "noul",
+      "instructions": "The message conveys urgency."
+    },
+    "team": {
+      "type": "choice",
+      "instructions": "Select the team that should handle this message.",
+      "criteria": {
+        "billing": "Payment, refund or charge problems (결제 환불)",
+        "delivery": "Shipping or delivery delays (배송)",
+        "tech": "Login errors, bugs, outages (오류 로그인)"
+      }
+    },
+    "team_fits": {
+      "type": "noul",
+      "instructions": "One of the teams billing, delivery or tech fits this message."
+    },
+    "frustration": {
+      "type": "score",
+      "instructions": "Rate how frustrated the customer is.",
+      "criteria": [
+        "Calm and neutral.",
+        "Concerned but civil (불편).",
+        "Very angry or threatening to leave (환불 당장)."
+      ]
+    }
+  }
+}
+
+# 입력 토큰 추정 약 209 → 약 $0.000009 (1회)
+
+$ python tools/jev_client.py --spec specs/hello.json --state "(같은 문장)" --mock    ※ 모의 응답 — 실제 Jev 아님
+{
+  "model": "mock(실제 Jev 아님)",
+  "answers": {
+    "is_urgent": {
+      "type": "noul",
+      "noul": 0.653
+    },
+    "team": {
+      "type": "choice",
+      "choice": "billing",
+      "confidence": 0.224,
+      "probabilities": {
+        "billing": 0.483,
+        "delivery": 0.442,
+        "tech": 0.075
+      }
+    },
+    "team_fits": {
+      "type": "noul",
+      "noul": 0.666
+    },
+    "frustration": {
+      "type": "score",
+      "score": 1.682,
+      "confidence": 0.679,
+      "legend": {
+        "0": "Calm and neutral.",
+        "1": "Concerned but civil (불편).",
+        "2": "Very angry or threatening to leave (환불 당장)."
+      },
+      "probabilities": {
+        "0": 0.104,
+        "1": 0.111,
+        "2": 0.786
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 231,
+    "output_tokens": 0
+  }
+}
+
+$ python tools/patent_screen.py data/sample-patents.csv --spec specs/patent-screen.json --mock --out work/ --order-check 4
+12건 처리 — 변리사 우선 검토 4 · 사람 확인(애매) 2 · 포함 0 · 제외(노이즈) 6
+결과: work/screen-result.csv
+보고서: work/screen-report.md

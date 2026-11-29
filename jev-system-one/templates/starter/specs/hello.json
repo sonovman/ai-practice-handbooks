@@ -1,0 +1,10 @@
+{
+  "questions": {
+    "is_urgent": {"type": "noul", "instructions": "The message conveys urgency.", "hint": "급해요 내일까지 즉시 환불"},
+    "team": {"type": "choice", "instructions": "Select the team that should handle this message.",
+      "criteria": {"billing": "Payment, refund or charge problems (결제 환불)", "delivery": "Shipping or delivery delays (배송)", "tech": "Login errors, bugs, outages (오류 로그인)"}},
+    "team_fits": {"type": "noul", "instructions": "One of the teams billing, delivery or tech fits this message.", "hint": "결제 환불 배송 오류 로그인"},
+    "frustration": {"type": "score", "instructions": "Rate how frustrated the customer is.",
+      "criteria": ["Calm and neutral.", "Concerned but civil (불편).", "Very angry or threatening to leave (환불 당장)."]}
+  }
+}
