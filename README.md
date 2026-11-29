@@ -43,6 +43,7 @@
 | 35 | 발명신고서에서 특허명세서 초안까지 — 대화형 작성 에이전트 | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-spec-agent/) | [템플릿](patent-spec-agent/templates/) · [키트](patent-spec-agent/downloads/patent-spec-agent-kit.zip) |
 | 37 | Git과 GitHub — 로컬 저장소 만들고 연결하기 | [화면](https://sonovman.github.io/ai-practice-handbooks/git-repo-setup/) | [템플릿](git-repo-setup/templates/) · [키트](git-repo-setup/downloads/git-repo-setup-kit.zip) |
 | 38 | Orca로 AI 에이전트 여럿 지휘하기 — 설치부터 특허분석 오케스트라까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/orca-agents/) | [템플릿](orca-agents/templates/) · [키트](orca-agents/downloads/orca-agents-kit.zip) |
+| 39 | AI가 자꾸 까먹고 딴소리하는 이유 — 컨텍스트 작업대와 스킬 서랍 정리법 | [화면](https://sonovman.github.io/ai-practice-handbooks/skill-shelf/) | [템플릿](skill-shelf/templates/) · [키트](skill-shelf/downloads/skill-shelf-kit.zip) |
 
 ## 폴더 구성
 
@@ -91,6 +92,7 @@ ai-practice-handbooks/
 ├── patent-spec-agent/   35편 (templates/ starter 작업 폴더·patent-spec-drafter 스킬·spec_lint·claims_to_ledger·프롬프트 A~I·플랫폼 지침·예시 산출물, upload/ 웹 앱용, downloads/ ZIP)
 ├── git-repo-setup/      37편 (img/ 그림 SVG 21종, templates/ starter 작업 폴더·repo-setup 스킬·repo_doctor·make_commands·practice_lab·프롬프트 4종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 ├── orca-agents/        38편 (img/ 그림 SVG 5종, templates/ starter 특허분석 작업장·patent-orchestra 스킬·orca_preflight·skillkit·worktree_lab·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
+├── skill-shelf/        39편 (img/ 그림 SVG 5종, templates/ starter 스킬 서랍 점검·격리·이사 도구 skill_shelf·skill-shelf 스킬·규칙·인계 메모·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 └── data/               공용 자료
 ```
 

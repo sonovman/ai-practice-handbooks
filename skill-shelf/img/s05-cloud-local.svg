@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="클라우드 스킬과 로컬 스킬 — 그리고 서랍 이사">
+<title>클라우드 스킬과 로컬 스킬 — 그리고 서랍 이사</title>
+
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="as-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="as-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="as-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="as-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="as-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="as-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker><marker id="as-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="418.5" rx="16" class="bg" stroke-width="1.5"/>
+<rect x="30" y="22" width="330" height="190" rx="14" class="f-blue" stroke-width="1.5"/>
+<text x="48" y="52" class="t b" text-anchor="start">클라우드 (회사 서버에 보관)</text>
+<text x="48" y="80" class="xs" text-anchor="start">· claude.ai: Customize → Skills (ZIP)</text>
+<text x="48" y="106" class="xs" text-anchor="start">· ChatGPT: Skills → Create → Upload</text>
+<text x="48" y="132" class="xs" text-anchor="start">· M365 Copilot: 관리자 배포 Skills</text>
+<text x="48" y="158" class="xs" text-anchor="start">· 실행: 서버의 격리된 실행 환경</text>
+<text x="48" y="184" class="xs" text-anchor="start">· 내 PC 파일은 올린 것만 봄</text>
+<rect x="400" y="22" width="330" height="190" rx="14" class="f-green" stroke-width="1.5"/>
+<text x="418" y="52" class="t b" text-anchor="start">로컬 (내 PC 폴더)</text>
+<text x="418" y="80" class="xs" text-anchor="start">· Claude Code · Codex · Antigravity</text>
+<text x="418" y="106" class="xs" text-anchor="start">· SKILL.md 폴더를 서랍에 넣으면 끝</text>
+<text x="418" y="132" class="xs" text-anchor="start">· 내 폴더·명령·시험을 직접 다룸</text>
+<text x="418" y="158" class="xs" text-anchor="start">· Git으로 프로젝트와 함께 관리</text>
+<text x="418" y="184" class="xs" text-anchor="start">· 보안: 출처 모르는 스킬은 읽고 설치</text>
+<line x1="362" y1="110" x2="398" y2="110" class="ln s-purple" marker-end="url(#a-purple)"/>
+<text x="380" y="134" class="xs b c-purple" text-anchor="middle">synced</text>
+<text x="48" y="244" class="xs sub" text-anchor="start">claude.ai 스킬 → 같은 계정 Claude Code의 ~/.claude/skills/synced/ 로 자동(내려받기만, 고쳐도 다시 덮임)</text>
+<rect x="30" y="262" width="700" height="140" rx="12" class="f-purple" stroke-width="1.4"/>
+<text x="50" y="292" class="t b" text-anchor="start">서랍 이사 (같은 SKILL.md 폴더를 그대로 복사)</text>
+<rect x="50.0" y="321" width="200" height="26" rx="13" class="f-orange" stroke-width="1.2"/>
+<text x="150" y="339" class="s mono" text-anchor="middle">~/.claude/skills/x</text>
+<rect x="285.0" y="321" width="190" height="26" rx="13" class="f-blue" stroke-width="1.2"/>
+<text x="380" y="339" class="s mono" text-anchor="middle">~/.agents/skills/x</text>
+<rect x="490.0" y="321" width="220" height="26" rx="13" class="f-green" stroke-width="1.2"/>
+<text x="600" y="339" class="s mono" text-anchor="middle">~/.gemini/config/skills/x</text>
+<line x1="252" y1="336" x2="282" y2="336" class="ln s-gray" marker-end="url(#a-gray)"/>
+<line x1="477" y1="336" x2="487" y2="336" class="ln s-gray" marker-end="url(#a-gray)"/>
+<text x="50" y="382" class="xs mono" text-anchor="start">migrate --to agents|gemini|project  ·  폴더 바로 아래 SKILL.md (한 겹 더 넣지 않기)</text>
+</svg>

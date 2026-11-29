@@ -656,5 +656,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "orca-agents/templates/" },
       { label: "키트 ZIP", href: "orca-agents/downloads/orca-agents-kit.zip" }
     ]
+  },
+  {
+    id: "skill-shelf",
+    no: "39",
+    category: "에이전트",
+    title: "AI가 자꾸 까먹고 딴소리하는 이유 — 컨텍스트 작업대와 스킬 서랍 정리법",
+    subtitle: "작업대(컨텍스트) 비우기와 스킬 저장 경로·중복 정리·프로젝트 격리·Claude↔Codex 이사",
+    summary: "컨텍스트 윈도우를 '에이전트와 함께 쓰는 작업대'로 이해하고 /clear·/compact로 비우는 요령을 익힙니다. 스킬 저장 경로와 전역·프로젝트 구분, 수십 개 스킬의 중복·충돌 정리, 프로젝트별 격리, 클라우드와 로컬 스킬의 차이, ~/.claude/skills ↔ Codex 스킬 이사까지 점검·격리·이사 도구로 따라 합니다.",
+    reader: "Claude Code·Codex·Antigravity나 Claude 앱·ChatGPT에서 스킬을 여러 개 만들어 쓰며 정리가 필요해진 실무자",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "skill-shelf/", primary: true },
+      { label: "템플릿 내려받기", href: "skill-shelf/templates/" },
+      { label: "키트 ZIP", href: "skill-shelf/downloads/skill-shelf-kit.zip" }
+    ]
   }
 ];

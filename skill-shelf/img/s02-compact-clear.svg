@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="작업대가 차면 — 자동 정리(요약) · /compact · /clear">
+<title>작업대가 차면 — 자동 정리(요약) · /compact · /clear</title>
+
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="as-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="as-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="as-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-blue"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="as-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-orange"/></marker><marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="as-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-purple"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="as-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker><marker id="as-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-gray"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="358.5" rx="16" class="bg" stroke-width="1.5"/>
+<text x="30" y="40" class="t b" text-anchor="start">대화가 길어질수록</text>
+<rect x="30" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="60" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="90" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="120" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="150" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="180" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="210" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="240" y="54" width="26" height="40" rx="4" class="f-green" stroke-width="1"/>
+<rect x="270" y="54" width="26" height="40" rx="4" class="f-orange" stroke-width="1"/>
+<rect x="300" y="54" width="26" height="40" rx="4" class="f-orange" stroke-width="1"/>
+<text x="340" y="80" class="s" text-anchor="start">→ 작업대가 거의 꽉 참</text>
+<rect x="30.0" y="131" width="120" height="26" rx="13" class="f-orange" stroke-width="1.2"/>
+<text x="90" y="149" class="s mono" text-anchor="middle">자동 정리</text>
+<text x="170" y="140" class="s b" text-anchor="start">오래된 대화를 요약본으로 바꿔 자리 확보</text>
+<text x="170" y="164" class="xs sub" text-anchor="start">앞부분 세부(숫자·조건)가 흐려질 수 있음</text>
+<rect x="30.0" y="205" width="120" height="26" rx="13" class="f-blue" stroke-width="1.2"/>
+<text x="90" y="223" class="s mono" text-anchor="middle">/compact</text>
+<text x="170" y="214" class="s b" text-anchor="start">같은 일을 이어 갈 때 — 내가 요약 시점을 정함</text>
+<text x="170" y="238" class="xs sub" text-anchor="start">'결정·파일 경로는 남겨' 처럼 한 줄 지시</text>
+<rect x="30.0" y="279" width="120" height="26" rx="13" class="f-green" stroke-width="1.2"/>
+<text x="90" y="297" class="s mono" text-anchor="middle">/clear</text>
+<text x="170" y="288" class="s b" text-anchor="start">주제가 바뀔 때 — 대화를 비우고 새로 시작</text>
+<text x="170" y="312" class="xs sub" text-anchor="start">지침·스킬 이름표만 다시 깔림(파일은 그대로)</text>
+<rect x="560" y="124" width="170" height="212" rx="10" class="f-purple" stroke-width="1.4"/>
+<text x="645" y="152" class="s b" text-anchor="middle">비우기 전 인계 메모</text>
+<text x="576" y="182" class="xs mono" text-anchor="start">notes/handoff.md</text>
+<text x="576" y="204" class="xs" text-anchor="start">· 결론</text>
+<text x="576" y="226" class="xs" text-anchor="start">· 꼭 지킬 숫자</text>
+<text x="576" y="248" class="xs" text-anchor="start">· 만든 파일</text>
+<text x="576" y="270" class="xs" text-anchor="start">· 남은 일</text>
+<text x="576" y="292" class="xs" text-anchor="start">→ 새 대화 첫 문장:</text>
+<text x="576" y="314" class="xs" text-anchor="start">  '읽고 이어서'</text>
+</svg>

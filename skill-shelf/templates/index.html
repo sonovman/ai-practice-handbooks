@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스킬 서랍 정리 템플릿</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../../">AI 실무 핸드북</a>
+  <div class="links"><a href="../">← 본문으로</a></div>
+</div></div>
+<div class="wrap">
+  <div class="eyebrow">핸드북 39 · 자료</div>
+  <h1>템플릿 내려받기</h1>
+  <p class="lead"><code>starter</code>를 작업 폴더(프로젝트)에 그대로 복사해 쓰면 됩니다. 점(.)으로 시작하는 <code>.agents</code>·<code>.claude</code> 폴더가 있어 <a href="../downloads/skill-shelf-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 도구는 Python 3 표준 라이브러리만 씁니다. 먼저 <code>python tools/test_skill_shelf.py</code>(시험 15개)를 돌려 보세요.</p>
+
+  <h2>바로 붙여 넣는 프롬프트</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/prompts/01-audit.md">01-audit.md</a></th><td>모든 스킬 서랍 점검 → 쉬운 말 요약 + 정리 순서 3단계(아무것도 안 바꿈)</td></tr>
+      <tr><th><a href="starter/prompts/02-isolate.md">02-isolate.md</a></th><td>이 프로젝트 전용 스킬을 전역에서 빼서 격리(미리보기 → 승인 → 실행 → 재점검)</td></tr>
+      <tr><th><a href="starter/prompts/03-migrate.md">03-migrate.md</a></th><td>Claude Code ↔ Codex·Antigravity 스킬 이사</td></tr>
+      <tr><th><a href="starter/prompts/04-clear-handoff.md">04-clear-handoff.md</a></th><td>주제 바꾸기 전 인계 메모 5줄 → /clear</td></tr>
+      <tr><th><a href="starter/prompts/05-cloud-to-local.md">05-cloud-to-local.md</a></th><td>claude.ai(synced)·내려받은 ZIP 스킬을 프로젝트로 복사해 고쳐 쓰기</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>웹 앱 업로드용 스킬 (upload)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>스킬</th><th>Claude.ai · ChatGPT</th><th>SKILL.md 최상위</th><th>내용 보기</th></tr></thead>
+    <tbody>
+      <tr><th>skill-shelf</th><td><a href="upload/skill-shelf.zip" download>skill-shelf.zip</a></td><td><a href="upload/skill-shelf-flat.zip" download>flat.zip</a></td><td><a href="upload/skill-shelf/SKILL.md">SKILL.md</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>작업장 (starter)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/AGENTS.md">AGENTS.md</a> · <a href="starter/CLAUDE.md">CLAUDE.md</a></th><td>작업대 습관·스킬 서랍 규칙(짧게) · Claude Code용 @AGENTS.md 가져오기</td></tr>
+      <tr><th><a href="starter/.agents/rules/skill-hygiene.md">.agents/rules/skill-hygiene.md</a></th><td>스킬 설치·이동·호출 문제·주제 전환 때 적용하는 규칙(상황별)</td></tr>
+      <tr><th><a href="starter/.agents/skills/skill-shelf/SKILL.md">skill-shelf/SKILL.md</a></th><td>스킬 서랍 정리 스킬 + <a href="starter/.agents/skills/skill-shelf/references/locations.md">서랍 위치표</a> (Claude Code용 사본: <code>.claude/skills/skill-shelf</code>)</td></tr>
+      <tr><th><a href="starter/notes/handoff-template.md">notes/handoff-template.md</a></th><td>작업대 비우기 전 인계 메모 양식</td></tr>
+      <tr><th><a href="starter/tools/skill_shelf.py" download>skill_shelf.py</a></th><td>audit(점검) · fix-nesting(폴더 펴기) · isolate(프로젝트 격리) · migrate(서랍 이사)</td></tr>
+      <tr><th><a href="starter/tools/test_skill_shelf.py" download>test_skill_shelf.py</a> · <a href="starter/tools/build_upload.py" download>build_upload.py</a></th><td>시험 15개 · 업로드 묶음 만들기</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>시범 자료 (작성 환경에서 실제 실행)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="sample/skill-shelf-demo-log.txt">skill-shelf-demo-log.txt</a></th><td>어지럽힌 가상 PC: 점검(실패) → 폴더 펴기 → 격리(중단·재실행) → 이사 → 남은 옛 판 정리 → 점검(정상)</td></tr>
+      <tr><th><a href="sample/audit-before.md">audit-before.md</a> · <a href="sample/audit-after.md">audit-after.md</a></th><td>정리 전·후 점검 보고서</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</body>
+</html>
