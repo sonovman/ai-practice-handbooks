@@ -1,0 +1,26 @@
+$ python tools/skillkit.py new --name claim-review --from inbox/web-instructions.md --knowledge inbox/claim-guide.txt
+만들었습니다: .agents/skills/claim-review
+다음: description을 '…할 때 사용' 형태로 다듬고(에이전트가 이 문장을 보고 스킬을 고름), 웹/앱 전용 표현을 로컬 경로로 고친 뒤
+      python tools/skillkit.py sync (Claude Code용 사본)
+
+$ python tools/skillkit.py sync
+추가 1 · 갱신 0 · 같음 1 (반영)
+   추가: claim-review
+
+$ python tools/skillkit.py list   (가상 홈 폴더 기준)
+- claim-review  [프로젝트 공용(.agents) — Codex·Antigravity]  너는 특허 청구항의 명확성(기재불비) 문제를 찾아 주는 검토자다.
+- patent-orchestra  [프로젝트 공용(.agents) — Codex·Antigravity]  Orca에서 특허분석(청구항 분해·선행조사·클레임 차트·교차검토·회피설계)을 워크트리별 여러 에이전트에게 나눠 맡기고, 사람 승인 관문을 거쳐 보고서로 모을 때 
+- claim-review  (Claude Code용 사본 — 원본과 같음)  [프로젝트 Claude Code(.claude)]  너는 특허 청구항의 명확성(기재불비) 문제를 찾아 주는 검토자다.
+- patent-orchestra  (Claude Code용 사본 — 원본과 같음)  [프로젝트 Claude Code(.claude)]  Orca에서 특허분석(청구항 분해·선행조사·클레임 차트·교차검토·회피설계)을 워크트리별 여러 에이전트에게 나눠 맡기고, 사람 승인 관문을 거쳐 보고서로 모을 때 
+- claim-chart ⚠중복  [Claude Code 전역]  청구항 구성요소와 문헌을 대응표로 만들 때 사용
+- claim-chart ⚠중복  [Codex 전역]  청구항 구성요소와 문헌을 대응표로 만들 때 사용
+
+※ 같은 이름이 여러 곳에 있습니다: claim-chart — 프로젝트 것과 전역 것이 다르면 에이전트가 엉뚱한 쪽을 쓸 수 있습니다.
+
+$ python tools/skillkit.py import ~/.claude/skills/claim-chart
+가져왔습니다: D:/work/patent-project/.agents/skills/claim-chart
+다음: python tools/skillkit.py sync, 전역 쪽은 필요 없으면 지워 컨텍스트를 가볍게
+
+$ python tools/skillkit.py bundle .agents/skills/claim-review
+만들었습니다: work/upload/claim-review.zip
+만들었습니다: work/upload/claim-review-flat.zip

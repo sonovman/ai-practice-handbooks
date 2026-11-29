@@ -1,0 +1,20 @@
+# 사건 자료·기밀 (Git과 원격에 올리지 않음)
+inbox/
+confidential/
+client-documents/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 작업 중 임시·캐시
+work/cache/
+work/upload/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+~$*
+Thumbs.db
+.DS_Store

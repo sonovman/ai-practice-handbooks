@@ -639,4 +639,22 @@ window.CATALOG = [
       { label: "키트 ZIP", href: "git-repo-setup/downloads/git-repo-setup-kit.zip" }
     ]
   }
+  ,{
+    id: "orca-agents",
+    no: "38",
+    category: "에이전트",
+    title: "Orca로 AI 에이전트 여럿 지휘하기 — 설치부터 특허분석 오케스트라까지",
+    subtitle: "워크트리로 책상을 나누고, 코디네이터가 워커를 지휘하고, 스킬은 프로젝트별로 격리",
+    summary: "Orca 설치·화면·워크트리 원리·의존성 공유·Design Mode·멀티 에이전트 오케스트레이션을 초보자용 단계별로 정리하고, 웹/앱 지침을 SKILL.md로 옮겨 Claude Code·Codex·Antigravity가 함께 쓰게 하는 법과 특허분석 오케스트라(청구항 분해·선행조사·차트·교차검토·승인 관문)를 실습합니다. 사전 점검·스킬 관리·워크트리 실습 도구를 함께 제공합니다.",
+    reader: "Claude Code·Codex·Antigravity를 쓰며 여러 에이전트를 안전하게 동시에 돌리려는 실무자, IP 실무자",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 40분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "orca-agents/", primary: true },
+      { label: "템플릿 내려받기", href: "orca-agents/templates/" },
+      { label: "키트 ZIP", href: "orca-agents/downloads/orca-agents-kit.zip" }
+    ]
+  }
 ];

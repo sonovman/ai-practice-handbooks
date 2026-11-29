@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca로 AI 에이전트 여럿 지휘하기 — 설치부터 특허분석 오케스트라까지</title>
+<meta name="description" content="Orca 설치·화면 구조·워크트리 원리·의존성 공유·Design Mode·멀티 에이전트 오케스트레이션·스킬 격리와 마이그레이션·웹/앱 지침의 SKILL.md 변환, 특허분석 오케스트라 실전까지 초보자용 단계별. 사전 점검·스킬 관리·워크트리 실습 도구 포함.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .fig { margin: 22px 0 26px; }
+  .fig a { display: block; }
+  .fig img { width: 100%; height: auto; display: block; }
+  .fig figcaption { font-size: 13.5px; color: var(--sub); margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. Orca 한눈에</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 설치와 첫 실행</a></li>
+      <li><a href="#s4">4. 화면 구조</a></li>
+      <li><a href="#s5">5. 워크트리 원리</a></li>
+      <li><a href="#s6">6. 의존성·설정 공유</a></li>
+      <li><a href="#s7">7. 브라우저 Design Mode</a></li>
+      <li><a href="#s8">8. 에이전트 여럿 동시에</a></li>
+      <li><a href="#s9">9. 오케스트레이션</a></li>
+      <li><a href="#s10">10. 스킬 격리·마이그레이션</a></li>
+      <li><a href="#s11">11. 프로젝트·오케스트라 지침</a></li>
+      <li><a href="#s12">12. 특허분석 오케스트라 실전</a></li>
+      <li><a href="#s13">13. 플랫폼별 사용법</a></li>
+      <li><a href="#s14">14. 주의할 점</a></li>
+      <li><a href="#s15">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 38 · 에이전트</div>
+  <h1>Orca로 AI 에이전트 여럿 지휘하기 — 설치부터 특허분석 오케스트라까지</h1>
+  <p class="lead">Claude Code·Codex·Antigravity를 각각 써 보면 곧 “둘을 동시에 돌리면 안 될까?”라는 생각이 듭니다. 하지만 한 폴더에서 여러 에이전트가 같은 파일을 고치면 서로의 작업을 덮어씁니다. <strong>Orca</strong>는 작업마다 <strong>git 워크트리(복제된 작업 책상)</strong>를 따로 내주고, 그 위에서 여러 에이전트를 한 화면에 띄워 지휘하게 해 주는 무료 오픈소스 데스크톱 앱입니다. 이 편은 설치·화면·워크트리 원리부터 오케스트레이션, 스킬을 프로젝트별로 격리·이전하는 법, 그리고 지금까지 다룬 <strong>특허분석 업무를 여러 에이전트로 나눠 돌리는 실전</strong>까지 초보자 눈높이로 정리했습니다.</p>
+  <div class="meta">
+    <b>독자</b><span>Claude Code·Codex·Antigravity 중 하나 이상을 써 봤고, 여러 에이전트를 동시에 안전하게 돌리고 싶은 실무자 (IP 실무자 포함)</span>
+    <b>분량</b><span>읽기 약 40분 · 설치·첫 오케스트라까지 약 40분 · 그림 5종 · 템플릿(특허분석 작업장 · 사전 점검 · 스킬 관리 · 워크트리 실습 · 오케스트라 스킬 · 프롬프트 5종 · 시범)</span>
+    <b>판</b><span>1.0 · 2026. 11. 29.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">Orca는 연주자가 아니라 지휘자입니다 — 에이전트는 내가 이미 쓰는 CLI(Claude Code·Codex·Antigravity)이고, Orca는 작업마다 워크트리를 나눠 주고, 코디네이터가 워커에게 일을 나눠 사람 승인 관문까지 데려가게 합니다.</p>
+      <p style="opacity:.75;font-size:15px">그래서 시작 순서가 정해집니다: ① 쓰려는 CLI 에이전트가 명령창에서 실행되는지 확인 ② 프로젝트를 Git 저장소로 만들고 <b>최초 커밋</b> ③ 규칙은 <code>AGENTS.md</code>, 프로젝트 전용 스킬은 <code>.agents/skills</code>에 격리 ④ 워크트리마다 한 에이전트 ⑤ 합치기·최종 판단은 사람이. 웹/앱(Claude 앱·ChatGPT)은 Orca가 직접 조종하지 못하므로, 거기서 쓰던 지침·지식은 <b>로컬 SKILL.md로 옮겨</b> CLI 에이전트가 실행하게 합니다.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 설치 방법·설정 이름·오케스트레이션 명령·<code>orca.yaml</code>/<code>.worktreeinclude</code> 규칙·스킬 명령·모바일 페어링은 2026. 11. 29. Orca 공식 문서와 저장소로 확인했습니다(부록). 워크트리 동작 원리는 작성 환경에서 실제 git으로 재현했고(<a href="templates/sample/worktree-lab-log.txt">기록</a>), 사전 점검·스킬 관리 도구는 시험 17개를 통과했으며 웹/앱 지침을 스킬로 바꾸는 과정도 실제로 돌렸습니다(<a href="templates/sample/skillkit-demo.txt">기록</a>). Orca 데스크톱 앱 자체는 작성 환경(리눅스 서버)에서 실행하지 못했으므로 화면 그림은 개념도입니다. 함께 주신 유튜브 3편은 작성 환경에서 영상 페이지가 열리지 않아 내용을 직접 확인하지 못했고, 본문의 사실은 공식 문서 기준입니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>Orca 한눈에</h2>
+    <p>Orca(stablyai/orca, MIT 라이선스)는 macOS·Windows·Linux용 데스크톱 앱입니다. AI 모델을 품고 있지 않고, 내 PC에 설치된 <b>CLI 에이전트</b>(Claude Code, Codex, Antigravity, Gemini, Cursor CLI, GitHub Copilot 등 수십 종)를 터미널이나 채팅 화면으로 띄워 관리합니다. 각자의 구독 계정을 그대로 씁니다.</p>
+    <figure class="fig"><a href="img/o01-web-vs-terminal.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/o01-web-vs-terminal.svg" alt="웹/앱 AI는 올린 파일만 보고 복사 붙여넣기로 옮기며, Orca와 CLI 에이전트는 허락한 폴더 전체를 직접 고치고 명령을 실행하며 여러 에이전트를 워크트리마다 동시에 돌린다" width="760" height="270" loading="lazy"></a><figcaption>그림 1. 웹/앱 AI와 Orca(로컬 CLI 에이전트)의 차이</figcaption></figure>
+    <div class="graph">
+      <div class="node end"><span class="id">준비</span><b>CLI 에이전트 설치·로그인</b><p>claude · codex · agy 가 명령창에서 실행되는지</p></div>
+      <div class="edge"><span>Orca에 프로젝트(Git 저장소) 추가</span></div>
+      <div class="node"><span class="id">책상</span><b>워크트리 = 작업마다 복제된 폴더 + 브랜치</b><p>main · claims · prior-art · chart …</p></div>
+      <div class="edge"><span>워크트리마다 에이전트 하나</span></div>
+      <div class="node"><span class="id">지휘</span><b>코디네이터가 작업을 나눠 워커에게</b><p>Run · Task · Worker · Decision gate</p></div>
+      <div class="edge"><span>사람 승인 후</span></div>
+      <div class="node dark"><span class="id">결과</span><b>보고서 · main으로 합치기</b><p>쓰지 않는 워크트리는 정리</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <div class="note"><b>① “Orca가 Claude 앱·ChatGPT 웹까지 지휘” → 지휘 대상은 CLI 에이전트, 웹/앱의 지식은 스킬로 옮긴다</b> — 처음에는 웹/앱 프로젝트까지 한 번에 조종하는 그림을 그렸지만, Orca가 일을 맡기는 대상은 내 PC에서 도는 CLI 에이전트입니다. 그래서 웹/앱에서 다듬어 둔 지침·지식 파일을 <code>SKILL.md</code>로 옮겨(10장, <code>skillkit.py new</code>) Claude Code·Codex·Antigravity가 실행하게 하고, 결과 검토나 공유가 필요할 때만 스킬 묶음을 웹/앱에 다시 올리는 흐름으로 바꿨습니다.</div>
+    <div class="note"><b>② “권한은 Yolo(전체 허용)로 — 워크트리가 격리해 주니까” → 기본은 Auto, Yolo는 실험 폴더에서만</b> — 워크트리는 <b>저장소 파일</b>을 나눠 줄 뿐, 에이전트가 실행하는 명령·네트워크·다른 폴더 접근까지 막지는 않습니다. Orca의 에이전트 권한은 Manual·Auto·Yolo 세 가지이니, 사건 자료가 있는 프로젝트는 Auto(또는 Manual)로 두고 Yolo는 <code>_sandbox</code> 같은 연습 저장소에서만 씁니다.</div>
+    <div class="note"><b>③ “프로젝트 <code>.agents/skills</code>에 두면 모든 에이전트가 인식” → Claude Code는 <code>.claude/skills</code>를 따로 본다</b> — Codex·Antigravity는 <code>.agents/skills</code>를 읽지만, Claude Code의 프로젝트 스킬 위치는 <code>.claude/skills</code>입니다. 원본을 <code>.agents/skills</code>에 하나만 두고 <code>skillkit.py sync</code>로 Claude Code용 사본을 맞추게 했습니다(Windows에서는 심볼릭 링크에 권한이 필요해 복사 방식). 규칙도 같은 이유로 <code>CLAUDE.md</code> 첫 줄에 <code>@AGENTS.md</code>를 넣어 한 곳에서 관리합니다.</div>
+    <div class="note"><b>④ “빈 폴더에서 워크트리를 만들면 오류” → 요즘 git은 오류 없이 ‘빈 갈래’를 만든다</b> — 직접 재현해 보니 최신 git은 커밋이 없는 저장소에서 경고만 남기고 이력이 전혀 없는 브랜치(orphan)를 만들어 버립니다. 오류가 안 나니 더 헷갈립니다. 그래서 “워크트리 전에 최초 커밋”을 사전 점검 도구(<code>orca_preflight.py</code>)의 ‘실패’ 항목으로 두었습니다.</div>
+    <div class="note"><b>⑤ “node_modules·.env를 공유 설정에 아무거나” → Orca 규칙에 맞아야 실제로 적용된다</b> — <code>orca.yaml</code>의 <code>sharedDirectories</code>는 원본에 실제로 있는 <b>폴더</b>이면서 <b>.gitignore로 제외된 것</b>만 공유되고, <code>.worktreeinclude</code>는 글자 그대로의 경로만(글롭·<code>!</code> 불가) 복사됩니다. 조건이 안 맞으면 Orca가 조용히 건너뛰므로, 점검 도구가 항목마다 이유를 알려 주게 했습니다. 특허 작업장에서는 받은 자료 폴더 <code>inbox/</code>를 공유 폴더로 써서 모든 워커가 같은 원본을 봅니다.</div>
+    <div class="note"><b>⑥ “스킬은 공유 링크로 다른 PC에 이사” → 사건·사내 스킬은 비공개 Git으로</b> — Orca의 스킬 공유 링크는 편리하지만 Orca 계정으로 게시되는 ‘링크를 가진 누구나 설치할 수 있는’ 주소라, 공식 문서도 비밀번호처럼 다루라고 합니다. 공개해도 되는 스킬에만 쓰고, 사내 가이드나 사건 관련 스킬은 37편의 비공개 저장소(<code>ai-practice-handbooks-private</code> 등)에 넣어 PC마다 pull로 받습니다.</div>
+    <div class="note"><b>⑦ “외출 중엔 카페인 앱으로 PC를 깨워 두고 릴레이로 원격 지휘” → 앱 설정과 연결 경로를 먼저 고른다</b> — Orca에는 <b>Settings → Agents → Keep computer awake</b>가 있어 별도 앱이 필요 없습니다. 모바일 페어링의 Orca Relay는 Orca 계정 로그인이 필요한 중계 경로이므로, 기밀 사건을 다루는 PC는 같은 네트워크(LAN)나 본인이 관리하는 VPN 경로를 쓰거나 페어링하지 않는 쪽을 권합니다.</div>
+    <div class="note"><b>⑧ “완료된 워커는 2분 뒤 자동으로 닫힘” → 버전에 따라 ‘닫기’ 대신 ‘잠재우기’</b> — 최근 버전은 끝난 작업의 터미널을 닫지 않고 잠재우는(sleep) 쪽으로 바뀌어, 나중에 이어 묻기가 쉬워졌습니다. 메모리를 아끼려면 끝난 워커를 <code>worker-stop</code>/<code>worker-release</code>로 정리하거나 <b>Settings → Experimental → Agent hibernation</b>을 켜고, 쓰지 않는 워크스페이스는 잠재우기(sleep)·삭제합니다(8장).</div>
+    <div class="note"><b>⑨ “코디네이터는 Grok·Opus 같은 특정 모델” → 모델 이름이 아니라 역할로</b> — 모델 이름과 순위는 몇 달이면 바뀝니다. 그래서 ‘지휘·기획’, ‘구현’, ‘교차검토’라는 역할로 나누고, 같은 결과를 서로 다른 회사의 에이전트가 교차검토하게 하는 원칙만 고정했습니다. 봇 성향 파일도 문서에 확인되는 <code>AGENTS.md</code>(공통 규칙)·Orca Bots의 <code>MEMORY.md</code>(장기 기억) 기준으로 설명합니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>설치와 첫 실행</h2>
+    <h3>① Orca 설치</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>OS</th><th>방법</th><th>메모</th></tr></thead>
+      <tbody>
+        <tr><th>Windows</th><td><a href="https://orca.dev/download">orca.dev/download</a> 또는 <a href="https://github.com/stablyai/orca/releases/latest">GitHub Releases</a>에서 <code>orca-windows-setup.exe</code> 실행</td><td>기본 셸은 Settings → Terminal에서 PowerShell/CMD 선택</td></tr>
+        <tr><th>macOS</th><td><code>orca-macos-arm64.dmg</code>(Apple Silicon)·<code>x64.dmg</code>(Intel) 또는 <code>brew install --cask stablyai/orca/orca</code></td><td>그냥 <code>orca</code> cask는 다른 프로그램이므로 <b>전체 이름</b>으로. macOS 13.4 이상</td></tr>
+        <tr><th>Linux</th><td><code>orca-linux.AppImage</code> · .deb · .rpm, Arch는 <code>yay -S stably-orca-bin</code></td><td>Linux의 CLI 이름은 <code>orca-ide</code>(화면낭독기 orca와 구분)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">자동 업데이트는 기본이 꺼져 있습니다. Settings → General → About에서 켭니다. 모바일 앱(iOS·Android)은 베타입니다.</p>
+    <h3>② 에이전트(CLI) 준비 — Orca보다 먼저</h3>
+    <p>Orca에는 API 키를 넣는 단계가 없습니다. 쓰려는 에이전트가 <b>명령창에서 이름만으로 실행되는지</b>가 전부입니다.</p>
+<div class="code">
+  <div class="head"><span>PowerShell — 필요한 것만</span><button class="copy">복사</button></div>
+<pre><code># Claude Code (Node.js 22 이상, 또는 공식 설치 프로그램)
+npm install -g @anthropic-ai/claude-code
+# Codex
+npm install -g @openai/codex
+# Antigravity CLI (명령 이름 agy)
+irm https://antigravity.google/cli/install.ps1 | iex
+
+# 확인 — 버전이 나오면 Orca가 찾을 수 있습니다
+claude --version
+codex --version
+agy --version</code></pre>
+</div>
+    <p class="cap">처음 실행하면 각자 로그인합니다(Claude·ChatGPT 구독 계정, Antigravity는 Google 로그인 또는 Gemini API 키). macOS·Linux는 <code>curl -fsSL https://antigravity.google/cli/install.sh | bash</code>. 이미 설치·로그인돼 있으면 건너뜁니다.</p>
+    <h3>③ 첫 실행 체크리스트</h3>
+    <ol class="steps">
+      <li><b>폴더 접근 허용</b>Orca가 저장소를 추가할 수 있게 홈 폴더 접근을 묻습니다. <code>~/.claude</code>·<code>~/.codex</code> 설정이 있으면 가져올지도 묻습니다.</li>
+      <li><b>한국어</b>Settings → Appearance → Language → 한국어.</li>
+      <li><b>대화 방식</b>Settings → Chat에서 에이전트별로 <b>Chat</b>(초보자용 채팅 화면, 기본) 또는 <b>CLI</b>(원래 터미널)를 고릅니다. 대화를 두 방식 사이로 옮길 수도 있습니다.</li>
+      <li><b>권한</b>Settings → Agents → Agent permissions를 <b>Auto</b>로(2장 ②). Folder trust도 같은 곳에서 봅니다.</li>
+      <li><b>계정</b>Settings → Agents에 Claude·Codex·Antigravity 등의 계정 목록이 있어 여러 계정을 등록·전환할 수 있습니다. 사용량은 Usage 표시로 봅니다.</li>
+      <li><b>잠자기 방지</b>오래 돌릴 때는 Settings → Agents → Keep computer awake를 Agent(에이전트가 일할 때만)로.</li>
+    </ol>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>화면 구조</h2>
+    <figure class="fig"><a href="img/o02-screen.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/o02-screen.svg" alt="왼쪽 사이드바에 프로젝트와 워크스페이스 목록, 가운데에 채팅·터미널·브라우저·diff가 2x2로 분할, 오른쪽에 파일 탐색기" width="760" height="430" loading="lazy"></a><figcaption>그림 2. Orca 화면 구성(개념도) — 세부 배치는 버전에 따라 조금씩 다릅니다</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>영역</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>① 왼쪽 사이드바</th><td><b>Projects ＋</b>로 로컬 폴더(Git 저장소)를 추가하거나 저장소 주소로 복제. 프로젝트 아래에 워크스페이스(워크트리)와 그 안의 에이전트 세션이 나무 구조로. Bots·Automations도 여기서</td></tr>
+        <tr><th>② 가운데 작업 영역</th><td>채팅·터미널·내장 브라우저·diff 뷰어·편집기를 탭으로. <b>탭을 창 가장자리로 끌면 분할</b>(오른쪽 끝=좌우, 아래 끝=상하), 터미널 탭 메뉴의 Split terminal right/down도 있음</td></tr>
+        <tr><th>③ 오른쪽 파일 탐색기</th><td>선택한 워크트리의 파일. 마크다운·PDF·이미지 미리보기. 바탕화면·탐색기의 파일을 <b>채팅·터미널로 끌어다 놓으면</b> 경로가 첨부</td></tr>
+        <tr><th>상태 표시</th><td>세션마다 일하는 중·끝남·입력 대기가 구분되어 보입니다(알림·소리 설정은 Settings → Notifications)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">탭 전환은 <code>Ctrl+Shift+]</code>(macOS <code>Cmd+Shift+]</code>). 분할 단축키는 버전마다 달라 <b>Settings → Shortcuts</b>에서 확인·지정합니다. Jump/Quick Open으로 여러 저장소의 파일·워크트리를 빠르게 오갈 수 있습니다.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>워크트리 원리 — 책상을 복제한다</h2>
+    <figure class="fig"><a href="img/o03-worktree-desks.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/o03-worktree-desks.svg" alt="한 폴더에서 Claude와 Codex가 같은 파일을 고치면 마지막에 쓴 쪽만 남는다. 워크트리는 .git 이력은 하나로 공유하고 main, design-1, design-2 폴더와 HEAD를 각자 가진다" width="760" height="400" loading="lazy"></a><figcaption>그림 3. 한 폴더 동시 수정 충돌과 워크트리</figcaption></figure>
+    <ul>
+      <li><b>HEAD</b> — 지금 이 폴더가 어느 커밋(사진)·브랜치를 보고 있는지 가리키는 표시. 보통 저장소에는 폴더도 HEAD도 하나라, 동시에 두 갈래를 열 수 없습니다.</li>
+      <li><b>워크트리</b> — <code>git worktree add</code>로 같은 저장소의 <b>두 번째·세 번째 작업 폴더</b>를 만들고 각자 브랜치·HEAD를 갖게 합니다. 이력 저장소(<code>.git</code>)는 원본 하나를 함께 씁니다. Orca가 만든 워크트리는 진짜 git 워크트리라 Orca를 지워도 그대로 남고, 평소 git 명령도 그대로 됩니다.</li>
+    </ul>
+    <h3>직접 확인한 결과 (<a href="templates/sample/worktree-lab-log.txt">실습 기록</a>)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>실험</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>한 폴더에서 A·B가 같은 파일을 차례로 저장</td><td>A의 “20대 감성”은 흔적 없이 사라지고 B의 “50대 감성”만 남음</td></tr>
+        <tr><td>워크트리 design-1(Claude)·design-2(Codex)에서 각자 수정·커밋</td><td>main은 그대로, 두 갈래가 각자 진행(<code>git log --graph</code>에 두 갈래)</td></tr>
+        <tr><td><code>git rev-parse --git-common-dir</code></td><td>두 워크트리 모두 원본의 <code>landing/.git</code>을 가리킴</td></tr>
+        <tr><td>원본의 <code>.env</code>(제외 파일)</td><td>원본에는 있고 새 워크트리에는 <b>없음</b> → 6장의 <code>.worktreeinclude</code>가 필요한 이유</td></tr>
+        <tr><td>커밋이 없는 저장소에서 워크트리 추가</td><td>최신 git은 “No possible source branch, inferring --orphan” — 이력 없는 빈 갈래가 생김</td></tr>
+      </tbody>
+    </table></div>
+    <h3>처음 프로젝트를 올릴 때 — 최초 커밋부터</h3>
+<div class="code">
+  <div class="head"><span>PowerShell (또는 에이전트에게 “Git 저장소로 만들고 최초 커밋해 줘”)</span><button class="copy">복사</button></div>
+<pre><code>cd D:\Workspace\frisbee_git\patent-project
+git init -b main
+git add .
+git commit -m "initial commit"
+python tools/orca_preflight.py     # 최초 커밋·공유 설정·스킬 사본 점검</code></pre>
+</div>
+    <ol class="steps">
+      <li><b>프로젝트 추가</b>Orca 사이드바 Projects ＋ → 폴더 찾아보기 → 위 폴더.</li>
+      <li><b>워크스페이스 만들기</b>프로젝트 옆 ＋(New Workspace) → 이름(예: <code>design-1</code>, <code>claims</code>)·<b>Branch from</b>(기본 main)·에이전트 선택 → 만들기. 창은 바로 닫히고 백그라운드에서 <code>git worktree add</code>가 돌며 진행 줄이 보입니다. 실패하면 Retry.</li>
+      <li><b>CLI로도</b>에이전트나 터미널에서 <code>orca worktree create --name design-1 --agent claude --json</code>.</li>
+      <li><b>정리</b>쓰지 않는 워크스페이스는 삭제(Settings → Workspace Cleanup에서 정리 규칙). 합치기는 9장 실습처럼 사람이 diff를 본 뒤.</li>
+    </ol>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>의존성·설정 공유 — 새 책상에 빠진 것 채우기</h2>
+    <p>새 워크트리는 <b>커밋된 것만</b> 꺼내므로 <code>node_modules</code>·<code>.venv</code> 같은 큰 폴더와 <code>.env</code> 같은 비밀 파일이 비어 있습니다. 세 가지로 채웁니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>방법</th><th>어디에</th><th>동작</th><th>조건</th></tr></thead>
+      <tbody>
+        <tr><th><code>orca.yaml</code> sharedDirectories</th><td>저장소 루트(커밋)</td><td>원본 폴더를 <b>함께 씀</b>(링크) — 재설치·디스크 낭비 없음</td><td>원본에 실제로 있는 폴더 · .gitignore로 제외 · 추적되지 않음</td></tr>
+        <tr><th><code>.worktreeinclude</code></th><td>저장소 루트(커밋)</td><td>새 워크트리마다 <b>복사</b> — 워크트리별로 고쳐도 원본 무관</td><td>글자 그대로의 경로만(글롭·<code>!</code> 불가) · 제외된 파일만</td></tr>
+        <tr><th>워크트리 생성 시 자동 명령</th><td>Settings → Repository</td><td>“Auto-run commands on worktree create”에 <code>npm install</code>·<code>uv sync</code> 등</td><td>설치 시간이 들지만 워크트리마다 깨끗</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>orca.yaml (특허 작업장 예)</span><button class="copy">복사</button></div>
+<pre><code>worktree:
+  sharedDirectories:
+    - inbox          # 받은 사건 자료 — 모든 워커가 같은 원본을 봄
+    # - .venv        # Python 가상환경을 쓴다면
+    # - node_modules # 웹 프로젝트라면</code></pre>
+</div>
+<div class="code">
+  <div class="head"><span>.worktreeinclude</span><button class="copy">복사</button></div>
+<pre><code># 한 줄에 하나, 글자 그대로
+.env</code></pre>
+</div>
+    <p class="cap">개인 PC 전체에 적용할 공유 경로는 Settings → Repository → <b>Worktree Shared Paths</b>(macOS는 가능하면 APFS 복제 복사). <code>orca.yaml</code> 항목은 여기에 <b>더해질</b> 뿐 바꾸지 않습니다. 시범: 키트를 커밋 전에 점검하면 “최초 커밋 없음(실패)·.env 원본에 없음(경고)”, 커밋·sync 후에는 공유 폴더 inbox·복사 항목 .env·스킬 사본이 모두 정상(<a href="templates/sample/preflight-demo.txt">기록</a>).</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>내장 브라우저 Design Mode와 파일 끌어다 놓기</h2>
+    <p>워크트리마다 내장 브라우저가 따로 있어, 화면을 보며 “이 부분을 이렇게”라고 짚어 줄 수 있습니다. 특허 업무에서는 보고서 HTML·클레임 차트 표의 모양을 고칠 때 씁니다.</p>
+    <ol class="steps">
+      <li><b>브라우저 탭 열기</b>작업 영역 ＋ → 브라우저 → 로컬 미리보기 주소(예: <code>localhost:3000</code>)나 결과 HTML.</li>
+      <li><b>Annotate</b>브라우저 도구막대의 <b>Annotate</b>를 누르면 커서가 선택 도구로 바뀌고 마우스 아래 요소가 강조됩니다.</li>
+      <li><b>요소 클릭</b>그 요소의 HTML(주변 일부 포함)·계산된 CSS(색·글꼴·간격)·잘라 낸 스크린샷이, 개발 모드 소스맵이 있으면 소스 파일·줄까지 <b>하나의 첨부</b>로 활성 에이전트에게 갑니다.</li>
+      <li><b>지시 입력</b>“이 버튼을 파란색으로, 글자는 ‘보고서 받기’로”처럼 적어 보냅니다. 수정되면 브라우저에서 바로 확인합니다.</li>
+      <li><b>메모 묶음</b>Annotate 옆 화살표 메뉴의 <b>Grab page element</b>·<b>Draw on screenshot</b>, 메모 트레이의 <b>Send</b>·<b>Copy</b>(Send 메뉴의 Include page details로 페이지 정보 전체 포함). 보내지 않은 메모는 재시작해도 남고, 에이전트는 <code>orca tab annotations</code>로 읽을 수 있습니다.</li>
+    </ol>
+    <p class="cap">파일 탐색기·바탕화면에서 PDF·이미지·문서를 <b>채팅창이나 터미널로 끌어다 놓으면</b> 경로가 첨부됩니다. 사건 자료는 먼저 <code>inbox/</code>에 넣고 거기서 끌어오면 원본이 한곳에 모입니다.</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>에이전트 여럿 동시에 — 분할·보드·자동화·모바일</h2>
+    <h3>3·4분할로 나란히</h3>
+    <ol class="steps">
+      <li><b>워크스페이스 3~4개</b>예: <code>claims</code>(Codex), <code>prior-art</code>(Antigravity), <code>chart</code>(Claude).</li>
+      <li><b>분할</b>각 세션 탭을 작업 영역 가장자리로 끌어 좌우·상하로 나눕니다. 한 워크트리 안에서 터미널을 더 나누려면 터미널 탭 메뉴 Split terminal right/down.</li>
+      <li><b>감시</b>세션마다 일하는 중·끝남·입력 대기 표시와 알림. Usage에서 계정별 사용 한도를 보고, 한도에 가까우면 Settings → Agents의 다른 계정으로 전환합니다(Codex는 계정 핫스왑 문서 있음).</li>
+    </ol>
+    <h3>Workspace Board와 정기 자동화</h3>
+    <ul>
+      <li><b>Workspace Board</b> — 워크스페이스를 진행 상태별 카드로 보는 보드. Settings → Shortcuts의 “Toggle Workspace Board”에 단축키를 지정해 엽니다. GitHub·Linear·Jira 항목에서 바로 워크스페이스를 시작할 수도 있습니다.</li>
+      <li><b>Automations</b> — 사이드바 Automations 페이지(Create on에서 실행할 컴퓨터 → 프로젝트)나 CLI로 정해진 시간에 프롬프트를 실행합니다.</li>
+    </ul>
+<div class="code">
+  <div class="head"><span>평일 아침 9시 — 새 공개공보 점검 자동화(먼저 꺼진 상태로 만들어 시험)</span><button class="copy">복사</button></div>
+<pre><code>orca automations create --name "평일 공보 점검" --trigger weekdays --time 09:00 --timezone Asia/Seoul `
+  --provider claude --repo patent-watch --disabled `
+  --prompt "AGENTS.md를 따라 inbox/watchlist.txt의 키워드로 어제 공개된 공보를 찾아 work/watch/오늘날짜.md에 요약하라"
+orca automations list
+orca automations run &lt;id&gt;            # 한 번 시험 실행
+orca automations edit &lt;id&gt; --enabled   # 결과가 괜찮으면 켜기</code></pre>
+</div>
+    <p class="cap">일정은 hourly·daily·weekdays·weekly 또는 cron 형식. <code>--precheck</code> 명령이 실패하면 그 회차는 건너뜁니다. 실행 기록은 <code>orca automations runs --id &lt;id&gt;</code>. 줄 끝의 <code>`</code>는 PowerShell 줄 잇기 표시입니다(한 줄로 써도 됨).</p>
+    <h3>오래 돌릴 때 — 메모리 아끼기</h3>
+    <ul>
+      <li>끝난 오케스트레이션 워커는 <code>orca orchestration worker-stop</code>/<code>worker-release</code>로 정리(워커를 멈추면 그 하위 도우미도 함께 멈춤).</li>
+      <li><b>Settings → Experimental → Agent hibernation</b> — 쉬는 에이전트를 잠재워 자원을 돌려받기. 최근 버전은 끝난 실행의 터미널을 닫지 않고 잠재워 나중에 이어 물을 수 있습니다.</li>
+      <li>Settings → Terminal → Running terminal limit로 동시에 열린 터미널 수 상한. 상태 표시줄의 Resource Manager로 사용량 확인.</li>
+    </ul>
+    <h3>휴대폰으로 지켜보기(선택, 베타)</h3>
+    <ol class="steps">
+      <li><b>앱 설치</b>iOS App Store, Android Google Play(<code>dev.orca.app</code>).</li>
+      <li><b>페어링</b>데스크톱의 계정·상태 메뉴에서 페어링을 열면 일회용 코드(QR은 10분 뒤 만료)가 나옵니다. 휴대폰 앱에서 Pair → 코드.</li>
+      <li><b>경로 고르기</b>Orca Relay(Orca 계정 로그인 필요) 또는 같은 네트워크(LAN, 주소 입력)·Tailscale 같은 본인 관리 VPN 경로. 기밀 사건 PC는 Relay 대신 LAN/VPN을 권합니다.</li>
+      <li><b>해제</b>데스크톱에서 기기 토큰을 철회하면 그 휴대폰은 더 접속하지 못합니다.</li>
+    </ol>
+    <p class="cap">데스크톱 앱을 닫으면 직접(LAN) 연결은 끊기고, PC가 잠들면 원격 지휘도 멈춥니다(Keep computer awake 참고). 사무실 PC를 계속 켜 두는 대신 Remote Orca Server·SSH 워크트리로 서버에서 돌리는 방법도 있습니다.</p>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>오케스트레이션 — 코디네이터가 워커를 지휘</h2>
+    <figure class="fig"><a href="img/o04-orchestra.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/o04-orchestra.svg" alt="코디네이터 Claude가 Run에 작업 T1~T4를 만들고 claims, prior-art, chart, review 워크트리의 Codex, Antigravity, Claude, Codex 워커에게 맡기며, 워커는 worker_done과 ask로 보고하고 G1 관문에서 변리사가 진행 또는 보완을 결정" width="760" height="520" loading="lazy"></a><figcaption>그림 4. 오케스트레이션 구조 — 특허분석 예</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>개념</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>Run</th><td>한 번의 지휘 작업 공간이자 받은편지함(코디네이터의 메일함). 워커를 직접 배치하지는 않음</td></tr>
+        <tr><th>Task</th><td>명세(spec)·의존 관계·상태(pending·ready·dispatched·completed·failed·blocked)를 가진 작업 단위</td></tr>
+        <tr><th>Worker · Dispatch</th><td>작업 하나를 맡아 터미널(대개 새 자식 워크트리)에서 도는 에이전트 · 그 한 번의 시도</td></tr>
+        <tr><th>Message</th><td>status·dispatch·worker_done·escalation·question·heartbeat 같은 메일</td></tr>
+        <tr><th>Decision gate</th><td>코디네이터가 만든 질문으로, 답이 날 때까지 작업을 막는 관문 — <b>사람 승인 지점</b></td></tr>
+      </tbody>
+    </table></div>
+    <h3>켜기와 스킬 설치</h3>
+    <ol class="steps">
+      <li><b>기능 켜기</b>Settings → Experimental에서 오케스트레이션을 켭니다(문서상 실험 기능이라 버전에 따라 스위치 위치가 바뀌거나 잠시 숨겨질 수 있음). 터미널에서 <code>orca status --json</code>이 응답하는지 먼저 봅니다.</li>
+      <li><b>스킬 설치</b><code>orca skills install --skill orchestration</code>(감지된 에이전트와 공용 <code>.agents/skills</code>에 설치, <code>--agent</code>로 대상 지정·<code>--local</code>로 이 프로젝트에만). 또는 <code>npx skills add https://github.com/stablyai/orca --skill orchestration --global</code>.</li>
+      <li><b>확인</b><code>orca skills installed --json</code>, 전체 안내는 <code>orca skills get orchestration --full</code>(에이전트가 이걸 읽고 명령을 씁니다).</li>
+      <li><b>설정</b>Settings → Agent Orchestration에서 워커 heartbeat 간격(끄기 또는 1~60분, 기본 5분). 하위 워커 깊이 기본 4.</li>
+    </ol>
+    <h3>대화로 지휘하기 — / 피커</h3>
+    <p>메인 워크스페이스의 Claude 채팅창에서 <code>/</code>를 누르면 Orca가 찾은 스킬·명령 목록이 뜹니다. <code>/or</code>까지 치면 <b>orchestration</b>이 걸러지니 고르고 이어서 지시합니다(Codex는 같은 스킬을 <code>$</code> 문법으로 부르며, Orca가 에이전트에 맞게 넣어 줍니다).</p>
+<div class="code">
+  <div class="head"><span>대화형 분배 예</span><button class="copy">복사</button></div>
+<pre><code>/orchestration Codex와 Antigravity를 새 워크트리로 띄워서,
+Codex는 work/db 아래에 데이터 이관 스크립트를, Antigravity는 docs/api.md 명세 검토를 맡겨 줘.
+막히면 나에게 묻게 하고, 둘 다 끝나면 결과를 요약해 줘. main 합치기는 내가 승인한 뒤에.</code></pre>
+</div>
+    <h3>실습 — 메인 Claude가 design-1·design-2에 서로 다른 지시 보내기</h3>
+    <ol class="steps">
+      <li><b>기본안</b>메인 워크스페이스에서 Claude에게 랜딩 페이지(또는 보고서 HTML) 기본 레이아웃을 만들게 하고 커밋.</li>
+      <li><b>지시</b>“오케스트레이션으로 <code>design-1</code>(Claude)·<code>design-2</code>(Codex) 워크트리를 만들어, design-1에는 20대 감성, design-2에는 50대 감성으로 전면 개편하라는 메시지를 보내 동시에 작업시켜 줘.”</li>
+      <li><b>내부에서 일어나는 일</b>코디네이터가 <code>run-create</code> → <code>task-create</code> 2개 → <code>worker-start --worktree new-child --name design-1 --agent claude</code> 등을 실행하고, <code>check --wait</code>로 <code>worker_done</code>을 기다립니다.</li>
+      <li><b>비교</b>각 워크트리의 브라우저로 두 안을 나란히 열어 봅니다(Design Mode로 추가 지시도 가능).</li>
+      <li><b>합치기</b>“design-2를 main에 합치고 design-1은 정리해 줘. 합치기 전에 diff를 보여 줘.” — 실습 기록의 6단계와 같은 git 동작입니다.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>코디네이터가 쓰는 명령 뼈대 (공식 문서 형식)</span><button class="copy">복사</button></div>
+<pre><code>orca orchestration run-create --objective "랜딩 페이지 두 안 비교" --json
+orca orchestration task-create --task-title "20대 감성" --spec "..." --json
+orca orchestration worker-start --task &lt;taskId&gt; --worktree new-child --name design-1 --agent claude --json
+orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json
+orca orchestration gate-create --task &lt;taskId&gt; --question "design-2를 main에 합칠까요?" --options '["yes","no"]' --json</code></pre>
+</div>
+    <p class="cap">워커는 막히면 혼자 정하지 않고 <code>orca orchestration ask</code>로 묻고, 끝나면 <code>worker_done</code>을 <b>정확히 한 번</b>(작업·디스패치 ID 포함) 보냅니다. <code>@claude</code>·<code>@codex</code> 같은 그룹 주소는 공지용입니다.</p>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>스킬 격리·마이그레이션</h2>
+    <figure class="fig"><a href="img/o05-skills-map.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/o05-skills-map.svg" alt="프로젝트의 .agents/skills 원본을 sync로 .claude/skills 사본에 맞추고, 전역 스킬은 import로 가져오며, 웹/앱 프로젝트 지침은 skillkit new로 변환하고 bundle로 다시 업로드" width="760" height="500" loading="lazy"></a><figcaption>그림 5. 스킬 위치와 이동</figcaption></figure>
+    <h3>왜 프로젝트별로 격리하나</h3>
+    <p>전역 스킬 폴더(<code>~/.claude/skills</code>, <code>~/.codex/skills</code> 등)에 수십 개를 넣어 두면 모든 프로젝트·모든 대화에서 목록이 함께 실리고, 비슷한 이름의 스킬 중 엉뚱한 것을 고를 수 있습니다. 특정 프로젝트에서만 쓰는 스킬은 그 저장소 안에 둡니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>위치</th><th>누가 읽나</th><th>쓰임</th></tr></thead>
+      <tbody>
+        <tr><th><code>.agents/skills/&lt;이름&gt;/SKILL.md</code></th><td>Codex · Antigravity · Copilot CLI 등(공용 규격)</td><td><b>원본</b> — 이 프로젝트 전용</td></tr>
+        <tr><th><code>.claude/skills/&lt;이름&gt;/SKILL.md</code></th><td>Claude Code</td><td><code>skillkit.py sync</code>가 맞추는 사본</td></tr>
+        <tr><th><code>~/.claude/skills</code> · <code>~/.codex/skills</code> · <code>~/.agents/skills</code></th><td>각 에이전트(모든 프로젝트)</td><td>정말 어디서나 쓰는 것만</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">스킬 폴더 바로 아래에 <code>SKILL.md</code>가 있어야 인식됩니다. 에이전트에게 설치를 맡길 때는 “전역이 아니라 이 프로젝트의 <code>.agents/skills</code>에 설치해 줘”라고 분명히 말하고, Orca 명령이면 <code>orca skills install --skill &lt;이름&gt; --local</code>.</p>
+    <h3>이미 만든 스킬 확인·가져오기 — Claude·Codex·Antigravity</h3>
+    <ol class="steps">
+      <li><b>Orca에서 보기</b>Orca는 Claude·Codex·공용(Agent Skills) 스킬 폴더를 훑어 링크 없이도 목록에 보여 줍니다. 채팅창에서 <code>/</code>를 누르면 설치된 스킬과 명령이 한 목록에, CLI로는 <code>orca skills installed --json</code>.</li>
+      <li><b>한눈에 비교</b><code>python tools/skillkit.py list</code> — 프로젝트(.agents·.claude)와 전역(Claude·Codex·공용·Gemini/Antigravity) 위치를 모두 훑어 <b>같은 이름 중복</b>을 표시합니다. Claude Code용 사본은 중복으로 세지 않습니다.</li>
+      <li><b>프로젝트로 가져오기</b><code>python tools/skillkit.py import ~/.claude/skills/claim-chart</code> → <code>lint</code> → <code>sync</code>. 전역 쪽은 다른 프로젝트에서 안 쓰면 지워 가볍게.</li>
+      <li><b>기존 프로젝트 열기</b>Claude Code·Codex·Antigravity로 쓰던 폴더는 Orca 사이드바 Projects ＋ → 폴더 찾아보기로 그대로 추가합니다(Git 저장소가 아니면 5장대로 먼저 최초 커밋).</li>
+    </ol>
+    <h3>Claude 앱·ChatGPT에서 만든 프로젝트를 SKILL.md로</h3>
+    <ol class="steps">
+      <li><b>꺼내기</b>웹/앱 프로젝트의 지침(Instructions)을 복사해 <code>inbox/web-instructions.md</code>로 저장하고, 지식 파일은 내려받아 <code>inbox/</code>에 둡니다.</li>
+      <li><b>변환</b><code>python tools/skillkit.py new --name claim-review --from inbox/web-instructions.md --knowledge inbox/claim-guide.txt</code> — 머리말(name·description)·지침·지식 파일 목록(<code>references/</code>)을 갖춘 스킬 폴더가 생깁니다(<a href="templates/sample/converted-skill/claim-review/SKILL.md">변환 결과</a>).</li>
+      <li><b>다듬기</b>description을 “…할 때 사용”으로(에이전트는 이 문장을 보고 스킬을 고름), “업로드한 파일” 같은 웹 전용 표현은 <code>inbox/</code> 경로로 고칩니다. 에이전트에게 맡겨도 됩니다(<a href="templates/starter/prompts/04-web-project-to-skill.md">프롬프트 04</a>).</li>
+      <li><b>검사·사본</b><code>skillkit.py lint</code> → <code>sync</code>. Orca의 <code>/</code> 목록에 뜨는지 확인하고 실행해 봅니다.</li>
+      <li><b>다시 웹/앱으로</b>필요하면 <code>skillkit.py bundle</code>로 ZIP 두 가지(폴더가 최상위 / SKILL.md가 최상위)를 만들어 13장대로 업로드합니다.</li>
+    </ol>
+    <p class="cap">다른 PC로 옮길 때는 스킬이 든 저장소를 GitHub(비공개)에 push하고 다른 PC에서 pull하는 것이 가장 단순하고 안전합니다(37편). Orca의 스킬 공유 링크(Skills → Share skills)는 공개해도 되는 스킬에만 씁니다 — 링크가 있으면 누구나 설치할 수 있고, 철회해도 이미 설치된 사본은 남습니다.</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>프로젝트 지침과 오케스트라 지침</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>파일</th><th>역할</th><th>누가 읽나</th></tr></thead>
+      <tbody>
+        <tr><th><code>AGENTS.md</code></th><td>프로젝트 공통 규칙 — 자료·기밀 처리, 워크트리 예절, 보고 규약, 판단의 선</td><td>대부분의 에이전트</td></tr>
+        <tr><th><code>CLAUDE.md</code></th><td>첫 줄 <code>@AGENTS.md</code> + Claude 전용 메모</td><td>Claude Code</td></tr>
+        <tr><th><code>.agents/rules/orca-worktree.md</code></th><td>워크트리를 만들거나 일을 나눌 때만 적용되는 상황별 규칙</td><td>Antigravity 등(model_decision)</td></tr>
+        <tr><th><code>.agents/skills/patent-orchestra/SKILL.md</code></th><td><b>오케스트라 지침</b> — 작업 나누기 표, 의존 관계, 관문, 보고서 형식, 수동 모드</td><td>코디네이터</td></tr>
+        <tr><th>Orca Bots의 <code>MEMORY.md</code></th><td>봇이 일하며 배운 것을 남기는 장기 기억(봇 기능을 쓸 때)</td><td>그 봇</td></tr>
+      </tbody>
+    </table></div>
+    <h3>역할로 나누는 팀 구성</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>역할</th><th>맡길 일</th><th>예시 배치</th></tr></thead>
+      <tbody>
+        <tr><th>코디네이터</th><td>범위 확인 · 작업 나누기 · 질문 중계 · 관문 · 보고서 취합</td><td>메인 워크스페이스의 Claude</td></tr>
+        <tr><th>워커(구현·정리)</th><td>청구항 분해 · 표 만들기 · 스크립트</td><td>Codex</td></tr>
+        <tr><th>워커(검색·조사)</th><td>선행문헌 후보 · 검색식 기록</td><td>Antigravity(구글 검색 연계)</td></tr>
+        <tr><th>교차검토</th><td>반대 논리 · 누락 · 과장 표시</td><td>앞 단계와 <b>다른 회사</b>의 에이전트</td></tr>
+        <tr><th>사람</th><td>범위 승인 · G1 관문 · 최종 의견 · 합치기 승인</td><td>변리사</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">관련 편: 에이전트 한 명 + 리뷰어 체계는 <a href="../agent-guide/">1편</a>, Antigravity 기본은 <a href="../antigravity/">16편</a>, 저장소·여러 PC는 <a href="../git-repo-setup/">37편</a>.</p>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">12</span>특허분석 오케스트라 실전</h2>
+    <p>템플릿 <code>starter</code>는 그대로 Orca 프로젝트가 되는 특허분석 작업장입니다. 앞 편들의 스킬(<a href="../claim-chart/">클레임 차트</a>·<a href="../prior-art-search/">선행조사</a>·<a href="../design-around/">회피설계</a>·<a href="../obviousness/">진보성</a>)이 있으면 워커가 그 스킬을 따르게 합니다.</p>
+    <ol class="steps">
+      <li><b>작업장 만들기</b><a href="downloads/orca-agents-kit.zip" download>키트 ZIP</a>을 풀어 <code>starter</code> 폴더를 <code>frisbee_git\patent-project</code>처럼 저장소 모음 폴더 아래로 옮기고 이름을 사건 이름으로 바꿉니다(사건 자료가 GitHub에 올라가지 않도록 원격 연결은 하지 않거나 비공개 저장소만).</li>
+      <li><b>자료 넣기</b><code>inbox/</code>에 <code>claims.txt</code>(대상 청구항)·<code>spec.pdf</code>·<code>memo.txt</code>(의뢰 요지·기준일)를 넣습니다. <code>inbox/</code>는 Git에서 제외되고 모든 워크트리가 공유합니다.</li>
+      <li><b>초기화</b>Orca에 프로젝트로 추가 → 메인 Claude에 <a href="templates/starter/prompts/01-first-setup.md">프롬프트 01</a>: 최초 커밋 → <code>orca_preflight.py</code> → <code>skillkit.py sync</code> → 쓸 만한 기존 스킬 추천.</li>
+      <li><b>지휘</b><a href="templates/starter/prompts/02-or-patent-analysis.md">프롬프트 02</a>를 <code>/</code> 피커로 orchestration을 고른 뒤 입력. 코디네이터가 T1(Codex·claims)·T2(Antigravity·prior-art)를 동시에, 이어서 T3(Claude·chart)·T4(Codex·review)를 시작합니다.</li>
+      <li><b>질문에 답하기</b>워커가 “기준일을 우선일로 볼까요?”처럼 물으면 Orca 받은편지함·알림으로 옵니다. 판단이 필요한 것은 사람이 답합니다.</li>
+      <li><b>G1 관문</b>T4가 끝나면 “보고서로 정리할까요? 진행/보완/중단”. 각 워크트리의 <code>work/claims/elements.md</code>·<code>work/chart/chart.md</code>·<code>work/review/review.md</code>를 diff 뷰어로 보고 결정합니다.</li>
+      <li><b>보고서·정리</b>진행이면 <code>work/report/report.md</code>(한 줄 결론→범위→구성요소 표→차트 요약→반대 논리→미확인→다음 단계). 합치기 승인 후 워크트리 정리.</li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>같은 틀로 바꿔 쓰기</th><th>작업 나누기 예</th></tr></thead>
+      <tbody>
+        <tr><th>무효자료 조사</th><td>청구항 분해 ‖ 국내·해외 문헌 검색 2개 워커 → 차트 → 반대 논리</td></tr>
+        <tr><th>회피설계 검토</th><td>분해 → 대안 설계 3안(워커 3개, 워크트리 3개) → 각 안의 잔존 위험 교차검토 → 관문</td></tr>
+        <tr><th>명세서 초안 검토</th><td>기재불비 점검 ‖ 용어 일관성 ‖ 도면 부호 대조 → 통합 의견서</td></tr>
+        <tr><th>기술동향 보고</th><td>연도별 집계 ‖ 주요 출원인 요약 ‖ 핵심 특허 정독 후보 → 관문 → C레벨 요약(34편)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>수동 모드</b> — 오케스트레이션 기능이 꺼져 있거나 버전이 달라 명령이 맞지 않으면, 사이드바에서 워크스페이스를 직접 만들고 <a href="templates/starter/.agents/skills/patent-orchestra/references/worker-prompts.md">워커 지시문</a>을 각 채팅창에 붙여 넣어도 같은 흐름이 됩니다. 워크트리를 나누는 효과(충돌 없음·결과가 브랜치로 남음)는 그대로입니다.</div>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h2><span class="no">13</span>Claude·ChatGPT·Gemini·Microsoft 365 Copilot·Antigravity에서</h2>
+    <p>Orca 안에서 일하는 것은 각 회사의 <b>CLI 에이전트</b>이고, 웹/앱은 같은 스킬·지침을 올려 <b>검토·상담 창구</b>로 씁니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>서비스</th><th>Orca 안에서(실행)</th><th>웹/앱에서(지침·스킬)</th></tr></thead>
+      <tbody>
+        <tr><th>Claude</th><td>Claude Code — <code>claude</code>, Settings → Agents에서 계정. 규칙은 <code>CLAUDE.md</code>(@AGENTS.md), 스킬은 <code>.claude/skills</code></td><td>스킬 묶음(<code>patent-orchestra.zip</code> 또는 <code>skillkit bundle</code> 결과)을 설정의 스킬 화면에 업로드. 프로젝트 지침에 AGENTS.md 요지, 지식에 inbox 자료(기밀 허용 범위 안에서)</td></tr>
+        <tr><th>ChatGPT</th><td>Codex — <code>codex</code>, ChatGPT 계정 로그인. 규칙 <code>AGENTS.md</code>, 스킬 <code>.agents/skills</code></td><td>프로젝트(또는 GPT) 지침에 SKILL.md 본문을, 파일에 references를. 스킬 업로드를 지원하는 화면이면 ZIP을 올림</td></tr>
+        <tr><th>Gemini</th><td>Antigravity CLI — <code>agy</code>(Google 로그인 또는 Gemini API 키). <code>.agents/skills</code>·<code>.agents/rules</code> 사용. Gemini CLI도 지원</td><td>Gem을 만들어 지침에 SKILL.md 본문, 지식 파일 첨부</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td>GitHub Copilot CLI가 Orca 지원 목록에 있음(회사 정책 확인)</td><td>Copilot 에이전트(Agent Builder)의 지침에 SKILL.md 본문, 지식에 SharePoint 문서. 사내 데이터 경계 안에서 검토 창구로</td></tr>
+        <tr><th>Google Antigravity(IDE)</th><td colspan="2"><code>starter</code> 폴더를 작업 공간으로 열면 AGENTS.md(항상)·<code>orca-worktree</code> 규칙(상황별)·<code>patent-orchestra</code> 스킬이 그대로 적용됩니다. Orca 없이 단일 에이전트로 같은 절차를 돌려 보거나, Antigravity 대화를 Orca의 Antigravity CLI 세션에서 이어 갈 수 있습니다.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">웹/앱에 사건 자료를 올리기 전에는 그 서비스·요금제의 데이터 보관·학습 정책과 의뢰인과의 비밀유지 약정을 확인합니다. CLI 에이전트도 내용을 각 회사 모델로 보내는 것은 같습니다.</p>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <h2><span class="no">14</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>주의할 점</th></tr></thead>
+      <tbody>
+        <tr><th>권한 Yolo</th><td>워크트리는 파일만 나눕니다. 사건 프로젝트는 Auto/Manual, Yolo는 연습 저장소에서만.</td></tr>
+        <tr><th>커밋 없는 폴더</th><td>워크트리 전에 최초 커밋. 최신 git은 오류 없이 빈 갈래를 만들어 더 헷갈립니다.</td></tr>
+        <tr><th>한 폴더에 에이전트 둘</th><td>마지막에 쓴 쪽만 남습니다. 워크트리 하나에 에이전트 하나.</td></tr>
+        <tr><th>공유 설정이 안 먹음</th><td>sharedDirectories는 제외된 실제 폴더만, .worktreeinclude는 글자 그대로의 경로만. <code>orca_preflight.py</code>로 확인.</td></tr>
+        <tr><th>Claude Code가 스킬을 못 찾음</th><td>프로젝트 스킬은 <code>.claude/skills</code>. <code>skillkit.py sync</code>.</td></tr>
+        <tr><th>전역 스킬 과다</th><td>모든 대화에 실려 엉뚱한 스킬을 고릅니다. 프로젝트 전용은 프로젝트 안으로.</td></tr>
+        <tr><th>스킬 공유 링크·공개 Artifact</th><td>링크가 곧 열쇠입니다. 사건·사내 스킬은 비공개 Git으로. 공개 Artifact 설정은 꺼 둔 채로.</td></tr>
+        <tr><th>모바일 Relay</th><td>Orca 계정·중계 경로를 씁니다. 기밀 PC는 LAN/본인 VPN 또는 페어링하지 않기. 잃어버린 폰은 기기 토큰 철회.</td></tr>
+        <tr><th>합치기·최종 의견</th><td>관문(gate)에서 사람이 승인한 뒤. 에이전트 결론은 “가능성”으로.</td></tr>
+        <tr><th>자동화</th><td>꺼진 상태로 만들어 한 번 시험 실행 후 켜기. 프롬프트에 비밀값을 넣지 않기.</td></tr>
+        <tr><th>오래 켜 둔 워커</th><td>끝난 워커는 정리·잠재우기, Running terminal limit 설정. PC 잠자기는 Keep computer awake로.</td></tr>
+        <tr><th>버전 차이</th><td>실험 기능(오케스트레이션 등)은 이름·위치가 바뀝니다. 명령은 <code>orca skills get orchestration --full</code>이 최신.</td></tr>
+        <tr><th>플러그인</th><td>커뮤니티 플러그인은 설치 전에 출처·권한을 확인합니다.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/orca-agents-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section id="s15">
+    <h2><span class="no">부록</span>명령 모음 · 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>orca status --json</code> · <code>orca open</code></th><td>런타임 응답 확인 · 앱 실행 후 준비될 때까지 대기</td></tr>
+        <tr><th><code>orca worktree create --name &lt;이름&gt; --agent &lt;에이전트&gt; --json</code></th><td>워크트리 만들고 에이전트 띄우기</td></tr>
+        <tr><th><code>orca skills list|get|installed|install|update|share</code></th><td>Orca 스킬 목록·안내·설치 현황·설치·갱신·공유</td></tr>
+        <tr><th><code>orca orchestration run-create|task-create|worker-start|check|send|ask|gate-create|gate-resolve</code></th><td>오케스트레이션(9장)</td></tr>
+        <tr><th><code>orca automations create|list|run|edit|runs|remove</code></th><td>정기 자동화(8장)</td></tr>
+        <tr><th><code>orca tab annotations</code></th><td>Design Mode 메모 읽기</td></tr>
+        <tr><th><code>python tools/orca_preflight.py</code></th><td>Orca에 올리기 전 점검(읽기 전용)</td></tr>
+        <tr><th><code>python tools/skillkit.py list|lint|new|sync|import|bundle</code></th><td>스킬 목록·검사·변환·사본·가져오기·묶음</td></tr>
+        <tr><th><code>python tools/worktree_lab.py</code></th><td>워크트리 원리 실습(임시 폴더)</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 11. 29. 확인.</p>
+    <ul>
+      <li>stablyai, <a href="https://github.com/stablyai/orca">Orca 저장소(README)</a> · <a href="https://orca.dev/docs">Orca 문서</a>: <a href="https://orca.dev/docs/install">설치</a> · <a href="https://orca.dev/docs/model/worktrees">워크트리(orca.yaml·.worktreeinclude)</a> · <a href="https://orca.dev/docs/model/tabs-panes-splits">탭·분할</a> · <a href="https://orca.dev/docs/browser/design-mode">Design Mode</a> · <a href="https://orca.dev/docs/cli/orchestration">오케스트레이션</a> · <a href="https://orca.dev/docs/cli/skills">스킬·MCP</a> · <a href="https://orca.dev/docs/cli/automations">자동화</a> · <a href="https://orca.dev/docs/mobile">모바일</a> · <a href="https://orca.dev/docs/settings">설정</a> · <a href="https://orca.dev/docs/agents/supported">지원 에이전트</a> · <a href="https://orca.dev/docs/bots">Bots</a></li>
+      <li>Anthropic, <a href="https://code.claude.com/docs/en/setup">Claude Code 설치</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code 스킬</a> / OpenAI, <a href="https://developers.openai.com/codex/skills">Codex 스킬(.agents/skills)</a> / Google, <a href="https://antigravity.google/docs/cli/install">Antigravity CLI 설치·인증</a></li>
+      <li>작성자 원고 「Orca(오르카) 초보자를 위한 종합 설치·설정·활용 완벽 가이드」, 참고 영상 3편(<a href="https://www.youtube.com/watch?v=8i0HYZq98VI">1</a>·<a href="https://www.youtube.com/watch?v=kpfEGF_-FWA">2</a>·<a href="https://www.youtube.com/watch?v=4PfKaKAxQuk">3</a>, 작성 환경에서 영상 페이지가 열리지 않아 내용은 직접 확인하지 못함)</li>
+    </ul>
+    <p>함께 읽기: <a href="../agent-guide/">1편 에이전트는 한 명이면 충분하다</a> · <a href="../antigravity/">16편 Antigravity</a> · <a href="../git-github/">22편 Git·GitHub</a> · <a href="../git-repo-setup/">37편 로컬 저장소 구축·연동</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 11. 29. · CC BY-NC 4.0<br>
+    작성자의 원고를 바탕으로 생성형 AI의 도움을 받아 Orca 공식 문서·저장소로 최신 사실을 확인하고, 사전 점검·스킬 관리·워크트리 실습 도구를 만들어 실제 git으로 시범·검증했으며, 사람이 검토했습니다. Orca 앱 화면 그림은 개념도이고 시범의 사건 자료·키는 가상입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

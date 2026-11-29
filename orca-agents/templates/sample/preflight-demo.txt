@@ -1,0 +1,38 @@
+$ python tools/orca_preflight.py   (git init 직후, 커밋 전)
+[실패] 최초 커밋이 없습니다(워크트리의 기준점 없음)
+        → git add . → git commit -m "initial commit" 후 워크트리를 만드세요.
+[정상] 공유 폴더 'inbox' — 모든 워크트리가 원본을 함께 씀(복사 아님)
+[경고] .worktreeinclude '.env' — 원본에 없습니다 — 복사되지 않습니다
+        → 원본 체크아웃에 파일을 만들어 두세요.
+[정상] AGENTS.md 있음 — Codex·Antigravity 등 대부분의 에이전트가 읽는 공통 지침
+[정상] CLAUDE.md가 @AGENTS.md를 가져옵니다 — Claude Code도 같은 규칙을 읽음
+[경고] Claude Code용 스킬 사본이 없습니다 — patent-orchestra
+        → python tools/skillkit.py sync 로 .agents/skills → .claude/skills 를 맞추세요.
+[참고] 워크트리 1개(원본 포함)
+
+$ git add . && git commit -m "initial commit"  후 다시
+[정상] 최초 커밋 있음 — 현재 브랜치 main
+[참고] 원격(origin)이 없습니다 — 로컬 전용 — Orca의 기준 브랜치는 로컬 main을 씁니다
+        → 여러 PC에서 쓰려면 GitHub 비공개 저장소에 연결하세요(37편).
+[정상] 공유 폴더 'inbox' — 모든 워크트리가 원본을 함께 씀(복사 아님)
+[정상] 복사 항목 '.env' — 새 워크트리마다 각자 사본
+[정상] AGENTS.md 있음 — Codex·Antigravity 등 대부분의 에이전트가 읽는 공통 지침
+[정상] CLAUDE.md가 @AGENTS.md를 가져옵니다 — Claude Code도 같은 규칙을 읽음
+[경고] Claude Code용 스킬 사본이 없습니다 — patent-orchestra
+        → python tools/skillkit.py sync 로 .agents/skills → .claude/skills 를 맞추세요.
+[참고] 워크트리 1개(원본 포함)
+
+$ python tools/skillkit.py sync
+추가 1 · 갱신 0 · 같음 0 (반영)
+   추가: patent-orchestra
+
+$ python tools/orca_preflight.py   (sync 후)
+[정상] 최초 커밋 있음 — 현재 브랜치 main
+[참고] 원격(origin)이 없습니다 — 로컬 전용 — Orca의 기준 브랜치는 로컬 main을 씁니다
+        → 여러 PC에서 쓰려면 GitHub 비공개 저장소에 연결하세요(37편).
+[정상] 공유 폴더 'inbox' — 모든 워크트리가 원본을 함께 씀(복사 아님)
+[정상] 복사 항목 '.env' — 새 워크트리마다 각자 사본
+[정상] AGENTS.md 있음 — Codex·Antigravity 등 대부분의 에이전트가 읽는 공통 지침
+[정상] CLAUDE.md가 @AGENTS.md를 가져옵니다 — Claude Code도 같은 규칙을 읽음
+[정상] 프로젝트 스킬 1개 — .agents/skills(Codex·Antigravity) + .claude/skills(Claude Code)
+[참고] 워크트리 1개(원본 포함)
