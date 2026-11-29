@@ -1,0 +1,4 @@
+{"time": "2026-11-29T16:00:01", "step": "03", "tokens": 18000, "seconds": 40.0, "checkpoint": "CP-03", "pass": true}
+{"time": "2026-11-29T16:00:02", "step": "05", "tokens": 42000, "seconds": 75.0, "checkpoint": "CP-05", "pass": false, "note": "단락 0047 지어냄"}
+{"time": "2026-11-29T16:00:02", "step": "05", "tokens": 39000, "seconds": 110.0, "checkpoint": "CP-05", "pass": false, "note": "빈칸 남음"}
+{"time": "2026-11-29T16:00:02", "step": "05", "tokens": 41000, "seconds": 95.0, "checkpoint": "CP-05", "pass": false}

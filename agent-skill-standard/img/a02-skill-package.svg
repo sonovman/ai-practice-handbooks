@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="스킬 패키지 폴더 구조와 세 단계 읽기: 이름표는 항상, 본문은 쓸 때, 자료는 본문이 가리킬 때">
+<title>스킬 패키지와 세 단계 읽기</title>
+<style>
+svg{--bg:#fbfbfb;--line:#dcdcdc;--ink:#111;--sub:#5a5a5a;--faint:#8a8a8a;--card:#fff;
+--green:#1a7f37;--green-t:#e9f6ec;--blue:#0969da;--blue-t:#e8f1fd;--orange:#bc4c00;--orange-t:#fdf0e6;
+--purple:#8250df;--purple-t:#f3eefe;--red:#cf222e;--red-t:#fdecec;--gray:#57606a;--gray-t:#f1f2f4;--ink-t:#f4f4f4}
+@media (prefers-color-scheme: dark){svg{--bg:#141414;--line:#2e2e2e;--ink:#ededed;--sub:#a8a8a8;--faint:#777;--card:#1b1b1b;
+--green:#3fb950;--green-t:#12261a;--blue:#58a6ff;--blue-t:#0f2236;--orange:#f0883e;--orange-t:#2d1b0e;
+--purple:#bc8cff;--purple-t:#221a33;--red:#ff7b72;--red-t:#2d1414;--gray:#9da7b3;--gray-t:#1f2226;--ink-t:#202020}}
+text{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:var(--ink)}
+.mono{font-family:Consolas,"D2Coding","JetBrains Mono",monospace}
+.bg{fill:var(--bg);stroke:var(--line)}
+.card{fill:var(--card);stroke:var(--line)}
+.sub{fill:var(--sub)} .faint{fill:var(--faint)}
+.t{font-size:15px} .s{font-size:13px} .xs{font-size:12px} .h{font-size:17px;font-weight:700} .hb{font-size:20px;font-weight:700}
+.b{font-weight:700}
+.dash{stroke-dasharray:6 5}
+.ln{fill:none;stroke-width:2}
+.field{fill:var(--bg);stroke:var(--line)}
+.btn{fill:var(--ink)} .btnt{fill:var(--bg);font-weight:700}
+.f-ink{fill:var(--ink-t);stroke:var(--ink)} .s-ink{stroke:var(--ink)} .c-ink{fill:var(--ink)} .m-ink{fill:var(--ink)}
+.f-green{fill:var(--green-t);stroke:var(--green)} .s-green{stroke:var(--green)} .c-green{fill:var(--green)} .m-green{fill:var(--green)}
+.f-blue{fill:var(--blue-t);stroke:var(--blue)} .s-blue{stroke:var(--blue)} .c-blue{fill:var(--blue)} .m-blue{fill:var(--blue)}
+.f-orange{fill:var(--orange-t);stroke:var(--orange)} .s-orange{stroke:var(--orange)} .c-orange{fill:var(--orange)} .m-orange{fill:var(--orange)}
+.f-purple{fill:var(--purple-t);stroke:var(--purple)} .s-purple{stroke:var(--purple)} .c-purple{fill:var(--purple)} .m-purple{fill:var(--purple)}
+.f-red{fill:var(--red-t);stroke:var(--red)} .s-red{stroke:var(--red)} .c-red{fill:var(--red)} .m-red{fill:var(--red)}
+.f-gray{fill:var(--gray-t);stroke:var(--gray)} .s-gray{stroke:var(--gray)} .c-gray{fill:var(--gray)} .m-gray{fill:var(--gray)}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-ink"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-red"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="m-green"/></marker></defs>
+<rect class="bg" x="1" y="1" width="758" height="378" rx="14"/>
+<text class="h" x="24" y="36">스킬 = 폴더 패키지</text>
+<rect class="card" x="24" y="52" width="300" height="300" rx="10"/>
+<g class="mono s">
+<text x="40" y="82" class="b">patent-claim-chart-sample/</text>
+<text x="56" y="112">├─ SKILL.md</text>
+<text x="56" y="136" class="sub">│    머리말: name · description</text>
+<text x="56" y="160" class="sub">│    본문: 번호 절차 (500줄 안쪽)</text>
+<text x="56" y="190">├─ assets/</text>
+<text x="56" y="214" class="sub">│    claim_chart.md · checkpoint.md</text>
+<text x="56" y="244">├─ references/  (긴 배경지식)</text>
+<text x="56" y="274">└─ scripts/     (실행 도구)</text>
+</g>
+<text class="xs faint" x="40" y="320">폴더 이름 = name (영문 소문자·하이픈)</text>
+<text class="xs faint" x="40" y="338">SKILL.md는 폴더 바로 아래 — 한 겹 더 넣지 않기</text>
+
+<text class="h" x="352" y="36">에이전트가 읽는 순서</text>
+<rect class="f-blue" x="352" y="56" width="384" height="78" rx="10"/>
+<text class="t b" x="368" y="84">1. 이름표 — 대화마다 항상</text>
+<text class="s sub" x="368" y="106">모든 스킬의 name + description (약 100토큰씩)</text>
+<text class="xs sub" x="368" y="124">→ description에 "무엇을 + 언제"가 없으면 안 불림</text>
+<path class="ln s-ink" d="M544 134 V150" marker-end="url(#ar)"/>
+<rect class="f-purple" x="352" y="154" width="384" height="78" rx="10"/>
+<text class="t b" x="368" y="182">2. 본문 — 이 스킬을 쓰기로 했을 때</text>
+<text class="s sub" x="368" y="204">SKILL.md 전체 (5,000토큰 안쪽 권장)</text>
+<text class="xs sub" x="368" y="222">→ 길면 그 대화 내내 작업대를 차지</text>
+<path class="ln s-ink" d="M544 232 V248" marker-end="url(#ar)"/>
+<rect class="f-green" x="352" y="252" width="384" height="78" rx="10"/>
+<text class="t b" x="368" y="280">3. 자료 — 본문이 가리킬 때만</text>
+<text class="s sub" x="368" y="302">assets · references · scripts</text>
+<text class="xs sub" x="368" y="320">→ 단계마다 필요한 한 장만</text>
+</svg>

@@ -45,6 +45,7 @@
 | 38 | Orca로 AI 에이전트 여럿 지휘하기 — 설치부터 특허분석 오케스트라까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/orca-agents/) | [템플릿](orca-agents/templates/) · [키트](orca-agents/downloads/orca-agents-kit.zip) |
 | 39 | AI가 자꾸 까먹고 딴소리하는 이유 — 컨텍스트 작업대와 스킬 서랍 정리법 | [화면](https://sonovman.github.io/ai-practice-handbooks/skill-shelf/) | [템플릿](skill-shelf/templates/) · [키트](skill-shelf/downloads/skill-shelf-kit.zip) |
 | 40 | 글을 쓰지 않는 AI, Jev — 빠른 판단 모델 설치·설정·사용 가이드 | [화면](https://sonovman.github.io/ai-practice-handbooks/jev-system-one/) | [템플릿](jev-system-one/templates/) · [키트](jev-system-one/downloads/jev-system-one-kit.zip) |
+| 41 | 에이전트와 스킬 관리 표준 — 빈칸 하네스·스킬 패키지·세 가지 기억·딥트윈 | [화면](https://sonovman.github.io/ai-practice-handbooks/agent-skill-standard/) | [템플릿](agent-skill-standard/templates/) · [키트](agent-skill-standard/downloads/agent-skill-standard-kit.zip) |
 
 ## 폴더 구성
 
@@ -95,6 +96,7 @@ ai-practice-handbooks/
 ├── orca-agents/        38편 (img/ 그림 SVG 5종, templates/ starter 특허분석 작업장·patent-orchestra 스킬·orca_preflight·skillkit·worktree_lab·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 ├── skill-shelf/        39편 (img/ 그림 SVG 5종, templates/ starter 스킬 서랍 점검·격리·이사 도구 skill_shelf·skill-shelf 스킬·규칙·인계 메모·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 ├── jev-system-one/     40편 (img/ 그림 SVG 4종, templates/ starter jev_client·jev_lint·patent_screen 도구·jev-screening 스킬·규칙·질문 spec·가상 공개특허 12건·프롬프트 5종·시범 자료(모의 응답), upload/ 웹 앱용, downloads/ ZIP)
+├── agent-skill-standard/ 41편 (img/ 그림 SVG 3종, templates/ starter agentkit 도구(lint·checkpoint·sync·ledger·health)·agent-harness 스킬·규칙·특허 8단계 가이드·체크포인트 양식·예시 스킬·프롬프트 5종·시범 자료, upload/ 웹 앱용, downloads/ ZIP)
 └── data/               공용 자료
 ```
 

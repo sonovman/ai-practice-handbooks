@@ -692,5 +692,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "jev-system-one/templates/" },
       { label: "키트 ZIP", href: "jev-system-one/downloads/jev-system-one-kit.zip" }
     ]
+  },
+  {
+    id: "agent-skill-standard",
+    no: "41",
+    category: "에이전트",
+    title: "에이전트와 스킬 관리 표준 — 빈칸 하네스·스킬 패키지·세 가지 기억·딥트윈",
+    subtitle: "규칙은 늘리지 말고 빈칸으로, 지침은 단계 옆에, 검수는 다른 눈으로 — 초보 5단계부터 특허 분석 실전까지",
+    summary: "실수할 때마다 규칙을 덧붙이는 대신 결과 직전의 빈칸 체크포인트와 기계 대조로 에이전트를 통제하는 방법을 정리했습니다. Agent Skills 표준 스킬 패키지, 단계별 가이드 배치, 교차 검수, 원본 한 곳 동기화, 세 가지 기억, 전문가 피드백 원장(딥트윈 라이트), 작업 기록·헬스 체크를 표준 라이브러리 도구로 따라 하고, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 설정법을 함께 담았습니다.",
+    reader: "반복 업무를 AI 에이전트에 맡기기 시작해 근거와 일관성을 관리하려는 실무자, 특허 분석 실무자",
+    version: "1.0",
+    date: "2026-11-29",
+    length: "읽기 약 35분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "agent-skill-standard/", primary: true },
+      { label: "템플릿 내려받기", href: "agent-skill-standard/templates/" },
+      { label: "키트 ZIP", href: "agent-skill-standard/downloads/agent-skill-standard-kit.zip" }
+    ]
   }
 ];
