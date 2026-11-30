@@ -764,5 +764,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "codex-cli-handson/templates/" },
       { label: "키트 ZIP", href: "codex-cli-handson/downloads/codex-cli-handson-kit.zip" }
     ]
+  },
+  {
+    id: "gemini-notebook-claude",
+    no: "45",
+    category: "IP 실무",
+    title: "노트북LM(Gemini Notebook)과 Claude 연결하기 — 지식재산팀 실전 응용",
+    subtitle: "공식 API·MCP로만 잇고, 파일은 공식 REST로, 노트북에는 점검을 통과한 공개 자료만 — Claude·ChatGPT·Gemini·Copilot·Antigravity",
+    summary: "NotebookLM(현재 Gemini Notebook)을 Google 공식 API와 MCP 서버로 Claude에 연결하는 단계별 가이드입니다. Claude 웹·데스크톱·Claude Code 설정, 공식 REST로 PDF·HWP 업로드, 선행조사·경쟁사 공보 모니터링·심사기준 학습·OA 대응 공부 사례를 비밀 자료를 거르는 점검 도구·공식 API 도구와 함께 담고, ChatGPT·Gemini·Microsoft 365 Copilot·Antigravity 연결법을 덧붙였습니다.",
+    reader: "NotebookLM과 Claude를 함께 쓰려는 실무자, 공개 특허문헌·심사기준을 다루는 지식재산팀·변리사",
+    version: "1.0",
+    date: "2026-11-30",
+    length: "읽기 약 25분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "gemini-notebook-claude/", primary: true },
+      { label: "템플릿 내려받기", href: "gemini-notebook-claude/templates/" },
+      { label: "키트 ZIP", href: "gemini-notebook-claude/downloads/gemini-notebook-claude-kit.zip" }
+    ]
   }
 ];

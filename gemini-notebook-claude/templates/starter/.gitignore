@@ -1,0 +1,6 @@
+work/*
+!work/.gitkeep
+inbox/*
+!inbox/.gitkeep
+__pycache__/
+.env

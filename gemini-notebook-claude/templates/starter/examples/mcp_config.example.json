@@ -1,0 +1,13 @@
+{
+  "_설명": "Antigravity의 .agents/mcp_config.json 또는 ~/.gemini/config/mcp_config.json 예시. 원격 서버는 serverUrl 필드를 씁니다. Google 서버는 자동 등록(DCR)을 하지 않으므로 직접 만든 OAuth 클라이언트를 oauth에 넣습니다. clientSecret은 이 파일을 깃에 올리지 말고 Antigravity 설정 화면 입력을 우선하세요. 이 방식은 작성 환경에서 실행 확인을 하지 못했습니다 — 안 되면 tools/gn_api.py(REST) 방식을 쓰세요.",
+  "mcpServers": {
+    "gemini-notebook": {
+      "serverUrl": "https://notebook.googleapis.com/mcp",
+      "oauth": {
+        "clientId": "여기에-클라이언트-ID.apps.googleusercontent.com",
+        "clientSecret": "여기에-클라이언트-보안-비밀"
+      },
+      "timeoutSeconds": 300
+    }
+  }
+}

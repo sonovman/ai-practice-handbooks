@@ -1,0 +1,61 @@
+======================================================================
+① source_gate.py — 연습 목록(examples/sources-example.txt) 점검  [실제 실행]
+======================================================================
+$ python tools/source_gate.py examples/sources-example.txt --plan work/plan.json --report work/gate-report.md
+종료 코드 2 (2 = 실패 항목 있음 → 그 항목은 계획에서 skip)
+계획: add 8건 · skip 6건
+
+======================================================================
+② gn_api.py add --dry-run — 보낼 요청 미리보기 (토큰 가림)  [실제 실행, 네트워크 없음]
+======================================================================
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"web_content": {"url": "https://www.uspto.gov/web/offices/pac/mpep/s2141.html"}}
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"web_content": {"url": "https://www.epo.org/en/legal/guidelines-epc"}}
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"web_content": {"url": "https://patents.google.com/patent/US6285999B1/en"}, "display_name": "US6285999B1"}
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"web_content": {"url": "https://www.wipo.int/patentscope/en/"}}
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"web_content": {"url": "https://www.youtube.com/shorts/EXAMPLE-ONLY"}}
+[미리보기] POST http://127.0.0.1:33807/upload/v1/notebooks/DEMO/sources:upload?uploadType=media&source.displayName=%EA%B3%B5%EA%B0%9C%EC%9E%90%EB%A3%8C-%EB%A9%94%EB%AA%A8.md  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: (파일 407바이트)
+[미리보기] POST http://127.0.0.1:33807/upload/v1/notebooks/DEMO/sources:upload?uploadType=media&source.displayName=public-note.pdf  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: (파일 690바이트)
+[미리보기] POST http://127.0.0.1:33807/v1/notebooks/DEMO/sources  헤더: Authorization: Bearer ****, x-goog-user-project: my-project
+           본문: {"display_name": "주간 IP 회의(공개 정보만): 경쟁사 A의 공개특허 3건 검토, 다음 ", "mime_type": "text/plain", "text_content": {"content": "주간 IP 회의(공개 정보만): 경쟁사 A의 공개특허 3건 검토, 다음 주 OA 기한 2건 확인."}}
+
+======================================================================
+③ gn_api.py create + add — 공식 API 흉내 '모의 서버'(내 PC 127.0.0.1)에 보낸 결과
+   ※ 실제 Google 서버가 아닙니다. 경로·헤더·업로드·상태 확인 흐름을 확인한 것입니다.
+   ※ 모의 서버는 예시용 가짜 주소(EXAMPLE-ONLY)만 FAILED로 돌려줍니다. 실제 결과는 사이트마다 다릅니다.
+======================================================================
+노트북 생성: notebooks/nb1
+  등록 요청: https://www.uspto.gov/web/offices/pac/mpep/s2141.html → notebooks/nb1/sources/s1
+  등록 요청: https://www.epo.org/en/legal/guidelines-epc → notebooks/nb1/sources/s2
+  등록 요청: US6285999B1 → notebooks/nb1/sources/s3
+  등록 요청: https://www.wipo.int/patentscope/en/ → notebooks/nb1/sources/s4
+  등록 요청: https://www.youtube.com/shorts/EXAMPLE-ONLY → notebooks/nb1/sources/s5
+  등록 요청: 공개자료-메모.md → notebooks/nb1/sources/s6
+  등록 요청: public-note.pdf → notebooks/nb1/sources/s7
+  등록 요청: 주간 IP 회의(공개 정보만): 경쟁사 A의 공개특허 3건 검토, 다음  → notebooks/nb1/sources/s8
+# 소스 등록 결과
+
+- 노트북: `notebooks/nb1`
+- 요청 8 · 성공(ACTIVE) 7 · 실패 1 · 점검에서 뺀 항목 6
+
+| # | 결과 | 종류 | 제목 | 사유 |
+|---|---|---|---|---|
+| 1 | 성공 | web | https://www.uspto.gov/web/offices/pac/mpep/s2141.html |  |
+| 2 | 성공 | web | https://www.epo.org/en/legal/guidelines-epc |  |
+| 3 | 성공 | web | US6285999B1 |  |
+| 4 | 성공 | web | https://www.wipo.int/patentscope/en/ |  |
+| 6 | **실패** | youtube | https://www.youtube.com/shorts/EXAMPLE-ONLY | 처리 실패(유튜브 자막 없음 등 내부 처리 오류) (The source failed to be processed.) |
+| 9 | 성공 | file | 공개자료-메모.md |  |
+| 10 | 성공 | file | public-note.pdf |  |
+| 13 | 성공 | text | 주간 IP 회의(공개 정보만): 경쟁사 A의 공개특허 3건 검토, 다음  |  |
+
+실패·거절 소스는 API로 지울 수 없습니다. Gemini Notebook 화면에서 정리하세요(실패한 소스 일괄 제거 메뉴).
+
+
+업로드 요청 확인: text/markdown 407바이트 (uploadType=media&source.displayName=%EA%); application/pdf 690바이트 (uploadType=media&source.displayName=publ)
