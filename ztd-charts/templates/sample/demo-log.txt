@@ -1,0 +1,65 @@
+ztd-charts 시범 기록 — 2026-11-30, 작성 환경(Linux, Node 22)에서 실제 실행
+패키지: ztd-charts-cli 0.13.1 · ztd-charts-mcp 0.13.1 (npm) · ztd-charts-html 커밋 7b84d76
+
+=== ① 처음 접근의 spec을 공식 검사기로 ===
+$ npx ztd-charts-cli validate bar.json --locale ko
+✗ encoding.x: encoding.x 값이 필요해요. 데이터 필드: dept, rate
+✗ encoding.y: encoding.y 값이 필요해요. 데이터 필드: dept, rate
+! encoding.label: 막대 차트에는 "label" 채널이 없어요. 가능한 채널: x, y, series, line
+! encoding.value: 막대 차트에는 "value" 채널이 없어요. 가능한 채널: x, y, series, line
+$ npx ztd-charts-cli validate line.json --locale ko
+✗ encoding.x: encoding.x 값이 필요해요. 데이터 필드: month, users
+✗ encoding.y: encoding.y 값이 필요해요. 데이터 필드: month, users
+! encoding.label: 라인 차트에는 "label" 채널이 없어요. 가능한 채널: x, y, series, lower, upper
+! encoding.value: 라인 차트에는 "value" 채널이 없어요. 가능한 채널: x, y, series, lower, upper
+! options.highlight: 강조할 "11월" 값을 데이터에서 찾지 못했어요
+$ npx ztd-charts-cli validate waterfall.json --locale ko
+✓ d/waterfall.json: 올바른 waterfall 스펙
+→ 폭포(isTotal)는 '올바름'으로 통과하지만 render하면 당분기가 +1,300 증감으로 쌓여 2,600까지 올라감(waterfall-draft.png)
+
+=== ② 고친 spec 검사·렌더 ===
+✓ ok/bar.json: 올바른 bar 스펙
+✓ ok/donut.json: 올바른 donut 스펙
+✓ ok/waterfall.json: 올바른 waterfall 스펙
+✓ ok/sankey.json: 올바른 sankey 스펙
+✓ ok/timeline.json: 올바른 timeline 스펙
+$ npx ztd-charts-cli render waterfall.json --out waterfall.png --theme light --scale 2 --locale ko
+저장: /tmp/w.png (720×446 @2x)
+
+=== ③ 키트 도구: 표 → spec → 공식 검사 ===
+저장: /tmp/t-wf.json
+주의: 강조 항목을 값이 가장 큰 '신규 고객 유치'로 골랐습니다. 이야기하려는 항목으로 바꾸세요.
+다음: npx ztd-charts-cli validate /tmp/t-wf.json --locale ko
+✓ t-wf.json: 올바른 waterfall 스펙
+$ python tools/spec_lint.py examples/draft-mistakes/*
+[오류] bar-label-value.json: bar 차트에는 'label' 채널이 없습니다 → bar 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] bar-label-value.json: bar 차트에는 'value' 채널이 없습니다 → bar 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] bar-label-value.json: 필요한 채널이 빠졌습니다: x, y
+[오류] dashboard-cdn-main.html#차트1: bar 차트에는 'label' 채널이 없습니다 → bar 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] dashboard-cdn-main.html#차트1: bar 차트에는 'value' 채널이 없습니다 → bar 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] dashboard-cdn-main.html#차트1: 필요한 채널이 빠졌습니다: x, y
+[오류] line-label-value.json: line 차트에는 'label' 채널이 없습니다 → line 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] line-label-value.json: line 차트에는 'value' 채널이 없습니다 → line 차트는 이름 열을 x, 값 열을 y에 씁니다
+[오류] line-label-value.json: 필요한 채널이 빠졌습니다: x, y
+[오류] waterfall-isTotal.json: 폭포 차트는 isTotal 필드를 읽지 않습니다(합계가 증감으로 쌓임). 합계 행에 "kind": "total"을 넣고 encoding.type을 "kind"로
+[경고] bar-label-value.json: card.takeaway(굵은 한 줄 결론)가 없습니다
+[경고] dashboard-cdn-main.html: CDN 주소가 @main 로 고정되지 않았습니다. 커밋 해시로 고정하거나 파일을 내려받아 같은 폴더에 두세요
+[경고] dashboard-cdn-main.html#차트1: card.takeaway(굵은 한 줄 결론)가 없습니다
+[경고] dashboard-cdn-main.html: 카드 밖 takeaway div가 1개 있습니다. spec의 card.takeaway를 쓰면 차트 카드 안에 굵게 들어갑니다
+[경고] line-label-value.json: 강조할 '11월'가 데이터에 없습니다
+[경고] line-label-value.json: card.takeaway(굵은 한 줄 결론)가 없습니다
+[경고] waterfall-isTotal.json: 폭포 차트에 encoding.type이 없어 합계 막대를 지정하지 않았습니다
+[경고] waterfall-isTotal.json: card.takeaway(굵은 한 줄 결론)가 없습니다
+파일 4개 · 오류 10 · 경고 8
+
+=== ④ MCP 서버(stdio)를 Claude처럼 직접 호출 ===
+server: {'name': 'ztd-charts', 'version': '0.13.1'}
+tools: ['list_charts', 'get_chart_schema', 'validate_spec', 'render_chart', 'suggest_chart']
+validate_spec(막대 label/value) → valid:false, encoding.x·encoding.y 필요
+render_chart → 콘텐츠: image(PNG) + text(SVG) + text(React 코드)
+suggest_chart(csv: 부서,달성률 4행) → 1순위 'pie'(점수 0.88) — 달성률은 합이 전체가 아니므로 사람이 bar로 바꿔야 함
+suggest_chart(url: http://192.168.0.10/x.csv) → 내부망 주소라 막음(ZTD_CHARTS_ALLOW_PRIVATE_URLS=1로만 허용)
+
+=== ⑤ ztd-charts-html 번들(같은 폴더 파일)로 브라우저 렌더(헤드리스 Chromium) ===
+처음 접근 대시보드(도넛·막대·라인): 차트 1개만 그려짐, 막대·라인은 빨간 오류 칸 '차트를 그리지 못했어요 · encoding.x 값이 필요해요'(draft-errors.png)
+키트 make_dashboard.py 대시보드(5종): SVG 정상, 오류 칸 0, 1280·390폭 가로 넘침 없음(dashboard.png)

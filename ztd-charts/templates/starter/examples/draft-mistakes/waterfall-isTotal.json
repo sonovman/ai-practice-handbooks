@@ -1,0 +1,1 @@
+{"type":"waterfall","data":[{"step":"전분기 매출","amount":1000},{"step":"신규 고객 유치","amount":350},{"step":"기존 고객 이탈","amount":-120},{"step":"가격 인하 조정","amount":-80},{"step":"부가 서비스 판매","amount":150},{"step":"당분기 매출","amount":1300,"isTotal":true}],"encoding":{"label":"step","value":"amount"},"options":{"highlight":"신규 고객 유치"}}

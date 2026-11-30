@@ -1,0 +1,45 @@
+{
+  "type": "waterfall",
+  "data": [
+    {
+      "step": "전분기 매출",
+      "amount": 1000,
+      "kind": "total"
+    },
+    {
+      "step": "신규 고객 유치",
+      "amount": 350
+    },
+    {
+      "step": "기존 고객 이탈",
+      "amount": -120
+    },
+    {
+      "step": "가격 인하 조정",
+      "amount": -80
+    },
+    {
+      "step": "부가 서비스 판매",
+      "amount": 150
+    },
+    {
+      "step": "당분기 매출",
+      "kind": "total"
+    }
+  ],
+  "encoding": {
+    "label": "step",
+    "value": "amount",
+    "type": "kind"
+  },
+  "options": {
+    "highlight": "신규 고객 유치",
+    "locale": "ko-KR",
+    "unit": "만원"
+  },
+  "card": {
+    "title": "매출 증감 요인",
+    "subtitle": "단위: 만원",
+    "takeaway": "신규 유치가 이탈·인하 손실을 넘었다"
+  }
+}

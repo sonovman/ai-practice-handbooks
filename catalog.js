@@ -782,5 +782,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "gemini-notebook-claude/templates/" },
       { label: "키트 ZIP", href: "gemini-notebook-claude/downloads/gemini-notebook-claude-kit.zip" }
     ]
+  },
+  {
+    id: "ztd-charts",
+    no: "46",
+    category: "데이터",
+    title: "ztd-charts — 보고서처럼 읽히는 차트를 Claude Desktop·Claude Code에 붙여 쓰기",
+    subtitle: "카드 하나에 하나 — 버전 고정 MCP로 붙이고, 차트별 채널 이름으로 spec을 쓰고, 검사 뒤에도 그려서 본다",
+    summary: "보고서형 차트 라이브러리 ztd-charts의 네 부품(React 라이브러리·HTML 번들·CLI·MCP 서버)을 설명하고, Claude Desktop·Claude Code(Windows 포함)에 설치·등록하는 법, 엑셀 표를 차트 카드와 HTML 대시보드로 만드는 순서를 직접 실행해 찾은 함정(막대·라인 채널 이름, 폭포 합계, @main CDN)과 함께 담았습니다. 표 변환·점검·대시보드 도구와 ChatGPT·Gemini·Microsoft 365 Copilot·Antigravity 사용법을 덧붙였습니다.",
+    reader: "엑셀 표로 보고서 차트를 자주 만드는 실무자, Claude에 MCP 도구를 처음 붙여 보는 분",
+    version: "1.0",
+    date: "2026-11-30",
+    length: "읽기 약 25분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "ztd-charts/", primary: true },
+      { label: "템플릿 내려받기", href: "ztd-charts/templates/" },
+      { label: "키트 ZIP", href: "ztd-charts/downloads/ztd-charts-kit.zip" }
+    ]
   }
 ];

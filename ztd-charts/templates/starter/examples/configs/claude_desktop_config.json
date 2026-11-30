@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ztd-charts": {
+      "command": "npx",
+      "args": ["-y", "ztd-charts-mcp@0.13.1"]
+    }
+  }
+}

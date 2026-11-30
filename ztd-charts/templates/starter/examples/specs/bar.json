@@ -1,0 +1,35 @@
+{
+  "type": "bar",
+  "data": [
+    {
+      "dept": "글로벌사업",
+      "rate": 118
+    },
+    {
+      "dept": "커머스",
+      "rate": 104
+    },
+    {
+      "dept": "플랫폼",
+      "rate": 96
+    },
+    {
+      "dept": "신사업",
+      "rate": 82
+    }
+  ],
+  "encoding": {
+    "x": "dept",
+    "y": "rate"
+  },
+  "options": {
+    "highlight": "글로벌사업",
+    "locale": "ko-KR",
+    "unit": "%"
+  },
+  "card": {
+    "title": "사업부별 목표 달성률",
+    "subtitle": "단위: %",
+    "takeaway": "글로벌사업이 목표를 18% 넘었다"
+  }
+}

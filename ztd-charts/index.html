@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ztd-charts — 보고서처럼 읽히는 차트를 Claude Desktop·Claude Code에 붙여 쓰기</title>
+<meta name="description" content="ztd-charts가 무엇인지, React 라이브러리·HTML 번들·CLI·MCP 서버가 어떻게 나뉘는지, Claude Desktop·Claude Code에 설치·등록하는 법(Windows 포함), 엑셀 표를 차트 카드와 HTML 대시보드로 만드는 순서, 자주 틀리는 채널 이름과 폭포 차트 합계, ChatGPT·Gemini·Microsoft 365 Copilot·Antigravity에서 쓰는 법. 점검·변환 도구 키트 포함.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .fig { margin: 22px 0 26px; }
+  .fig a { display: block; }
+  .fig img { width: 100%; height: auto; display: block; }
+  .fig figcaption { font-size: 13.5px; color: var(--sub); margin-top: 8px; text-align: center; }
+  .fig.shot img { border: 1px solid var(--line); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+  .key code { background: rgba(255,255,255,.16); color: inherit; }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. ztd-charts는 무엇인가</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 준비물</a></li>
+      <li><a href="#s4">4. Claude Desktop에 등록</a></li>
+      <li><a href="#s5">5. Claude Code에 등록</a></li>
+      <li><a href="#s6">6. CLI만으로 쓰기</a></li>
+      <li><a href="#s7">7. 표에서 카드까지 실전</a></li>
+      <li><a href="#s8">8. HTML 대시보드</a></li>
+      <li><a href="#s9">9. 다른 AI 도구에서</a></li>
+      <li><a href="#s10">10. Antigravity에서 구축</a></li>
+      <li><a href="#s11">11. 주의할 점</a></li>
+      <li><a href="#s12">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 46 · 데이터</div>
+  <h1>ztd-charts — 보고서처럼 읽히는 차트를 Claude Desktop·Claude Code에 붙여 쓰기</h1>
+  <p class="lead">ztd-charts는 "카드 하나가 한 가지를 말한다"는 원칙으로 만든 무료(MIT) 차트 라이브러리입니다. 강조는 한 항목에만, 차트 아래에는 굵은 결론 한 줄. 차트를 코드 대신 <b>JSON spec</b>으로도 쓸 수 있어서, AI가 표를 받아 spec을 쓰고, 검사하고, 그림으로 그려 보는 일을 잘합니다. 이 편은 ztd-charts가 무엇이고 네 부품(React 라이브러리 · HTML 번들 · 터미널 CLI · AI용 MCP 서버)이 어떻게 나뉘는지, Claude Desktop과 Claude Code에 설치·등록하는 법, 엑셀 표를 보고서 카드와 HTML 대시보드로 만드는 순서를, 직접 돌려 보며 찾은 함정과 함께 정리했습니다.</p>
+  <div class="meta">
+    <b>독자</b><span>엑셀 표로 보고서 차트를 자주 만드는 실무자, Claude Desktop·Claude Code에 MCP 도구를 처음 붙여 보는 분</span>
+    <b>분량</b><span>읽기 약 25분 · 설치 약 10분 · 그림 2종 · 템플릿(AGENTS.md · 설치 안전 규칙 · 스킬 · 표 변환·점검·대시보드 도구 · 클라이언트별 설정 6종 · 프롬프트 5종 · 시범)</span>
+    <b>판</b><span>1.0 · 2026. 11. 30.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">Claude에는 <code>ztd-charts-mcp@0.13.1</code>을 버전 고정으로 붙이고, 차트마다 맞는 채널 이름(막대·라인은 <code>x·y</code>)으로 spec을 쓰고, <b>검사를 통과해도 그려서 눈으로 확인</b>한 뒤, HTML에는 같은 폴더에 둔 번들 파일을 쓰세요.</p>
+      <p style="opacity:.75;font-size:15px">실천 순서: ① Node.js 20.19 이상 ② Claude Desktop: 설정 → 개발자 → Edit Config에 서버 추가 → 앱 완전히 종료 후 재시작 ③ Claude Code: <code>claude mcp add ztd-charts -- npx -y ztd-charts-mcp@0.13.1</code> → <code>/mcp</code> ④ 표를 붙이고 "결론 후보 2개부터" ⑤ validate → render로 그림 확인 ⑥ <code>make_dashboard.py</code>로 HTML 한 장.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 두 저장소(ztd-charts 2026. 11. 18. 커밋, ztd-charts-html 11. 29. 커밋)를 받아 읽고, npm의 <code>ztd-charts-cli</code>·<code>ztd-charts-mcp</code> 0.13.1을 설치해 직접 돌렸습니다. MCP 서버는 Claude가 하듯 stdio로 불러 도구 5개와 검사·렌더·추천·내부망 차단을 확인했고, 초안의 spec 6개를 공식 검사기에 넣어 <b>막대·라인 2개는 실패, 폭포 1개는 "통과했지만 그림이 틀림"</b>을 찾았습니다. HTML 번들은 헤드리스 브라우저에서 처음 대시보드(빨간 오류 칸 2개)와 키트로 만든 대시보드(5종 정상, 1280·390폭)를 비교했습니다(<a href="templates/sample/demo-log.txt">시범 기록</a>). 키트 도구는 시험 17개를 통과했습니다. Claude Desktop·Claude Code 앱 자체의 등록 화면은 작성 환경에서 열 수 없어 공식 문서 절차로 안내하고, jsDelivr 주소는 네트워크 정책상 열어 보지 못했습니다. 이번 원고에는 유튜브 링크가 제공되지 않았습니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>ztd-charts는 무엇인가 — 가운데는 JSON spec 하나</h2>
+    <figure class="fig"><a href="img/x01-family.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/x01-family.svg" alt="가운데 JSON spec을 React 라이브러리, HTML 번들, 터미널 CLI, AI용 MCP 서버가 함께 쓴다" width="760" height="400" loading="lazy"></a><figcaption>그림 1. ztd-charts 한 묶음</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>부품</th><th>무엇</th><th>누가·언제</th></tr></thead>
+      <tbody>
+        <tr><th><code>ztd-charts</code></th><td>React 차트 47종(순수 SVG, 런타임 의존성 0, React·react-dom만 필요). 컴포넌트나 <code>&lt;Chart spec /&gt;</code></td><td>Next.js·Vite로 웹앱을 만드는 개발자</td></tr>
+        <tr><th><code>ztd-charts-html</code></th><td>위 라이브러리를 React까지 묶은 파일 하나. <code>&lt;div data-ztd-chart&gt;</code> 안에 spec을 넣으면 그려짐. 프롬프트 복사 보드 포함 (다른 저자가 얹은 래퍼, MIT)</td><td>빌드 없이 HTML 보고서·대시보드를 만드는 실무자</td></tr>
+        <tr><th><code>ztd-charts-cli</code></th><td>터미널 명령: 목록·설명·예시·검사·렌더(PNG·SVG·HTML)·추천·React 코드</td><td>에이전트 없이 직접, 또는 Claude Code가 명령으로</td></tr>
+        <tr><th><code>ztd-charts-mcp</code></th><td>AI가 부르는 도구 5개: <code>list_charts · get_chart_schema · validate_spec · render_chart · suggest_chart</code>. 내 PC에서 도는 stdio 서버</td><td>Claude Desktop · Claude Code · Codex · Gemini CLI · Antigravity</td></tr>
+      </tbody>
+    </table></div>
+    <h3>spec 한 장의 생김새</h3>
+    <div class="code"><button class="copy">복사</button><pre>{
+  "type": "bar",
+  "data": [ { "부서": "글로벌사업", "달성률": 118 }, { "부서": "커머스", "달성률": 104 } ],
+  "encoding": { "x": "부서", "y": "달성률" },
+  "options": { "highlight": "글로벌사업", "locale": "ko-KR", "unit": "%" },
+  "card": { "title": "사업부별 목표 달성률", "subtitle": "단위: %", "takeaway": "글로벌사업이 목표를 18% 넘었다" }
+}</pre></div>
+    <p><code>card</code>가 제목·부제·굵은 결론 한 줄을 차트 카드 안에 넣어 줍니다. <code>locale: "ko-KR"</code>이면 숫자가 1.2만·3.4억처럼 한국식으로 나옵니다.</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <div class="note"><b>① "encoding은 어느 차트든 label·value" → 차트마다 채널 이름이 다르다</b> — 도넛·파이는 <code>label·value</code>가 맞지만, 막대·라인·영역은 <code>x·y</code>입니다. 처음 만든 대시보드 예시를 그대로 열어 보니 막대와 라인 자리에 "차트를 그리지 못했어요 · encoding.x 값이 필요해요"라는 빨간 칸이 떴습니다(7장 그림). 타임라인은 <code>label·start·end</code>, 생키는 <code>source·target·value</code>입니다. 모를 때는 <code>npx ztd-charts-cli info 종류</code>나 MCP <code>get_chart_schema</code>로 확인하고, 키트의 <code>table_to_spec.py</code>가 종류에 맞는 이름을 넣어 줍니다.</div>
+    <div class="note"><b>② "폭포 차트 합계는 isTotal: true" → 합계 행은 type 열에 "total", 그리고 그려서 본다</b> — <code>isTotal</code>은 라이브러리가 읽지 않는 필드라 공식 검사기도 "올바른 spec"으로 통과시킵니다. 그런데 그려 보면 당분기 1,300이 증감으로 한 번 더 쌓여 막대가 2,600까지 올라갑니다. 합계 행에 <code>"kind": "total"</code>을 넣고 <code>encoding.type</code>을 <code>"kind"</code>로 지정해야 합니다(끝 합계는 값을 비워 두면 자동 계산). 이 사례가 "검사 통과 ≠ 그림이 맞음"을 보여 줍니다.</div>
+    <div class="note"><b>③ "결론 한 줄은 차트 밖 div로" → spec의 card.takeaway에</b> — 처음에는 차트 아래에 <code>&lt;div class="takeaway"&gt;💡 …&lt;/div&gt;</code>를 따로 붙였습니다. ztd-charts는 <code>card.takeaway</code>를 카드 안에 굵게 넣어 주고, PNG로 렌더할 때도 함께 나옵니다. 따로 쓰면 이미지·React로 옮길 때 결론이 빠집니다. 길이는 한국어 25자 안팎이 권장입니다.</div>
+    <div class="note"><b>④ "의존성은 React 하나, 12~26kB" → React와 react-dom, 그리고 HTML 번들은 약 940KB</b> — 12~26kB는 React 앱에서 차트 하나를 불러올 때의 크기입니다. React 없이 쓰는 <code>ztd-charts-html.js</code>는 React까지 안에 묶여 있어 약 940KB입니다. 사내 보고서 한 장에는 문제없지만 "가볍다"는 말은 React 앱 기준으로 이해합니다.</div>
+    <div class="note"><b>⑤ "CDN의 @main 주소 한 줄" → 같은 폴더에 내려받아 두거나 커밋 해시로 고정</b> — <code>…/ztd-charts-html@main/…</code>은 저장소가 바뀌면 다음 날 다른 코드가 실립니다. 개인 저장소의 최신본을 매번 받아 실행하는 셈이라, 보고서가 갑자기 깨지거나 원치 않는 코드가 들어올 수 있습니다. 한 번 내려받아 HTML 옆에 두면 사내망·오프라인에서도 열리고 바뀌지 않습니다. 주소를 꼭 쓰려면 커밋 해시로 고정합니다(8장).</div>
+    <div class="note"><b>⑥ "npx -y ztd-charts-mcp" → 버전을 붙여 고정</b> — 버전 없이 쓰면 앱을 켤 때마다 최신판을 받아 실행합니다. 아직 0.x 단계라 바뀜이 잦습니다. <code>ztd-charts-mcp@0.13.1</code>처럼 고정하고, 올릴 때는 바뀐 점을 확인한 뒤 숫자를 바꿉니다.</div>
+    <div class="note"><b>⑦ "npx ztd-charts-cli suggest …" → 맞다. 다만 <code>npx ztd-charts</code>는 명령이 없다</b> — CLI 패키지 이름은 <code>ztd-charts-cli</code>이고 설치하면 명령 이름이 <code>ztd-charts</code>가 됩니다. 그래서 문서에 두 이름이 섞여 나옵니다. 설치 없이 쓸 때는 항상 <code>npx ztd-charts-cli</code>로, <code>npx ztd-charts</code>(라이브러리)는 쓰지 않습니다.</div>
+    <div class="note"><b>⑧ "추천 도구가 가장 맞는 차트를 고른다" → 추천은 출발점, 판단은 사람이</b> — 부서별 <b>달성률</b> 표를 <code>suggest_chart</code>에 넣었더니 1순위로 파이를 권했습니다. 달성률은 더해서 100%가 되는 값이 아니라 파이로 그리면 뜻이 없습니다. 비중이 아닌 값(달성률·평균·단가)은 막대로 바꿉니다. 그래서 키트의 프롬프트는 "결론 후보 2개부터 묻기"로 시작합니다.</div>
+    <div class="note"><b>⑨ "Claude Code에 한 줄 등록" → Windows에서는 연결 확인까지</b> — macOS·Linux는 한 줄이면 됩니다. Windows 네이티브에서는 Claude Code가 <code>npx</code>를 바로 실행하지 못해 "Connection closed"가 나는 경우가 있어, 공식 문서는 <code>cmd /c npx …</code> 형태를 안내합니다. 최근 판에서는 경고가 줄었지만, <code>/mcp</code>에서 연결이 안 보이면 이 형태로 바꿉니다(5장).</div>
+    <div class="note"><b>⑩ "Claude Desktop의 망치 아이콘" → 지금은 입력창의 + → 커넥터(도구) 메뉴</b> — 앱 화면은 판마다 바뀝니다. 설정 파일을 고친 뒤 <b>앱을 완전히 종료</b>(트레이 아이콘까지)하고 다시 켜서, 입력창의 도구·커넥터 메뉴에 ztd-charts가 보이는지로 확인합니다.</div>
+    <div class="note"><b>⑪ "ChatGPT·웹 Claude에도 MCP로" → 이 서버는 내 PC에서 도는 stdio라, 웹 채팅에는 직접 붙지 않는다</b> — 웹 ChatGPT의 개발자 모드와 Copilot Studio는 인터넷 주소가 있는 원격 MCP만 받습니다. 남이 띄운 중계 주소로 우회하지 말고, 웹 채팅에서는 spec만 받아 내 PC의 CLI나 HTML 번들로 그립니다(9장).</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>준비물 — Node.js 하나</h2>
+    <ol class="steps">
+      <li><b>Node.js 설치</b> — <a href="https://nodejs.org/">nodejs.org</a>의 LTS(20.19 이상). Windows는 PowerShell에서 <code>winget install OpenJS.NodeJS.LTS</code>도 됩니다.</li>
+      <li><b>확인</b> — 새 터미널에서 <code>node -v</code>(v20.19 이상), <code>npx -v</code>.</li>
+      <li><b>CLI 한 번 돌려 보기</b> — 아래 명령이 차트 목록을 보여 주면 준비 끝. 처음엔 내려받느라 조금 걸립니다.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>node -v
+npx -y ztd-charts-cli@0.13.1 list --locale ko</pre></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>Claude Desktop에 등록</h2>
+    <ol class="steps">
+      <li><b>설정 파일 열기</b> — Claude Desktop → 설정(Settings) → <b>개발자(Developer)</b> → <b>Edit Config</b>. 파일이 없으면 만들어 줍니다. 위치: Windows <code>%APPDATA%\Claude\claude_desktop_config.json</code>, macOS <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>.</li>
+      <li><b>원본 백업</b> — 고치기 전에 파일을 복사해 <code>.bak</code>으로 둡니다.</li>
+      <li><b>서버 추가</b> — 아래 내용을 넣습니다. 이미 다른 서버가 있으면 <code>"mcpServers": { … }</code> 안에 <code>"ztd-charts": {…}</code>만 쉼표로 이어 붙입니다.</li>
+      <li><b>완전히 종료 후 재시작</b> — 창만 닫지 말고 트레이(메뉴 막대) 아이콘에서 종료한 뒤 다시 켭니다.</li>
+      <li><b>확인</b> — 새 대화 입력창의 <code>+</code> → 커넥터(도구) 목록에 ztd-charts, 도구 5개. <a href="templates/starter/prompts/01-mcp-check.md">prompts/01</a>을 붙여 넣어 봅니다.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>{
+  "mcpServers": {
+    "ztd-charts": {
+      "command": "npx",
+      "args": ["-y", "ztd-charts-mcp@0.13.1"]
+    }
+  }
+}</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>안 보이면</th><th>할 일</th></tr></thead>
+      <tbody>
+        <tr><th>목록에 없음</th><td>JSON 문법(쉼표·괄호) 확인 → 앱 완전 종료 후 재시작</td></tr>
+        <tr><th>"failed"·연결 안 됨</th><td>터미널에서 <code>npx -y ztd-charts-mcp@0.13.1</code>을 직접 실행해 오류 확인(아무 출력 없이 기다리면 정상, Ctrl+C로 끝). Windows는 <a href="templates/starter/examples/configs/claude_desktop_config.windows-fallback.json">cmd /c 형태</a>로</td></tr>
+        <tr><th>로그</th><td>Windows <code>%APPDATA%\Claude\logs\mcp*.log</code>, macOS <code>~/Library/Logs/Claude</code></td></tr>
+        <tr><th>npx를 못 찾음</th><td>Node.js 설치 후 PC 재로그인, 또는 <code>"command"</code>에 npx 전체 경로</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>Claude Code에 등록</h2>
+    <ol class="steps">
+      <li><b>작업 폴더에서</b> — 키트를 풀어 둔 폴더(예: <code>C:\dev\charts</code>)로 이동합니다.</li>
+      <li><b>등록</b> — 아래 첫 명령. 이 폴더에서만 쓰려면 기본값 그대로, 모든 폴더에서 쓰려면 <code>-s user</code>, 팀과 공유하려면 <code>-s project</code>(폴더에 <code>.mcp.json</code>이 생김).</li>
+      <li><b>확인</b> — <code>claude mcp list</code> 또는 Claude Code 안에서 <code>/mcp</code> → ztd-charts가 connected.</li>
+      <li><b>Windows에서 연결 안 될 때</b> — 등록을 지우고 <code>cmd /c</code> 형태로 다시. 명령줄이 <code>/c</code>를 망가뜨리면 <a href="templates/starter/examples/configs/project.mcp.json">.mcp.json</a>을 직접 만들고 <code>"command": "cmd", "args": ["/c", "npx", "-y", "ztd-charts-mcp@0.13.1"]</code>로 씁니다.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre># macOS · Linux · (대부분의) Windows
+claude mcp add ztd-charts -- npx -y ztd-charts-mcp@0.13.1
+
+# 확인
+claude mcp list
+
+# Windows에서 Connection closed 가 나면
+claude mcp remove ztd-charts
+claude mcp add ztd-charts -- cmd /c npx -y ztd-charts-mcp@0.13.1</pre></div>
+    <p>Claude Code는 MCP 없이 CLI 명령을 직접 돌려도 같은 일을 합니다. 키트 폴더의 AGENTS.md가 "validate → render로 그림 확인"을 늘 지키게 합니다. 사내 개발 서버의 데이터 주소를 읽혀야 할 때만 <code>-e ZTD_CHARTS_ALLOW_PRIVATE_URLS=1</code>을 붙입니다(기본은 내부망 주소를 막음).</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>CLI만으로 쓰기 — 에이전트 없이</h2>
+    <div class="code"><button class="copy">복사</button><pre># 어떤 차트가 있나 · 하나 자세히 · 예시 spec 받기
+npx ztd-charts-cli@0.13.1 list --locale ko
+npx ztd-charts-cli@0.13.1 info waterfall --locale ko
+npx ztd-charts-cli@0.13.1 example waterfall --out work/wf.json
+
+# CSV에서 추천받아 spec 파일로
+npx ztd-charts-cli@0.13.1 suggest data/sales.csv --out-dir work --locale ko
+
+# 검사 → 그림
+npx ztd-charts-cli@0.13.1 validate work/wf.json --locale ko
+npx ztd-charts-cli@0.13.1 render work/wf.json --out work/wf.png --theme light --scale 2 --locale ko
+
+# React 코드가 필요하면
+npx ztd-charts-cli@0.13.1 snippet work/wf.json</pre></div>
+    <p>render는 <code>.png · .svg · .html</code>로 저장하고, <code>--interactive</code>를 붙인 HTML은 움직이는 차트입니다. 데이터는 모두 내 PC에서 그려집니다.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>표에서 카드까지 실전</h2>
+    <figure class="fig"><a href="img/x02-workflow.svg" target="_blank" rel="noopener" title="새 창에서 크게 보기"><img src="img/x02-workflow.svg" alt="질문, 뼈대, 검사, 그려 보기, 결과의 다섯 단계와 그림이 틀리면 spec으로 돌아가는 고리" width="760" height="300" loading="lazy"></a><figcaption>그림 2. 검사 통과 뒤에도 그려서 본다</figcaption></figure>
+    <h3>A. Claude Desktop에서 (MCP)</h3>
+    <ol class="steps">
+      <li><b>표 붙이기</b> — 엑셀에서 표를 복사해 <a href="templates/starter/prompts/02-table-to-card.md">prompts/02</a> 맨 아래 <code>[내 데이터]</code>에 붙입니다.</li>
+      <li><b>결론 고르기</b> — Claude가 제안한 결론 후보 2개 중 하나를 고릅니다. 이것이 강조 항목과 한 줄 결론을 정합니다.</li>
+      <li><b>검사·그림</b> — Claude가 <code>validate_spec</code> → <code>render_chart</code>로 PNG를 보여 줍니다. 강조 위치·합계·글자 잘림을 함께 봅니다.</li>
+    </ol>
+    <h3>B. 이 키트 폴더에서 (Claude Code·Codex·직접)</h3>
+    <div class="code"><button class="copy">복사</button><pre># 표 → spec 뼈대 (종류에 맞는 채널 이름, 폭포 합계 자동)
+python tools/table_to_spec.py data/pl.tsv --type waterfall --total-first --total-last "당분기 매출" --title "매출 증감 요인" --unit 만원 --takeaway "신규 유치가 손실을 넘었다" --out work/wf.json
+
+# 자주 하는 실수 점검(인터넷 불필요) → 공식 검사 → 그림
+python tools/spec_lint.py work/wf.json
+npx ztd-charts-cli@0.13.1 validate work/wf.json --locale ko
+npx ztd-charts-cli@0.13.1 render work/wf.json --out work/wf.png --theme light --scale 2 --locale ko</pre></div>
+    <div class="pair">
+      <figure class="fig shot"><a href="templates/sample/waterfall-draft.png"><img src="templates/sample/waterfall-draft.png" alt="당분기 매출이 +1,300 증감으로 쌓여 막대가 2,600 근처까지 올라간 잘못된 폭포 차트" width="900" height="385" loading="lazy"></a><figcaption>처음 접근: isTotal → 검사는 통과, 당분기가 +1,300으로 쌓임</figcaption></figure>
+      <figure class="fig shot"><a href="templates/sample/waterfall-fixed.png"><img src="templates/sample/waterfall-fixed.png" alt="전분기 1,000에서 증감을 거쳐 당분기 1,300 합계 막대로 끝나는 올바른 폭포 차트 카드" width="900" height="557" loading="lazy"></a><figcaption>고친 뒤: type 열 "total" → 당분기 합계 1,300</figcaption></figure>
+    </div>
+    <figure class="fig shot"><a href="templates/sample/draft-errors.jpg"><img src="templates/sample/draft-errors.jpg" alt="도넛 차트 하나만 그려지고 막대와 라인 자리에 '차트를 그리지 못했어요 encoding.x 값이 필요해요' 빨간 오류 칸이 뜬 대시보드" width="1100" height="733" loading="lazy"></a><figcaption>처음 접근의 대시보드를 그대로 연 화면 — 막대·라인 채널 이름 때문에 오류 칸</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>시범</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>초안 spec 6개 → 공식 검사</th><td>도넛·생키·타임라인 통과 · 막대·라인 실패(x·y 필요) · 폭포 통과했지만 그림이 틀림</td></tr>
+        <tr><th>키트 <code>spec_lint.py</code> → 같은 초안</th><td>오류 10 · 경고 8 — isTotal, @main 주소, 카드 밖 결론, 없는 강조값까지</td></tr>
+        <tr><th>키트로 만든 spec 5종</th><td>점검 0건 · 공식 검사 모두 통과 · 렌더 확인</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>HTML 대시보드 한 장 — React 없이</h2>
+    <ol class="steps">
+      <li><b>번들 받기(한 번)</b> — 아래 고정 주소에서 <code>ztd-charts-html.js</code>를 내려받아 대시보드 HTML과 <b>같은 폴더</b>에 둡니다.</li>
+      <li><b>spec 모아 만들기</b> — <code>python tools/make_dashboard.py work/*.json --title "4분기 실적" --out work/dashboard.html</code></li>
+      <li><b>열기</b> — <code>dashboard.html</code>을 더블 클릭. 인터넷 없이도 열립니다.</li>
+      <li><b>점검</b> — AI가 만들어 준 HTML을 붙여 넣기 전에 <code>python tools/spec_lint.py 파일.html</code>.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>https://cdn.jsdelivr.net/gh/stanlee7/ztd-charts-html@7b84d76d6c2d8d63ccb599599372164e11e7c136/dist/ztd-charts-html.js</pre></div>
+    <figure class="fig shot"><a href="templates/sample/dashboard.jpg"><img src="templates/sample/dashboard.jpg" alt="막대, 도넛, 생키, 타임라인, 폭포 차트 다섯 장이 두 열로 놓인 4분기 실적 요약 대시보드" width="1100" height="1234" loading="lazy"></a><figcaption>키트의 make_dashboard.py로 만든 대시보드(헤드리스 브라우저, 같은 폴더 번들)</figcaption></figure>
+    <div class="note"><b>직접 HTML을 쓸 때</b> — <code>&lt;div data-ztd-chart&gt;{ spec }&lt;/div&gt;</code>를 넣고 맨 아래 <code>&lt;script src="ztd-charts-html.js"&gt;&lt;/script&gt;</code>. 코드로 그릴 때는 <code>ZtdCharts.render("#id", spec, { theme: "light", locale: "ko-KR" })</code>, 나중에 추가한 칸은 <code>ZtdCharts.scan()</code>. spec이 틀리면 그 자리에 빨간 오류 칸과 이유가 나오니, 오류 문구를 그대로 AI에게 주면 고쳐 줍니다. 아이디어·수강생 <a href="https://stanlee7.github.io/ztd-charts-html/board/">보드</a>는 프롬프트를 고르는 데 쓰고, 받은 결과는 위 순서로 점검합니다.</div>
+    <div class="note"><b>데이터가 파일 안에</b> — 대시보드 HTML에는 숫자가 그대로 들어 있습니다. 실적·인사 데이터라면 공개 저장소나 공개 링크에 올리지 않습니다.</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>ChatGPT · Gemini · Microsoft 365 Copilot에서</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>도구</th><th>MCP 연결</th><th>권하는 방법</th></tr></thead>
+      <tbody>
+        <tr><th>Claude 웹·모바일</th><td>원격 커넥터만(이 서버는 로컬)</td><td>데스크톱 앱에서 MCP로, 웹에서는 업로드한 스킬(<code>upload/ztd-chart-maker.zip</code>)로 spec 작성</td></tr>
+        <tr><th>ChatGPT 웹</th><td>개발자 모드도 원격 MCP만</td><td><a href="templates/starter/prompts/04-no-mcp-chat.md">prompts/04</a>(규칙 내장)로 spec만 받기 → 내 PC에서 lint·validate·render</td></tr>
+        <tr><th>Codex CLI (ChatGPT 계정)</th><td>로컬 stdio 가능</td><td><code>codex mcp add ztd-charts -- npx -y ztd-charts-mcp@0.13.1</code> (<a href="templates/starter/examples/configs/codex.config.toml">config 예시</a>)</td></tr>
+        <tr><th>Gemini 앱</th><td>로컬 MCP 없음</td><td>Gem 지침에 prompts/04 붙이기 → spec 받아 내 PC에서 확인</td></tr>
+        <tr><th>Gemini CLI</th><td>로컬 stdio 가능</td><td><code>~/.gemini/settings.json</code>의 <code>mcpServers</code>에 추가(<a href="templates/starter/examples/configs/gemini-cli.settings.json">예시</a>)</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td>Copilot Studio는 원격 MCP만</td><td>Copilot 채팅에 prompts/04 + 엑셀 표 → spec → 내 PC에서 render해 PNG를 PowerPoint·Word에</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>중계 주소로 우회하지 않는다</b> — 로컬 서버를 원격으로 바꿔 주는 남의 중계 서비스를 쓰면 표 데이터가 그 서버를 지나갑니다. 채팅형 도구에서는 "spec은 AI가, 그림은 내 PC가"로 나누는 편이 안전하고 확실합니다. <a href="https://github.com/Junhan2/ztd-charts/blob/main/llms.txt">llms.txt</a>(라이브러리 전체 설명 한 파일)를 대화에 첨부하면 처음 보는 차트 종류도 형식을 덜 틀립니다.</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>Antigravity에서 구축 — AI에게 맡겨 만들기</h2>
+    <ol class="steps">
+      <li><b>폴더 열기</b> — <a href="downloads/ztd-charts-kit.zip" download>키트 ZIP</a>을 풀어 <code>starter</code>를 Antigravity에서 엽니다. AGENTS.md, 설치·데이터 안전 규칙(<code>.agents/rules/chart-safety.md</code>), <code>ztd-chart-maker</code> 스킬이 잡힙니다.</li>
+      <li><b>MCP 붙이기</b> — 에이전트 패널 … → MCP Servers → Manage MCP Servers → View raw config에 <a href="templates/starter/examples/configs/antigravity.mcp_config.json">antigravity.mcp_config.json</a> 내용을 넣거나, 폴더의 <code>.agents/mcp_config.json</code>으로 둡니다.</li>
+      <li><b>AI에게 점검 맡기기</b> — "AGENTS.md를 읽고 <code>python tools/test_kit.py</code>를 돌려 줘. 그다음 examples/draft-mistakes를 spec_lint.py로 점검하고 고친 spec을 work/에 만들어 validate·render까지." 시험 17개 통과가 출발점입니다.</li>
+      <li><b>대시보드까지</b> — <a href="templates/starter/prompts/03-html-dashboard.md">prompts/03</a>을 붙이면 data/의 표 셋으로 HTML 한 장을 만듭니다.</li>
+      <li><b>우리 팀 것으로</b> — 자주 쓰는 표 양식과 차트 종류를 말하고 <a href="templates/starter/prompts/05-make-skill.md">prompts/05</a>로 팀 스킬을 만듭니다.</li>
+    </ol>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><th>채널 이름</th><td>막대·라인·영역 <code>x·y</code>, 파이·도넛 <code>label·value</code>, 폭포는 합계를 <code>type</code> 열 "total"로.</td></tr>
+        <tr><th>그려서 확인</th><td>검사 통과는 형식만 본 것. 강조 위치·합계·글자 잘림은 그림으로.</td></tr>
+        <tr><th>카드 하나에 하나</th><td>강조 하나, 결론 한 줄(25자 안팎), 결론의 숫자는 표로 계산.</td></tr>
+        <tr><th>추천 결과</th><td>합이 의미 없는 값(달성률·평균)은 파이 대신 막대.</td></tr>
+        <tr><th>버전 고정</th><td><code>ztd-charts-mcp@0.13.1</code>, <code>ztd-charts-cli@0.13.1</code>. 0.x라 바뀜이 잦음.</td></tr>
+        <tr><th>HTML 번들</th><td>같은 폴더 파일 또는 커밋 해시 주소. <code>@main</code>은 쓰지 않기. 약 940KB.</td></tr>
+        <tr><th>Windows</th><td>Claude Code 연결 실패 시 <code>cmd /c npx …</code>, 명령줄이 꼬이면 <code>.mcp.json</code> 직접.</td></tr>
+        <tr><th>데이터</th><td>내부망 URL은 MCP가 기본 차단 — 풀지 말고 CSV로. 데이터가 든 HTML은 공개하지 않기.</td></tr>
+        <tr><th>바뀌는 사실</th><td>패키지 버전·앱 메뉴는 바뀝니다. 이 편은 2026. 11. 30. 기준(ztd-charts 0.13.1).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/ztd-charts-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">부록</span>키트 명령 · 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/table_to_spec.py 표.tsv --type 종류 [--highlight] [--title] [--takeaway] [--unit] [--total-first] [--total-last 이름] [--out]</code></th><td>엑셀 표(TSV·CSV) → 종류에 맞는 채널 이름의 spec 뼈대. 숫자(1,200·118%) 자동 변환</td></tr>
+        <tr><th><code>python tools/spec_lint.py 파일들(.json · .html)</code></th><td>채널 이름·폭포 합계·강조값·결론 길이·@main 주소·카드 밖 결론 점검(인터넷 불필요). 0 정상 · 1 경고 · 2 오류</td></tr>
+        <tr><th><code>python tools/make_dashboard.py spec들 [--title] [--bundle] [--out]</code></th><td>spec 여러 개 → HTML 대시보드 한 장(같은 폴더 번들)</td></tr>
+        <tr><th><code>python tools/test_kit.py</code> · <code>python tools/build_upload.py</code></th><td>시험 17개 · 웹 업로드용 스킬 묶음</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 11. 30. 확인.</p>
+    <ul>
+      <li>ztd-charts: <a href="https://github.com/Junhan2/ztd-charts">GitHub</a> · <a href="https://github.com/Junhan2/ztd-charts/blob/main/README.ko.md">한국어 README</a> · <a href="https://github.com/Junhan2/ztd-charts/tree/main/packages/mcp">MCP 서버</a> · <a href="https://github.com/Junhan2/ztd-charts/blob/main/skills/ztd-charts/SKILL.md">에이전트 스킬</a> · <a href="https://charts.ztd.app/docs/?lang=ko">갤러리·문서</a> · <a href="https://www.npmjs.com/package/ztd-charts-mcp">npm ztd-charts-mcp</a></li>
+      <li>ztd-charts-html: <a href="https://github.com/stanlee7/ztd-charts-html">GitHub</a> · <a href="https://stanlee7.github.io/ztd-charts-html/board/">수강생 보드</a> · <a href="https://stanlee7.github.io/ztd-charts-html/ideas/">아이디어 보드</a></li>
+      <li>MCP·클라이언트: <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">로컬 MCP 서버 연결(Claude Desktop)</a> · <a href="https://code.claude.com/docs/en/mcp">Claude Code MCP</a> · <a href="https://developers.openai.com/api/docs/guides/developer-mode">ChatGPT 개발자 모드</a> · <a href="https://antigravity.google/docs/mcp">Antigravity MCP</a></li>
+      <li>작성자 원고 「ztd-charts」 정리 문서(유튜브 링크 미제공)</li>
+    </ul>
+    <p>함께 읽기: <a href="../claude-code-handson/">42편 Claude Code</a> · <a href="../antigravity-handson/">43편 안티그래비티</a> · <a href="../codex-cli-handson/">44편 Codex CLI</a> · <a href="../gemini-notebook-claude/">45편 Gemini Notebook × Claude</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 11. 30. · CC BY-NC 4.0<br>
+    작성자의 원고를 바탕으로 생성형 AI의 도움을 받아 두 저장소와 npm 패키지(0.13.1)를 직접 설치·실행해 확인하고, 표 변환·점검·대시보드 도구를 만들어 시험 17개와 헤드리스 브라우저 시범으로 검증했으며, 사람이 검토했습니다. 차트 라이브러리는 Junhan2의 ztd-charts(MIT), HTML 래퍼는 stanlee7의 ztd-charts-html(MIT)입니다. 예시 숫자는 지어낸 값입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

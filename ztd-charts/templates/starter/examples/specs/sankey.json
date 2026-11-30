@@ -1,0 +1,48 @@
+{
+  "type": "sankey",
+  "data": [
+    {
+      "from": "방문",
+      "to": "가입",
+      "count": 1200
+    },
+    {
+      "from": "방문",
+      "to": "이탈",
+      "count": 3800
+    },
+    {
+      "from": "가입",
+      "to": "체험",
+      "count": 800
+    },
+    {
+      "from": "가입",
+      "to": "미활동",
+      "count": 400
+    },
+    {
+      "from": "체험",
+      "to": "유료 결제",
+      "count": 350
+    },
+    {
+      "from": "체험",
+      "to": "해지",
+      "count": 450
+    }
+  ],
+  "encoding": {
+    "source": "from",
+    "target": "to",
+    "value": "count"
+  },
+  "options": {
+    "highlight": "유료 결제",
+    "locale": "ko-KR"
+  },
+  "card": {
+    "title": "방문에서 결제까지",
+    "takeaway": "체험자의 44%가 결제했다"
+  }
+}

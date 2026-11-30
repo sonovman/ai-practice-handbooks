@@ -1,0 +1,4 @@
+# ~/.codex/config.toml 에 덧붙이기 (또는: codex mcp add ztd-charts -- npx -y ztd-charts-mcp@0.13.1)
+[mcp_servers.ztd-charts]
+command = "npx"
+args = ["-y", "ztd-charts-mcp@0.13.1"]

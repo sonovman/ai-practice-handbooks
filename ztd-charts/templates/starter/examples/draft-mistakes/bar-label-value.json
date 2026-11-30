@@ -1,0 +1,1 @@
+{"type":"bar","data":[{"dept":"글로벌사업","rate":118},{"dept":"커머스","rate":104}],"encoding":{"label":"dept","value":"rate"},"options":{"highlight":"글로벌사업"}}

@@ -1,0 +1,38 @@
+{
+  "type": "timeline",
+  "data": [
+    {
+      "task": "요구사항 정의",
+      "start": "2026-11-01",
+      "end": "2026-11-10"
+    },
+    {
+      "task": "UI/UX 디자인",
+      "start": "2026-11-11",
+      "end": "2026-11-25"
+    },
+    {
+      "task": "코어 개발",
+      "start": "2026-11-20",
+      "end": "2026-12-15"
+    },
+    {
+      "task": "통합 QA·배포",
+      "start": "2026-12-16",
+      "end": "2026-12-31"
+    }
+  ],
+  "encoding": {
+    "label": "task",
+    "start": "start",
+    "end": "end"
+  },
+  "options": {
+    "highlight": "코어 개발",
+    "locale": "ko-KR"
+  },
+  "card": {
+    "title": "신규 서비스 개발 일정",
+    "takeaway": "디자인·개발이 겹쳐 12월 말 배포"
+  }
+}

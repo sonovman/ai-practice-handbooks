@@ -1,0 +1,34 @@
+{
+  "type": "donut",
+  "data": [
+    {
+      "channel": "검색 광고",
+      "leads": 420
+    },
+    {
+      "channel": "SNS 마케팅",
+      "leads": 280
+    },
+    {
+      "channel": "이메일 뉴스레터",
+      "leads": 150
+    },
+    {
+      "channel": "직접 유입",
+      "leads": 90
+    }
+  ],
+  "encoding": {
+    "label": "channel",
+    "value": "leads"
+  },
+  "options": {
+    "highlight": "검색 광고",
+    "locale": "ko-KR"
+  },
+  "card": {
+    "title": "리드 유입 채널",
+    "subtitle": "단위: 건",
+    "takeaway": "검색 광고가 유입의 45%"
+  }
+}
