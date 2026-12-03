@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>특허 분쟁 사내 대응 오케스트라 — 스킬·프로젝트를 만드는 요청 지침부터 Claude·Codex·Orca 협업까지</title>
+<meta name="description" content="사내 변리사·사내 변호사가 특허 심사·심판·소송에서 청구항 분해와 도면 이해, 예비 쟁점, 엔지니어 질문지, 대리인 전달 요지서, 대리인 서면 검수, 논리 검증을 AI와 인터뷰하며 진행하도록 스킬과 프로젝트를 만드는 요청 지침, 그리고 Claude Code·Codex·Orca·데스크톱 앱으로 두 모델을 오케스트라처럼 쓰는 방법.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .key code { background: rgba(255,255,255,.16); color: inherit; }
+  .tbl td small { color: var(--sub); }
+  .tree { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 전체 구조</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 먼저 — 요청 지침</a></li>
+      <li><a href="#s4">4. 지침이 만드는 것</a></li>
+      <li><a href="#s5">5. 준비와 설치</a></li>
+      <li><a href="#s6">6. 단계별 인터뷰 작업</a></li>
+      <li><a href="#s7">7. Orca 없이 두 터미널</a></li>
+      <li><a href="#s8">8. Orca 오케스트라</a></li>
+      <li><a href="#s9">9. 데스크톱 앱 세 가지</a></li>
+      <li><a href="#s10">10. Antigravity·Gemini</a></li>
+      <li><a href="#s11">11. 직접 돌려 본 결과</a></li>
+      <li><a href="#s12">12. 주의할 점</a></li>
+      <li><a href="#s13">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 48 · IP 실무</div>
+  <h1>특허 분쟁 사내 대응 오케스트라</h1>
+  <p class="lead">특허 심사·심판·소송에서 사내 변리사와 사내 변호사가 하는 일은 대리인의 일과 다릅니다. 먼저 발명을 <b>제대로 이해</b>하고, 다툼이 생길 곳을 <b>미리 짚고</b>, 사내 엔지니어에게 <b>무엇을 물어야 하는지</b> 정한 다음, 받은 답을 대리인이 쓸 수 있게 <b>요지서로 정리</b>하고, 돌아온 서면을 <b>검수</b>합니다. 이 편은 이 흐름을 AI와 인터뷰하며 한 단계씩 진행하는 <b>스킬과 프로젝트를 만들게 하는 요청 지침</b>을 먼저 보여 주고, 그 지침으로 만든 키트를 Claude Code·Codex로 나눠 쓰는 방법, Orca로 두 모델을 오케스트라처럼 지휘하는 방법, 그리고 Claude·ChatGPT·Microsoft 365 Copilot 데스크톱 앱에서 같은 일을 하는 방법을 안내합니다.</p>
+  <div class="meta">
+    <b>독자</b><span>사내 변리사·사내 변호사·지식재산팀, Claude Code·Codex·Orca를 업무에 들이려는 실무자</span>
+    <b>분량</b><span>읽기 약 35분 · 첫 설정 약 40분 · 템플릿(요청 지침 · 스킬 1종 · AGENTS.md·규칙 · 작업지시서 10종 · 관문 4종 · 도구 13종과 시험 20개 · 프롬프트 8종 · 데스크톱 앱 지침·지식 파일 · 가상 사건 시범)</span>
+    <b>판</b><span>1.0 · 2026. 12. 3.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">AI에게 "서면 써 줘"라고 하기 전에, <b>업무 단계(S1~S7)·사건 정보·기록 위치·역할 분담·사람 관문·금지 규칙</b>을 한 번에 담은 요청 지침으로 스킬과 프로젝트를 먼저 만들게 하세요. 그다음은 <b>쓰는 모델(Claude)과 때리는 모델(Codex)을 나누고</b>, 사람은 네 관문에서만 결정합니다.</p>
+      <p style="opacity:.75;font-size:15px">순서: ① <a href="#s3" style="color:inherit">요청 지침</a>을 붙여 넣어 키트를 만들거나 이 편의 키트를 받기 ② 사건 폴더에 기록을 넣고 <code>matter_preflight.py</code> ③ S1 분해·이해 → G1 ④ 예비 쟁점·질문지 → G2 → 엔지니어 인터뷰 ⑤ 서면 공방 쟁점 → 요지서 → 공격 검토 → G3 ⑥ 대리인 서면(PDF) 검수 의견표 → G4.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 작성자가 실제 심판 사건 대응을 위해 비공개로 만들어 쓴 Orca 키트(쟁점표·작업지시서·관문·인용 점검 도구)를 읽고, 사건번호·회사명·제품·저장소·폴더를 모두 <b>가칭으로 바꿔</b> 심사·심판·소송 어디에나 쓸 수 있게 다시 짰습니다. 앞 단계(특허문서 이해·예비 쟁점·엔지니어 질문지)와 뒷단계(대리인 서면 검수·논리 검증)는 새로 만들었습니다. 도구 13종은 시험 20개를 통과했고, 연습용 가상 사건으로 처음부터 끝까지 돌렸습니다(<a href="templates/sample/demo-log.txt">기록</a>). Claude Code·Codex의 스킬 위치, Orca 오케스트레이션, Copilot 에이전트 지식 한도는 2026. 12. 3. 공식 문서로 확인했습니다. 작성 환경(리눅스 서버)에서는 Orca와 데스크톱 앱을 실행하지 못했습니다. Orca 명령은 작성자 PC의 Orca CLI 1.4.282에서 대조한 형식을 따랐습니다. 유튜브 링크는 제공되지 않았습니다.</div>
+    <div class="note"><b>가칭 안내</b> — 이 편의 사건(MATTER-2027-001, 특허심판원 2027당0001), 회사(A사·B사·C법률사무소), 제품(X-100), 특허 번호, 판례 번호, 엔지니어(E1·E2), 폴더(<code>D:\Work\ip-cases\…</code>, 사내 문서함 <code>IP-사건/…</code>)는 모두 지어낸 것입니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>전체 구조</h2>
+    <div class="graph">
+      <div class="node dark"><span class="id">0</span><b>요청 지침 → 스킬·프로젝트</b><p>업무 단계·사건 정보·기록 위치·역할·관문·규칙을 한 번에. AI가 모자란 정보를 먼저 묻고 폴더 구조안을 보인 뒤 만든다.</p></div>
+      <div class="edge"><span>사건 폴더 · record/는 읽기만</span></div>
+      <div class="node"><span class="id">S1</span><b>특허문서 이해 — T1 Claude 분해 · T2 Codex 대조</b><p>구성요소 분해, 도면 부호·명세서 문단 대응, 구조·성질·작동·원리. <code>claim_split.py</code></p></div>
+      <div class="edge"><span>G1 사람: 구성요소·예비 쟁점 확정</span></div>
+      <div class="node"><span class="id">S2·S3</span><b>예비 쟁점 + 1차 질문지 — T3 Claude · T4 Codex 검토</b><p>사실만 묻는 엔지니어 질문지. <code>question_gen.py</code></p></div>
+      <div class="edge"><span>G2 사람: 질문지 발송 → 엔지니어 인터뷰</span></div>
+      <div class="node"><span class="id">S4</span><b>서면 공방 쟁점·답변 반영 — T5 Codex</b><p>상대방·심사관 서면 → 다투는 쟁점표, 2차 질문, 답변자·날짜·근거·확인 정도. <code>answers_check.py</code></p></div>
+      <div class="edge"><span>쓴 모델과 다른 모델이 공격</span></div>
+      <div class="node"><span class="id">S5·S7</span><b>대리인 전달 요지서 T6 Claude → 공격 검토 T7 Codex</b><p>요지·기술정보·해석·주장·증거·근거. <code>brief_lint.py</code> · <code>logic_check.py</code></p></div>
+      <div class="edge"><span>G3 사람: 요지서 전달</span></div>
+      <div class="node"><span class="id">S6</span><b>대리인 서면(PDF) 검수 — T8a Claude · T8b Codex 대조</b><p>면수가 붙은 검수 의견표: 수정 요청과 의견을 나눈다. <code>review_draft.py</code></p></div>
+      <div class="edge"><span>G4 사람: 검수 의견 확정·회신</span></div>
+      <div class="node end"><span class="id">T9</span><b>판례·공보 확인은 따로</b><p>기록이 없는 public-room 폴더에서 번호로만. 결과는 사람이 옮긴다.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <p>출발점은 실제 사건의 반박 서면을 준비하려고 만든 비공개 Orca 키트였습니다. 공개용으로 일반화하고 앞뒤 단계를 붙이면서 바꾼 점을 정리합니다.</p>
+    <div class="note"><b>① 한 사건에 맞춘 키트 → 사건 파일만 바꾸면 되는 틀</b> — 처음 키트는 쟁점·구성 번호·작업 범위가 그 사건에 박혀 있었습니다. 사건마다 바뀌는 것(사건·당사자·기한·쟁점·질문·답변·수치·판례·종전 진술)은 <code>case/</code>로 모으고, 스킬·작업지시서·관문·도구는 손대지 않고 다시 쓰게 했습니다. 절차가 심사면 '상대방'이 심사관, '대리인 서면'이 의견서·보정서가 될 뿐 흐름은 같습니다.</div>
+    <div class="note"><b>② 반박 서면부터 → 발명 이해(S1)부터</b> — 서면 공방에서 시작하면 상대방이 정한 틀 안에서만 생각하게 됩니다. 사내 담당자가 먼저 청구항을 구성요소로 나누고 도면·문단과 맞춰 <b>구조·성질·작동·원리</b>를 이해해야 엔지니어에게 정확히 물을 수 있습니다. 분해와 부호 대응, '상기 ~'의 선행 기재 점검은 도구(<code>claim_split.py</code>)가 하고, 의미 해석은 사람과 AI가 근거 위치를 붙여 채웁니다.</div>
+    <div class="note"><b>③ "이 제품이 침해하나요?" → 사실만 묻는 질문지</b> — 엔지니어에게 법적 판단을 물으면 답이 추측이 되고, 그 답이 문서로 남으면 나중에 불리하게 쓰일 수 있습니다. 질문은 구조·치수·작동·시험·변경 이력만 묻고, 근거자료를 함께 요청하며, 답에는 답변자·날짜·<b>확인 정도(확인·추정·모름)</b>를 적게 했습니다. <code>question_gen.py lint</code>가 법적 용어·유도 질문·한 번에 여러 질문을 잡습니다.</div>
+    <div class="note"><b>④ 질문 번호를 일련번호로 → 쟁점 번호를 따르는 번호</b> — 시범 자료를 만들면서 보니, 질문을 일련번호로 매기면 쟁점 하나가 앞에 끼어들 때 뒤 질문 번호가 모두 밀려 이미 받은 답변과 어긋납니다. 그래서 질문 번호를 쟁점 번호에 묶었습니다(I-02의 첫 질문 → <code>Q-02-1</code>). 쟁점이 늘어도 번호가 그대로입니다.</div>
+    <div class="note"><b>⑤ 받은 서면 PDF에 메모 달기 → 원본은 그대로, 면수가 붙은 검수 의견표</b> — 대리인에게 받는 서면은 주로 PDF입니다. PDF에 직접 고쳐 쓰면 무엇이 사실 오류이고 무엇이 취향인지 섞입니다. 텍스트를 쪽 표시와 함께 뽑아 도구로 점검한 뒤 <code>| 위치(면) | 유형 | 서면 발췌 | 검토 의견 | 수정안 | 근거 |</code> 표로 회신하고, <b>사실 오류는 '수정 요청'</b>, 전략·표현은 '의견'으로 나눕니다.</div>
+    <div class="note"><b>⑥ 수치를 한 칸에 → 대상별 수치 표(facts.csv)</b> — 가상 사건 시범에서 대리인 초안이 우리 특허발명의 해제 각도(45도)를 상대 제품 시험값(30도)과 섞어 썼습니다. 글만 읽으면 그럴듯해서 놓치기 쉽습니다. 다투는 수치를 <b>무엇의 수치인지</b>와 함께 <code>case/facts.csv</code>에 올려 두면 <code>brief_lint.py</code>가 문장에서 대상과 숫자를 맞춰 봅니다.</div>
+    <div class="note"><b>⑦ 쓴 모델이 스스로 검토 → 다른 모델이 공격, 형식은 도구가</b> — 같은 대화에서 쓰고 검토하면 자기 논리를 옹호하기 쉽습니다. 요지서는 Claude가 쓰고 Codex가 상대방 대리인 역할로 공격하되 <b>고쳐 쓰지 않게</b> 했습니다. 그 전에 <code>logic_check.py</code>가 순환 논증·단정 표현·답 없는 예상 반박·'추정' 답변 의존·빠진 쟁점을 먼저 거릅니다.</div>
+    <div class="note"><b>⑧ Orca 명령을 문서대로 고정 → 설치된 버전으로 대조</b> — Orca 오케스트레이션은 실험 기능이라 명령 형식이 버전마다 다릅니다. 공식 문서 예시는 <code>task-create</code> → <code>worker-start --task</code> → <code>check --wait</code> 흐름이고, 작성자 PC의 1.4.282는 <code>--spec-file</code>·<code>worker-list</code>·<code>reply</code>를 씁니다. 그래서 코디네이터가 시작할 때 <code>orca skills get orchestration --full</code>을 먼저 읽고, 문서의 명령은 <code>orca_cmd_check.py</code>로 설치된 버전과 대조하게 했습니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>먼저 — 스킬과 프로젝트를 만들게 하는 요청 지침</h2>
+    <p>아래 지침을 Claude Code·Codex(터미널), Claude·ChatGPT(데스크톱 앱) 중 하나에 붙여 넣으면, AI가 모자란 정보를 먼저 묻고 폴더 구조안을 보인 뒤 스킬과 프로젝트를 만듭니다. <code>&lt; &gt;</code> 안을 바꿔 쓰세요. 실제 사건 정보를 넣기 전에 <b>가칭으로 한 번 시험</b>해 보는 것을 권합니다. 이 편의 키트는 이 지침을 그대로 따라 만든 결과물이라, 지침 없이 키트를 받아 바로 써도 됩니다.</p>
+    <div class="code"><button class="copy">복사</button><pre>[역할] 너는 사내 변리사·사내 변호사의 특허 분쟁 실무를 돕는 스킬과 프로젝트를 설계·제작하는 조수다.
+나와 인터뷰하며 단계마다 확인받고 진행하라. 모호하면 추측하지 말고 먼저 물어라(한 번에 3개 이내, 선택지와 추천).
+
+[대상 업무] 특허 &lt;심사 / 심판 / 소송&gt;에서
+ S1 특허문서 이해 — 청구항을 구성요소로 분해하고 도면 부호와 대응시켜 구조·성질·작동·원리를 설명
+ S2 예비 쟁점 — 구성요소별로 다툼이 생길 해석·대비 지점을 가설로 정리
+ S3 1차 질문지 — 쟁점마다 사내 엔지니어·개발자에게 확인할 기술정보(실제 구조·치수·작동·시험·변경 이력)
+ S4 서면 공방 쟁점 — 상대방·심사관 서면을 읽어 다투는 쟁점표를 만들고 2차 질문으로 특정, 답변 반영
+ S5 대리인 전달 요지서 — 요지·기술정보·쟁점 해석·주장·증거·근거(원문 위치)를 한 문서로
+ S6 대리인 서면 검수 — 받은 서면(PDF)에 면수를 붙인 검수 의견표(수정안·이유·근거)
+ S7 논리 검증 — 쓴 모델과 다른 모델이 상대방 대리인 역할로 공격, 도구로 인용·부호·숫자·면수 점검
+
+[사건 정보] 사건: &lt;특허심판원 2027당0001(가상) 권리범위확인(소극)&gt;
+ 우리: &lt;피청구인 A사(특허권자)&gt; — 목표: &lt;청구 기각&gt;
+ 상대방: &lt;청구인 B사, 확인대상발명 X-100&gt;   대리인: &lt;C법률사무소&gt;
+ 대상: &lt;특허 제10-0000001호 청구항 1&gt;   기한: &lt;요지서 전달 12/16, 답변서 1/8&gt;
+ 관련 사건·종전 진술: &lt;무효심판 2026당0099(을2) …&gt;
+[기록 위치] 사내 문서함 "&lt;IP-사건/MATTER-2027-001&gt;" — 커넥터로 폴더 이름을 찾고, 경로를 보여 준 뒤 내 확인을 받고 읽어라.
+ 로컬 작업 폴더: &lt;D:\Work\ip-cases\MATTER-2027-001&gt; (+ 공개 자료 전용 &lt;…-public&gt;)
+ 내부 메모 폴더 &lt;internal&gt;은 인용 금지.
+
+[만들 것]
+ 1) 스킬 patent-matter-orchestra: Codex·Antigravity용 .agents/skills, Claude Code용 .claude/skills(같은 내용), SKILL.md + references/
+ 2) AGENTS.md(항상 적용 규칙), CLAUDE.md(@AGENTS.md 한 줄), .agents/rules/ 기밀 규칙(trigger: model_decision)
+ 3) 프로젝트 틀: case/(사건·쟁점·용어·질문지·답변·사실 수치·판례·종전 진술), record/(원본, 읽기만), work/T*/(작업별), tasks/, gates/, prompts/
+ 4) tools/: Python 표준 라이브러리만 — 시작 점검, 진행 현황, 기록 목록, 청구항 분해, 질문지 생성·점검, 답변 점검,
+    사실 점검(인용·판례·당사자·부호·숫자), 논리 점검, 대리인 서면 검수 + 시험 파일(통과시킬 것)
+ 5) Orca 실행 순서(코디네이터·워커·관문), 데스크톱 앱(Claude·ChatGPT·M365 Copilot)용 지침·지식 파일·인계 카드
+
+[역할 분담] 코디네이터·이해·작성 = Claude / 대조·공격·검수 대조 = Codex. 쓴 모델 ≠ 공격 모델.
+[사람 관문] G1 구성요소·예비 쟁점 / G2 질문지 발송 / G3 요지서 전달 / G4 검수 의견. 관문마다 멈춘다.
+[규칙] 원본 읽기만 · 인용은 「원문」(을2, 7면) 형식, 숫자는 원본 PDF로 확인 · 못 찾으면 [확인 필요]
+ · 기록 내용을 웹 검색어로 쓰지 않음(판례·공보는 public 폴더에서 번호로만) · 공개 링크·원격 저장소 금지
+ · 엔지니어에게 법적 판단을 묻지 않음 · 결론은 가능성 표현 · 불리한 자료는 risks.md에 따로
+ · 엔지니어 답변은 답변자·날짜·근거자료·확인 정도(확인/추정/모름)와 함께 기록
+[보고] 단계마다 ① 한 줄 상황 ② 결정할 것(선택지와 추천) ③ 확인하지 못한 것 ④ 남은 기한(D-)
+[먼저 할 일] 만들기 전에 위 정보 중 빠지거나 모호한 것을 질문하고, 폴더 구조안을 보여 준 뒤 내 승인을 받아라.</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>지침의 칸</th><th>왜 필요한가</th><th>빠지면 생기는 일</th></tr></thead>
+      <tbody>
+        <tr><th>[역할]·인터뷰</th><td>AI가 혼자 달리지 않고 단계마다 묻게 한다</td><td>모호한 곳을 추측으로 메운 초안</td></tr>
+        <tr><th>[대상 업무] S1~S7</th><td>사내 담당자의 일 순서를 고정한다</td><td>서면 작성부터 시작해 이해·질문 단계가 빠짐</td></tr>
+        <tr><th>[사건 정보]</th><td>우리 쪽·상대방·대리인·기한·관련 사건·종전 진술</td><td>당사자 뒤바뀜, 다른 사건과 부딪히는 주장</td></tr>
+        <tr><th>[기록 위치]</th><td>찾는 법(폴더 이름 → 경로 확인 → 읽기)과 인용 금지 폴더</td><td>같은 이름의 사본 폴더·사내 메모를 근거로 씀</td></tr>
+        <tr><th>[만들 것]</th><td>두 에이전트용 스킬 사본, 규칙, 폴더 틀, 시험이 있는 도구</td><td>한 에이전트만 스킬을 읽거나, 점검할 수 없는 프롬프트 묶음</td></tr>
+        <tr><th>[역할 분담]·[사람 관문]</th><td>쓰는 모델 ≠ 때리는 모델, 결정은 사람</td><td>자기 검토, 승인 없이 대리인에게 넘어감</td></tr>
+        <tr><th>[규칙]</th><td>원본 읽기만, 인용 형식, 검색어 금지, 법적 판단 질문 금지</td><td>지어낸 면수·판례, 기록 유출</td></tr>
+        <tr><th>[먼저 할 일]</th><td>질문 → 폴더 구조안 → 승인 → 제작</td><td>다시 만들기 비용</td></tr>
+      </tbody>
+    </table></div>
+    <h3>절차에 따라 바꿔 쓸 말</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>절차</th><th>상대방</th><th>받는 서면 / 우리가 낼 서면</th><th>쟁점의 중심</th></tr></thead>
+      <tbody>
+        <tr><th>심사(의견제출통지)</th><td>심사관</td><td>거절이유통지 / 의견서·보정서</td><td>신규성·진보성(인용발명 대비), 기재불비, 보정 범위</td></tr>
+        <tr><th>심판(무효·권리범위확인·정정)</th><td>청구인·피청구인</td><td>청구서·답변서·의견서·요지서</td><td>구성 대비, 균등, 진보성, 종전 진술</td></tr>
+        <tr><th>소송(침해·심결취소)</th><td>원고·피고</td><td>소장·준비서면</td><td>청구범위 해석, 침해 구성, 항변(자유실시기술 등), 손해</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>정보 체크리스트</b> — 지침을 붙이기 전에 준비하면 인터뷰가 짧아집니다: 사건번호·절차·우리 지위와 목표 · 상대방·대리인 · 대상 청구항(정정 여부) · 기한 · 관련 사건과 우리가 한 진술 · 기록이 있는 사내 문서함의 폴더 이름 · 로컬 작업 폴더 위치(동기화 폴더 밖) · 질문지를 받을 엔지니어 팀 · 대리인이 원하는 요지서 형식.</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>지침이 만드는 것 — 키트 구조</h2>
+    <div class="code tree"><button class="copy">복사</button><pre>MATTER-2027-001/                 ← 사건 폴더 (동기화 폴더 밖, 원격 저장소 없음)
+├─ AGENTS.md                     ← 항상 적용 규칙 (Codex·Antigravity가 읽음)
+├─ CLAUDE.md                     ← "@AGENTS.md" 한 줄 (Claude Code가 같은 규칙을 읽음)
+├─ .agents/
+│  ├─ rules/matter-confidential.md       ← 기밀 규칙 (trigger: model_decision)
+│  └─ skills/patent-matter-orchestra/    ← 스킬 원본 (SKILL.md + references/ 8개)
+├─ .claude/skills/patent-matter-orchestra/  ← Claude Code용 사본 (build_upload.py sync)
+├─ case/       matter.json · issues.csv · terms.csv · questions.csv · answers.csv
+│              facts.csv · citations.csv · prior_statements.csv
+├─ record/     원본(읽기만) · text/ 쪽 표시 텍스트 · agent/ 대리인 서면 · internal/ 인용 금지
+├─ tasks/      T1 T2 T3 T4 T5 T6 T7 T8a T8b T9   ← 워커마다 한 장
+├─ gates/      G1 G2 G3 G4                       ← 사람이 채움
+├─ prompts/    00 요청 지침 ~ 07 인터뷰 시작
+├─ work/       T1/ T2/ … (워커마다 다른 폴더에만 씀)
+├─ tools/      도구 13종 + test_tools.py
+├─ desktop/    claude · chatgpt · copilot 지침, knowledge(K1~K6 md) · knowledge-txt, 역할별 프롬프트
+└─ public-room/   판례·공보 번호 확인 전용 (기록 없음)</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>도구 (Python 3.9+ 표준 라이브러리)</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>matter_preflight.py</code></th><td>동기화 폴더 밖인지, 필수 파일, 두 스킬 사본이 같은지, 원격 저장소 없음, 기록·텍스트, 기한(D-)</td></tr>
+        <tr><th><code>matter_status.py</code></th><td>S1~S7 산출물과 G1~G4 결정으로 다음 할 일</td></tr>
+        <tr><th><code>record_index.py</code> · <code>extract_text.py</code></th><td>기록 목록·호증 추정 · PDF→쪽 표시 텍스트(이것만 pypdf 필요), 글자 없는 쪽 알림</td></tr>
+        <tr><th><code>claim_split.py</code></th><td>구성요소 분해, 특징부·발명 대상 분리, 부호 대조, 선행 기재 점검, 문단·도면 대응</td></tr>
+        <tr><th><code>question_gen.py make / lint</code> · <code>answers_check.py</code></th><td>쟁점표에서 질문지, 법적 판단·유도 질문 점검 · 답변의 빠진 칸·미회신·'추정'</td></tr>
+        <tr><th><code>brief_lint.py</code></th><td>인용문이 그 면에 있는지, 확인 전 판례, 호증, 당사자 뒤바뀜, 부호, 수치(facts.csv), 남은 빈칸</td></tr>
+        <tr><th><code>logic_check.py</code></th><td>쟁점 블록의 칸 누락, 위치 없는 근거, 단정, 순환, 답 없는 반박, '추정' 의존, 빠진 쟁점</td></tr>
+        <tr><th><code>review_draft.py</code></th><td>대리인 서면 텍스트 → 검수 의견표(면수·유형·발췌·의견·수정안·근거)</td></tr>
+        <tr><th><code>build_knowledge.py</code> · <code>build_upload.py</code> · <code>orca_cmd_check.py</code></th><td>데스크톱 앱 지식 파일 K1~K6 · 스킬 사본 맞추기와 업로드 묶음 · Orca 명령 대조</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>준비와 설치</h2>
+    <ol class="steps">
+      <li><b>쓸 도구를 고른다</b> — 터미널을 쓸 수 있으면 Claude Code와 Codex(7·8장), 터미널이 어렵거나 회사가 데스크톱 앱만 허용하면 9장. 소송 기록을 회사 밖 AI 서비스에 올려도 되는지는 <b>회사 규정과 대리인과의 약속</b>을 먼저 봅니다.</li>
+      <li><b>CLI 에이전트 설치</b> — 이미 있으면 건너뜁니다. 자세한 설치는 <a href="../claude-code-handson/">42편</a>·<a href="../codex-cli-handson/">44편</a>.
+        <div class="code"><button class="copy">복사</button><pre># PowerShell
+npm install -g @anthropic-ai/claude-code
+npm install -g @openai/codex
+claude --version
+codex --version
+python --version     # 3.9 이상</pre></div></li>
+      <li><b>사건 폴더 만들기</b> — <a href="downloads/patent-matter-orchestra-kit.zip" download>키트 ZIP</a>을 풀어 <code>starter</code>를 <b>동기화되지 않는 로컬 폴더</b>로 옮기고 이름을 사건 이름으로 바꿉니다(예: <code>D:\Work\ip-cases\MATTER-2027-001</code>). OneDrive·Synology 같은 동기화 폴더나 홈 폴더 바로 아래는 피합니다. 원격 저장소는 연결하지 않습니다.</li>
+      <li><b>기록 넣기</b> — 사내 문서함에서 사건 폴더를 내려받아 <code>record/</code>에 풉니다. 사내 메모는 <code>record/internal/</code>, 대리인 서면은 <code>record/agent/</code>. 키트에 든 <code>record/text/</code>의 가상 텍스트는 연습이 끝나면 지웁니다.</li>
+      <li><b>점검</b>
+        <div class="code"><button class="copy">복사</button><pre>cd D:\Work\ip-cases\MATTER-2027-001
+python tools/test_tools.py
+python tools/record_index.py
+python -m pip install pypdf          # PDF 글자 추출에만 필요
+python tools/extract_text.py
+python tools/matter_preflight.py
+python tools/matter_status.py</pre></div>
+        <code>uv</code>를 쓰면 <code>uv run --no-project python tools/…</code>, pypdf는 <code>uv run --no-project --with pypdf python tools/extract_text.py</code>.</li>
+      <li><b>사건 정보 채우기</b> — <code>case/matter.json</code>의 가상 값을 바꿉니다. 직접 고치기 어렵다면 에이전트에게 <a href="templates/starter/prompts/01-프로젝트-시작.md">프롬프트 01</a>을 주면 인터뷰로 물어 정리해 줍니다.</li>
+    </ol>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>단계별 인터뷰 작업 — S1부터 S7까지</h2>
+    <p>어느 환경에서 하든 단계는 같습니다. 에이전트는 단계마다 <a href="templates/starter/.agents/skills/patent-matter-orchestra/references/interview.md">인터뷰 질문</a> 가운데 지금 필요한 3개 이내만 묻고, 답을 받은 뒤 다음으로 갑니다. 아래 예시는 가상 사건 시범의 실제 출력입니다.</p>
+
+    <h3>S1 특허문서 이해 — 구성요소 분해와 도면</h3>
+    <div class="code"><button class="copy">복사</button><pre>python tools/claim_split.py record/text/특허공보.txt --claim 1 --write-terms</pre></div>
+    <div class="code"><pre>구성 6개 → work/T1/elements.md
+  1A (구성) 중심 부호 10 · 부호 10|11 · 문단 [0021] · 도면 -
+  1D (구성) 중심 부호 31 · 부호 20|21|30|31 · 문단 [0023]|[0026] · 도면 -
+  1F (특징부) 중심 부호 40 · 부호 30|40 · 문단 [0024]|[0025] · 도면 도3
+분해 점검: 통과 (실패 0, 주의 0)</pre></div>
+    <p>도구는 나누고 맞추기까지만 합니다. 의미 칸은 구성마다 <b>구조(도면)·성질·작동(문단)·원리</b>를 근거 위치와 함께 채우고, 명세서에 없는 설명은 <code>[가설]</code>로 표시합니다(<a href="templates/starter/.agents/skills/patent-matter-orchestra/references/understand.md">틀</a>). 다르게 읽힐 말, 예를 들어 '회전시키면'이 다른 조작과 함께여도 되는지, [0025]의 슬라이드 실시예와 어떤 관계인지를 표시하면 그것이 예비 쟁점의 씨앗이 됩니다. T2(Codex)는 분해표가 청구항과 글자 단위로 같은지, 빠진 한정은 없는지 대조만 합니다. <b>G1</b>에서 사람이 분해 경계와 용어를 확정합니다.</p>
+
+    <h3>S2·S3 예비 쟁점과 1차 질문지</h3>
+    <p>쟁점표(<code>case/issues.csv</code>)는 구성마다 다섯 관점(문언의 폭, 실시예와 청구항의 차이, 상대 제품·선행기술에서 빠질 구성, 종전 진술, 절차별 쟁점)으로 채우고, <code>need_tech</code> 칸에 엔지니어에게 확인할 기술정보를 적습니다.</p>
+    <div class="code"><button class="copy">복사</button><pre>python tools/question_gen.py make --due 2026-12-09
+python tools/question_gen.py lint work/T3/questions.csv</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>나쁜 질문</th><th>좋은 질문</th></tr></thead>
+      <tbody>
+        <tr><td>X-100이 구성 1F를 침해하는 것 맞죠? <small>— 법적 판단 + 유도, 근거 요청 없음 (lint: 실패·주의 3건)</small></td><td>X-100 실물에서 버튼을 누르지 않고 커버만 돌렸을 때 잠금이 풀리는지(각도·횟수·영상) — 실제로 어떻게 되어 있는지, 모르면 '모름', 짐작이면 '추정'</td></tr>
+      </tbody>
+    </table></div>
+    <p>T4(Codex)가 질문지를 검토하고 상대방이라면 노릴 쟁점을 더합니다. <b>G2</b>에서 보낼 질문·받는 사람·기한을 정하면 사람이 보냅니다. 질문지는 <a href="templates/sample/T3-questions.md">이런 모양</a>입니다.</p>
+
+    <h3>S4 엔지니어 답변과 서면 공방</h3>
+    <div class="code"><pre>$ python tools/answers_check.py
+질문 7 · 답변 3 → work/answers_summary.md
+[주의] Q-02-2: 빠진 칸: 근거자료
+[주의] Q-02-2: 확인 정도 '추정' — 서면의 근거로 쓰기 전에 다시 확인
+[주의] Q-04-1: 답변 없음 (쟁점 I-04)</pre></div>
+    <p>새로 받은 상대방(심사면 심사관) 서면은 T5(Codex)가 <code>| 면 | 주장 | 관련 구성 | 기존 쟁점 |</code> 표로 바꾸고 기존 쟁점에 잇습니다. 숫자로 다툴 사실은 무엇의 수치인지와 함께 <code>case/facts.csv</code>에 올립니다.</p>
+
+    <h3>S5 대리인 전달 요지서 → S7 공격 검토</h3>
+    <p>요지서는 대리인이 서면을 쓰기 <b>전에</b> 넘기는 문서입니다. 요지 → 대상과 범위 → 기술 설명 → 쟁점별 주장 → 증거 → 엔지니어 확인 사항 → 대리인께 부탁할 판단 → 확인하지 못한 것 순서로 씁니다(<a href="templates/starter/.agents/skills/patent-matter-orchestra/references/brief-format.md">형식</a>). 쟁점마다 결론·주장·근거·불리한 자료·예상 반박·답을 적습니다.</p>
+    <div class="code"><pre>$ python tools/logic_check.py work/T6/brief-v0.md    # 첫 초안
+[실패] I-02: 근거에 원문 위치(면·[문단]·도·Q-번호)가 없음
+[실패] I-02: 근거가 주장을 되풀이함(순환 논증)
+[실패] I-02: 예상 반박에 대한 답이 없음
+[실패] I-03: '주장'로 정한 쟁점이 문서에 없음
+[주의] I-01: Q-02-2는 '추정' 답변 — 사실 확인 전에는 주장의 근거로 쓰지 않기
+[주의] I-02: 결론이 단정적: 명백히
+논리 점검: 실패 (실패 4, 주의 5)
+
+$ python tools/logic_check.py work/T6/brief.md       # 고친 초안
+논리 점검: 통과 (실패 0, 주의 0)</pre></div>
+    <p>형식이 통과하면 T7(Codex)이 상대방 대리인 역할로 공격합니다(<a href="templates/starter/.agents/skills/patent-matter-orchestra/references/logic-check.md">공격자 지시</a>). 강도 '상'인 반박마다 사람에게 보강·주장 낮춤·예비주장·버림 중 하나를 고르게 하고, <b>G3</b>에서 쟁점마다 주장·예비주장·보류·버림을 <code>issues.csv</code>의 decision 칸에 적은 뒤 대리인에게 넘깁니다. 시범의 <a href="templates/sample/T6-brief-v0.md">첫 초안</a>과 <a href="templates/sample/T6-brief.md">고친 초안</a>을 비교해 보세요.</p>
+
+    <h3>S6 대리인 서면(PDF) 검수</h3>
+    <div class="code"><button class="copy">복사</button><pre>python tools/extract_text.py record/agent/답변서초안.pdf
+python tools/review_draft.py record/text/답변서초안.txt</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>위치</th><th>유형</th><th>서면 발췌 (가상)</th><th>검토 의견 (도구)</th></tr></thead>
+      <tbody>
+        <tr><td>2면</td><td>숫자</td><td>특허발명의 측면 커버(31)는 약 30도 회전하면…</td><td>기준 45도([0024]) — 30도는 상대 제품 시험값과 섞인 듯</td></tr>
+        <tr><td>3면</td><td>인용</td><td>「…지지 구조가 핵심」(을2, 6면)</td><td>을2 6면에 없음, 같은 문장은 7면</td></tr>
+        <tr><td>3면</td><td>판례</td><td>대법원 2019후0005 판결</td><td>판례 목록에 없는 사건번호 — 원문 확인 전</td></tr>
+        <tr><td>2면</td><td>당사자·부호·표현</td><td>청구인의 특허발명 · 측면 커버(31) · 명백히</td><td>당사자 뒤바뀜 · 부호 30 · 단정 표현</td></tr>
+        <tr><td>-</td><td>누락</td><td>I-01 베어링 홈</td><td>요지서에서 예비주장으로 정한 쟁점이 서면에 없음</td></tr>
+      </tbody>
+    </table></div>
+    <p>T8a(Claude)가 의견표의 수정안·근거 칸을 채우고, 도구가 못 보는 것(요지서와 달라진 결론, 자백으로 읽힐 표현, 다른 사건에 미칠 영향, 주장 순서)을 더합니다. T8b(Codex)는 근거를 원문과 다시 맞춥니다. <b>G4</b>에서 사람이 '수정 요청'과 '의견'을 확정해 회사 메일로 회신합니다(<a href="templates/sample/T8-review.md">의견표 예</a>).</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>Orca 없이 — Claude Code와 Codex를 터미널 두 개로</h2>
+    <p>오케스트라 앱이 없어도 같은 효과를 낼 수 있습니다. 같은 사건 폴더에서 터미널 두 개를 열고, 사람이 <code>work/</code> 파일과 관문 파일로 잇습니다.</p>
+    <ol class="steps">
+      <li><b>규칙과 스킬을 두 에이전트가 함께 읽게 한다</b> — Codex는 <code>AGENTS.md</code>와 <code>.agents/skills</code>를, Claude Code는 <code>CLAUDE.md</code>와 <code>.claude/skills</code>를 읽습니다. 키트의 <code>CLAUDE.md</code>는 <code>@AGENTS.md</code> 한 줄이라 규칙이 한 곳에 있고, 스킬은 <code>.agents</code>를 원본으로 두고 <code>python tools/build_upload.py sync</code>로 Claude용 사본을 맞춥니다(<code>matter_preflight.py</code>가 둘이 다르면 실패로 알림).</li>
+      <li><b>터미널 A(작성)</b>에서 <code>claude</code>, <b>터미널 B(대조·공격)</b>에서 <code>codex</code>를 실행하고 <a href="templates/starter/prompts/06-Orca-없이-두-터미널.md">프롬프트 06</a>을 각각 붙여 넣습니다.
+        <div class="code"><button class="copy">복사</button><pre># 터미널 A (claude)
+patent-matter-orchestra 스킬로 진행한다. 너는 작성 담당이다. tasks/T1.md를 수행하고, 끝나면 work/T1/에 결과를 쓰고 요약만 말해.
+
+# 터미널 B (codex)
+patent-matter-orchestra 스킬로 진행한다. 너는 대조·공격 담당이다. tasks/T2.md를 수행해. work/T1/은 읽기만 하고 고치지 마.</pre></div></li>
+      <li><b>사람이 잇는다</b> — <code>python tools/matter_status.py</code>로 현황을 보고 관문 파일을 채운 뒤 A에는 T3·T6·T8a, B에는 T4·T5·T7·T8b를 맡깁니다. 권한은 파일 수정 때 묻는 기본 모드로 둡니다.</li>
+    </ol>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>Orca 오케스트라 — 코디네이터가 워커를 지휘</h2>
+    <p>Orca는 내 PC의 CLI 에이전트(Claude Code·Codex·Antigravity 등)를 한 화면에 띄우고, 코디네이터 에이전트가 워커에게 일을 나눠 주게 하는 데스크톱 앱입니다. 설치와 화면은 <a href="../orca-agents/">38편</a>에 있습니다. 오케스트레이션은 실험 기능이라 <b>Settings → Experimental</b>에서 켭니다.</p>
+    <ol class="steps">
+      <li><b>폴더 프로젝트로 등록</b> — 사건 기록은 git에 넣지 않으므로 Orca에 폴더로 추가합니다. 새 워크트리를 만들지 않고(<code>--worktree current</code>) 워커마다 쓰는 폴더(<code>work/T1</code>, <code>work/T2</code> …)를 나눕니다. public-room도 따로 등록합니다.
+        <div class="code"><button class="copy">복사</button><pre>orca status
+orca repo add --path D:\Work\ip-cases\MATTER-2027-001 --kind folder
+orca repo add --path D:\Work\ip-cases\MATTER-2027-001-public --kind folder
+orca skills install --skill orca-cli --skill orchestration --dry-run
+orca skills install --skill orca-cli --skill orchestration</pre></div></li>
+      <li><b>명령 형식 대조</b> — 설치된 버전의 명령 목록을 받아 키트 문서의 명령과 맞춥니다. 어긋나면 코디네이터가 최신 안내를 따르게 하고, 키트 문서를 고칩니다.
+        <div class="code"><button class="copy">복사</button><pre>orca skills get orchestration --full
+orca agent-context --json &gt; work/orca-schema.json
+python tools/orca_cmd_check.py work/orca-schema.json .agents prompts tasks</pre></div></li>
+      <li><b>코디네이터 시작</b> — Orca에서 사건 폴더를 열고 Claude 에이전트 탭에 <a href="templates/starter/prompts/02-Orca-코디네이터.md">프롬프트 02</a>를 붙여 넣습니다.
+        <div class="code"><button class="copy">복사</button><pre>너는 이 프로젝트의 코디네이터다. AGENTS.md와 patent-matter-orchestra 스킬, references/orca-flow.md를 읽어라.
+1) matter_preflight.py 결과를 표로. 실패가 있으면 멈춰.
+2) `orca skills get orchestration --full`로 지금 버전의 안내를 읽고, 스킬의 명령과 다르면 나에게 먼저 알려.
+3) Run을 만들고 T1 워커(claude)를 시작해. T1 결과를 읽어 쓸 만하면 T2 워커(codex)를 시작해.
+4) T2가 끝나면 G1에서 내가 정할 것을 선택지와 추천으로 보고하고 멈춰. 내 답 없이 T3를 시작하지 마.
+웹 검색·업로드·공개 링크는 쓰지 마.</pre></div></li>
+      <li><b>코디네이터가 쓰는 명령</b> (1.4.282 대조 형식, <a href="templates/starter/.agents/skills/patent-matter-orchestra/references/orca-flow.md">전체</a>) — 실행 묶음 <code>orca orchestration run-create --environment local --objective "MATTER 사내 대응 S1"</code>, 워커 <code>orca orchestration worker-start --environment local --spec-file tasks/T1.md --task-title "T1 분해" --worktree current --agent claude</code>, 질문에 답하기 <code>reply</code>, 추가 지시 <code>send</code>, 결과 <code>worker-read</code>, 관문 <code>gate-create</code>·<code>gate-resolve</code>.</li>
+      <li><b>기다리기와 관문</b> — 워커를 시작한 코디네이터는 차례를 끝내고, 워커가 끝나거나 물으면 Orca가 코디네이터를 깨웁니다(버전 안내가 <code>check --wait</code>를 쓰라고 하면 그대로). 코디네이터가 답할 수 없는 질문은 나에게 옵니다. 관문마다 <code>gates/G*.md</code>를 채우고 <a href="templates/starter/prompts/03-G1-뒤.md">03</a> → <a href="templates/starter/prompts/04-G2-뒤-답변-반영.md">04</a> → <a href="templates/starter/prompts/05-G3-뒤-서면-검수.md">05</a> 프롬프트로 이어 갑니다.</li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>차례</th><th>워커</th><th>에이전트</th><th>이유</th></tr></thead>
+      <tbody>
+        <tr><th>S1</th><td>T1 → (읽고) T2</td><td>claude → codex</td><td>긴 명세서를 읽고 문맥을 맞추는 일 / 글자 단위 대조</td></tr>
+        <tr><th>G1 후</th><td>T3 → T4</td><td>claude → codex</td><td>쟁점·질문 작성 / 질문 검토·상대방 관점</td></tr>
+        <tr><th>답변 기록 후</th><td>T5</td><td>codex</td><td>서면을 표로 바꾸는 대조 작업</td></tr>
+        <tr><th>T5 후</th><td>T6 → T7</td><td>claude → codex</td><td>요지서 작성 / 다른 모델의 공격</td></tr>
+        <tr><th>대리인 서면 후</th><td>T8a · T8b</td><td>claude · codex</td><td>검수 의견 / 근거 대조</td></tr>
+        <tr><th>수시</th><td>T9</td><td>public-room의 codex 또는 antigravity</td><td>기록을 보지 않는 판례·공보 확인</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>모델 이름이 아니라 역할로</b> — 모델을 따로 적지 않으면 각 CLI의 기본 모델로 켜집니다. 바꿀 때는 <code>worker-start</code>에 <code>--model</code>(필요하면 <code>--effort</code>)을 붙이되 "쓴 모델 ≠ 공격 모델"은 지킵니다. 사건 폴더의 에이전트 권한은 Auto 또는 Manual로 두고, Settings → Privacy에서 익명 사용 데이터 공유를 끄고, 사건 폴더에서는 공유 링크 기능을 쓰지 않습니다.</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>데스크톱 앱 세 가지 — Claude · ChatGPT · Microsoft 365 Copilot</h2>
+    <p>터미널 없이도 같은 일을 할 수 있습니다. 다만 앱끼리 일을 넘기지 못하므로 <b>역할마다 새 대화</b>를 열고, 결과는 같은 형식의 <b>인계 카드</b>로 사람이 옮깁니다. 옮기면서 한 번 읽게 되는 것이 그 자체로 안전장치입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>넣는 것</th><th>무엇</th><th>파일</th></tr></thead>
+      <tbody>
+        <tr><th>스킬</th><td>일하는 순서와 틀</td><td><a href="templates/upload/patent-matter-orchestra.zip" download>patent-matter-orchestra.zip</a> · <a href="templates/upload/patent-matter-orchestra-flat.zip" download>flat.zip</a></td></tr>
+        <tr><th>지침</th><td>그 앱에서 맡은 역할과 금지 사항</td><td><a href="templates/starter/desktop/claude/01-프로젝트-지침.md">Claude</a> · <a href="templates/starter/desktop/chatgpt/01-프로젝트-지침.txt">ChatGPT</a> · <a href="templates/starter/desktop/copilot/02-에이전트-지침.txt">Copilot</a></td></tr>
+        <tr><th>지식</th><td>K1 사건·기한, K2 구성요소, K3 쟁점, K4 질문지·답변, K5 판례·종전 진술, K6 운영지침</td><td><a href="templates/starter/desktop/knowledge/K1_사건개요와_기한.md">md</a> · Copilot용 txt (<code>python tools/build_knowledge.py desktop/knowledge-txt txt</code>)</td></tr>
+        <tr><th>프롬프트</th><td>역할마다 새 대화에 붙여 넣는 글</td><td><a href="templates/starter/desktop/prompts/역할별-프롬프트.md">역할별-프롬프트.md</a></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>대화</th><th>앱(예)</th><th>작업</th><th>설정</th></tr></thead>
+      <tbody>
+        <tr><th>R 기록 담당</th><td>M365 Copilot</td><td>서면 소제목·주장·쪽수 표, 문장 위치 찾기</td><td>Agent Builder → 새 에이전트 → Configure: 지침 붙여 넣기, 지식에 SharePoint 사건 폴더 + K1~K6 txt(기기에서 올리는 파일은 20개까지), 웹 콘텐츠 끄기, 공유는 나만. <a href="templates/starter/desktop/copilot/01-에이전트-설정값.md">설정값</a></td></tr>
+        <tr><th>A 작성</th><td>Claude</td><td>T1·T3·T6·T8a</td><td>스킬 업로드(설정의 스킬 화면) → 새 프로젝트에 지침과 K1~K6, 필요하면 Microsoft 365 커넥터(회사 계정, 읽기만)</td></tr>
+        <tr><th>B 대조·공격</th><td>ChatGPT</td><td>T2·T4·T5·T7·T8b</td><td>새 프로젝트에 지침과 K1~K6, 데스크톱 앱이면 스킬도 추가 가능. 기록 파일은 대화에 직접 올림</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><button class="copy">복사</button><pre>[인계 카드] 작업: T6  쟁점: I-02  작성: Claude/대화 A  날짜:
+결론(가능성):
+주장(한 문장):
+근거: 「…」(문서, 면) · [문단] · Q-번호   [원본 PDF 확인: 예/아니오]
+불리한 자료:
+확인 필요:
+다음 사람에게 시킬 일:</pre></div>
+    <div class="note"><b>계정 세 가지를 먼저</b> — ① 업무용인가(회사 테넌트의 Copilot, Claude Team·Enterprise, ChatGPT Business·Enterprise 우선) ② 학습에 쓰이나(개인 요금제는 모델 개선 사용을 끔) ③ 회사가 허용했나. 허용되지 않으면 회사 테넌트 안의 Copilot만 씁니다. 커넥터는 내 권한 안에서 읽으며, "관리자 승인 필요"가 나오면 IT에 요청하고 우회하지 않습니다. 커넥터로 읽은 글자는 숫자·부호가 빠지거나 자리가 바뀔 수 있어 숫자가 든 인용에는 <code>[원본 PDF 확인]</code>을 붙입니다.</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>Antigravity·Gemini에서</h2>
+    <p>Google Antigravity는 Codex와 같은 <code>AGENTS.md</code>·<code>.agents/skills</code>·<code>.agents/rules</code> 구조를 읽으므로 사건 폴더를 그대로 열면 됩니다(<a href="../antigravity-handson/">43편</a>). 키트의 기밀 규칙은 <code>trigger: model_decision</code>이라, 웹 검색·업로드를 하려 할 때 에이전트가 스스로 불러옵니다. Orca에서는 T9(public-room)처럼 기록을 보지 않는 작업에 <code>--agent antigravity</code>로 씁니다. Gemini 앱에서는 Gem에 <a href="templates/starter/desktop/claude/01-프로젝트-지침.md">지침</a>과 K1~K6을 넣어 역할 B(대조·공격)로 쓸 수 있습니다. 같은 규칙(웹 검색에 기록 내용 금지, 인계 카드)을 지킵니다.</p>
+    <div class="code"><button class="copy">복사</button><pre>이 폴더의 AGENTS.md와 patent-matter-orchestra 스킬을 읽어라. 너는 대조·공격 담당이다.
+tasks/T7.md를 수행하고 work/T7/attack.md에만 써라. 웹 검색을 쓰지 마라.</pre></div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>직접 돌려 본 결과</h2>
+    <p>연습용 가상 사건(무선 청소기 흡입헤드, 청구항 1 · 구성 6개 · 쟁점 5개 · 질문 7개 · 답변 3건 · 결함을 심은 대리인 초안 1건)으로 키트를 처음부터 끝까지 돌렸습니다. 전체 기록은 <a href="templates/sample/demo-log.txt">demo-log.txt</a>입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>시험</th><td><code>test_tools.py</code> 20개 통과</td></tr>
+        <tr><th>시작 점검</th><td>실패 0 · 주의 1(질문지 회신 D-6)</td></tr>
+        <tr><th>S1 분해</th><td>구성 6개(1A~1E + 특징부 1F), 부호 9개, 문단·도면 대응, 분해 점검 통과 — <a href="templates/sample/T1-elements.md">분해표</a></td></tr>
+        <tr><th>S3 질문지</th><td>질문 7개, 질문 점검 통과 — 기술정보가 필요 없는 쟁점(I-03 종전 진술)은 질문을 만들지 않음</td></tr>
+        <tr><th>S4 답변</th><td>3/7 회신, '추정' 1건·근거자료 누락 1건·미회신 4건 표시 — <a href="templates/sample/answers-summary.md">현황</a></td></tr>
+        <tr><th>S5·S7 요지서</th><td>첫 초안 논리 점검 실패 4·주의 5 → 고친 초안 통과, 사실 점검 통과</td></tr>
+        <tr><th>S6 검수</th><td>심어 둔 결함 7개를 모두 찾음(숫자·인용 면수·판례·당사자·부호·단정·쟁점 누락) — <a href="templates/sample/T8-review.md">의견표</a></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>확인하지 못한 것</b> — 작성 환경(리눅스 서버)에는 Orca·Claude 데스크톱·ChatGPT·Copilot이 없어 그 화면에서 실제로 돌려 보지 못했습니다. AI 워커가 맡는 일(T2 대조, T4 질문 검토, T5 서면 정리, T7 공격)의 결과물도 시범에 넣지 않았고, 요지서 두 판은 사람이 쓴 예시입니다. <code>extract_text.py</code>는 pypdf가 필요해 쪽 표시 형식만 시험했고, 실제 스캔 PDF는 글자가 나오지 않습니다(원본을 눈으로 확인). Orca 명령은 작성자 PC의 1.4.282에서 대조한 형식이며, 설치된 버전에서는 8장 2단계로 다시 맞춰야 합니다.</div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">12</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><th>기록의 위치</th><td>동기화 폴더·홈 폴더 바로 아래·공개 저장소에 두지 않음. 사건 폴더는 원격 없이. 연습용 가상 텍스트는 지우고 시작.</td></tr>
+        <tr><th>회사 밖 AI 서비스</th><td>회사 규정·대리인과의 약속을 먼저 확인. 업무용 계정, 학습 사용 끄기. 허용되지 않으면 회사 테넌트 안에서만.</td></tr>
+        <tr><th>검색어</th><td>기록의 문장·제품명·당사자 이름을 웹 검색어로 쓰지 않음. 판례·공보는 public-room에서 번호로만.</td></tr>
+        <tr><th>엔지니어 질문</th><td>법적 판단(침해·진보성·균등)을 묻지 않음. 사실과 근거자료, 확인 정도. 답변은 사건 담당자 밖으로 돌리지 않음.</td></tr>
+        <tr><th>'추정' 답변</th><td>요지서·서면의 근거로 쓰기 전에 확인 자료를 받거나 주장을 낮춤.</td></tr>
+        <tr><th>인용과 숫자</th><td>커넥터·추출 글자는 숫자가 빠지거나 바뀜. 숫자가 든 인용은 원본 PDF를 눈으로. 도구 '통과'는 글자가 있다는 뜻일 뿐 문맥이 맞다는 뜻이 아님.</td></tr>
+        <tr><th>판례</th><td>기억으로 쓰지 않음. <code>citations.csv</code>에서 '원문확인'인 것만.</td></tr>
+        <tr><th>자기 검토</th><td>쓴 모델과 다른 모델(또는 새 대화)이 공격. 공격자는 고쳐 쓰지 않음.</td></tr>
+        <tr><th>사람의 결정</th><td>G1~G4는 사람이. 대리인 판단 영역(문안·전략)은 존중하고 '의견'으로 전달. 제출·회신은 사람이.</td></tr>
+        <tr><th>다른 사건</th><td>같은 특허의 무효·침해·해외 대응에 미칠 영향을 요지서와 검수에서 따로 봄(종전 진술 표).</td></tr>
+        <tr><th>Orca 버전</th><td>실험 기능, 명령이 버전마다 다름. 시작마다 최신 안내를 읽고 <code>orca_cmd_check.py</code>로 대조.</td></tr>
+        <tr><th>바뀌는 사실</th><td>앱 메뉴 이름·요금제·지식 파일 한도·모델 이름은 바뀝니다. 이 편은 2026. 12. 3. 기준.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/patent-matter-orchestra-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+      <a class="btn" href="templates/starter/prompts/00-요청-지침.md">요청 지침만 보기</a>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h2><span class="no">부록</span>키트 명령과 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/test_tools.py</code></th><td>시험 20개(가상 사건을 임시 폴더에 복사해 실행)</td></tr>
+        <tr><th><code>python tools/matter_preflight.py [--today YYYY-MM-DD]</code></th><td>시작 전 점검. 실패가 있으면 종료코드 1</td></tr>
+        <tr><th><code>python tools/claim_split.py 공보.txt --claim 1 [--write-terms]</code></th><td>구성요소 분해표</td></tr>
+        <tr><th><code>python tools/question_gen.py make|lint</code> · <code>answers_check.py</code></th><td>질문지와 답변</td></tr>
+        <tr><th><code>python tools/brief_lint.py 문서</code> · <code>logic_check.py 문서</code></th><td>사실 점검 · 논리 점검</td></tr>
+        <tr><th><code>python tools/review_draft.py 서면.txt</code></th><td>검수 의견표</td></tr>
+        <tr><th><code>python tools/build_upload.py sync|폴더</code> · <code>build_knowledge.py</code></th><td>스킬 사본·업로드 묶음 · 지식 파일</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 12. 3. 확인.</p>
+    <ul>
+      <li>Claude Code 스킬 위치(<code>.claude/skills/&lt;이름&gt;/SKILL.md</code>): <a href="https://code.claude.com/docs/en/skills">Claude Code Docs, Extend Claude with skills</a></li>
+      <li>Codex 스킬(<code>.agents/skills</code>, SKILL.md의 name·description)과 AGENTS.md: <a href="https://developers.openai.com/codex/skills">OpenAI, Agent Skills</a> · <a href="https://learn.chatgpt.com/docs/build-skills">Build skills(저장소 위치·ChatGPT 데스크톱 앱)</a> · <a href="https://developers.openai.com/codex/concepts/customization">Codex Customization</a></li>
+      <li>Orca: <a href="https://orca.dev/docs/cli/orchestration">Orchestration CLI(실험 기능, run-create·worker-start·check·gate)</a> · <a href="https://github.com/stablyai/orca">stablyai/orca</a></li>
+      <li>Microsoft 365 Copilot 에이전트 지식: <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-add-knowledge">Add knowledge sources to your agent</a> · <a href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/optimize-sharepoint-content">Optimize SharePoint content</a></li>
+      <li>작성자 자료: 실제 심판 사건 대응용 비공개 Orca 키트(쟁점표·작업지시서·관문·인용 점검 도구). 이 편에는 사건 내용 없이 구조만 옮겼습니다. 유튜브 링크는 제공되지 않았습니다.</li>
+    </ul>
+    <p>함께 읽기: <a href="../claim-chart/">30편 청구항 분해와 Claim Chart</a> · <a href="../claim-construction/">31편 청구범위 해석</a> · <a href="../orca-agents/">38편 Orca</a> · <a href="../skill-shelf/">39편 스킬 서랍</a> · <a href="../agent-skill-standard/">41편 에이전트·스킬 관리 표준</a> · <a href="../claude-code-handson/">42편 Claude Code</a> · <a href="../codex-cli-handson/">44편 Codex CLI</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 12. 3. · CC BY-NC 4.0<br>
+    작성자의 실무 키트를 바탕으로 생성형 AI의 도움을 받아 일반화하고, 도구 13종을 만들어 시험 20개와 가상 사건 시범으로 검증했으며, 사람이 검토했습니다. 사건·회사·제품·특허·판례 번호·사람·폴더는 모두 지어낸 것입니다. 법률 자문이 아니며, 실제 사건의 판단과 서면은 담당 변리사·변호사가 합니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

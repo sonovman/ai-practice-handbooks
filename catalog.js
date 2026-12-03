@@ -818,5 +818,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "ax-talent/templates/" },
       { label: "키트 ZIP", href: "ax-talent/downloads/ax-talent-kit.zip" }
     ]
+  },
+  {
+    id: "patent-matter-orchestra",
+    no: "48",
+    category: "IP 실무",
+    title: "특허 분쟁 사내 대응 오케스트라 — 스킬·프로젝트를 만드는 요청 지침부터 Claude·Codex·Orca 협업까지",
+    subtitle: "청구항 분해·도면 이해 → 예비 쟁점 → 엔지니어 질문지 → 대리인 전달 요지서 → 대리인 서면 검수 → 논리 검증, 인터뷰하며 한 단계씩",
+    summary: "사내 변리사·사내 변호사가 특허 심사·심판·소송에서 하는 일을 S1~S7 단계로 나누고, AI가 인터뷰하며 진행하도록 스킬과 프로젝트를 만들게 하는 요청 지침을 먼저 제시합니다. 그 지침으로 만든 키트(스킬·AGENTS.md·작업지시서·사람 관문·표준 라이브러리 도구 13종과 시험 20개)로 Claude Code와 Codex를 쓰는 모델·공격하는 모델로 나눠 쓰는 법, Orca로 코디네이터가 워커를 지휘하는 법, Claude·ChatGPT·Microsoft 365 Copilot 데스크톱 앱에서 인계 카드로 같은 일을 하는 법을 가상 사건 시범과 함께 담았습니다.",
+    reader: "사내 변리사·사내 변호사·지식재산팀, Claude Code·Codex·Orca를 업무에 들이려는 실무자",
+    version: "1.0",
+    date: "2026-12-03",
+    length: "읽기 약 35분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "patent-matter-orchestra/", primary: true },
+      { label: "템플릿 내려받기", href: "patent-matter-orchestra/templates/" },
+      { label: "키트 ZIP", href: "patent-matter-orchestra/downloads/patent-matter-orchestra-kit.zip" }
+    ]
   }
 ];

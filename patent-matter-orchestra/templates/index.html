@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>특허 분쟁 사내 대응 오케스트라 키트</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../../">AI 실무 핸드북</a>
+  <div class="links"><a href="../">← 본문으로</a></div>
+</div></div>
+<div class="wrap">
+  <div class="eyebrow">핸드북 48 · 자료</div>
+  <h1>템플릿 내려받기</h1>
+  <p class="lead"><code>starter</code>를 동기화되지 않는 로컬 폴더(예: <code>D:\Work\ip-cases\MATTER-2027-001</code>)로 옮기고 그 폴더에서 Claude Code·Codex·Orca를 엽니다. 점(.)으로 시작하는 <code>.agents</code>·<code>.claude</code> 폴더와 <code>.gitignore</code>가 있어 <a href="../downloads/patent-matter-orchestra-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 도구는 Python 3 표준 라이브러리만 쓰고 인터넷을 쓰지 않습니다(PDF 추출만 pypdf). 먼저 <code>python tools/test_tools.py</code>(시험 20개)를 돌려 보세요. 사건·회사·제품·번호·사람은 모두 가상입니다.</p>
+  <h2>요청 지침과 프롬프트</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/prompts/00-요청-지침.md">00-요청-지침.md</a></th><td>스킬과 프로젝트를 만들게 하는 요청 지침(먼저 붙여 넣는 글)</td></tr>
+      <tr><th><a href="starter/prompts/01-프로젝트-시작.md">01-프로젝트-시작.md</a></th><td>키트 점검·사건 정보 인터뷰</td></tr>
+      <tr><th><a href="starter/prompts/02-Orca-코디네이터.md">02-Orca-코디네이터.md</a></th><td>Orca 코디네이터 첫 지시</td></tr>
+      <tr><th><a href="starter/prompts/03-G1-뒤.md">03-G1-뒤.md</a></th><td>G1 결정 뒤 T3·T4</td></tr>
+      <tr><th><a href="starter/prompts/04-G2-뒤-답변-반영.md">04-G2-뒤-답변-반영.md</a></th><td>답변 반영·T5·T6·T7</td></tr>
+      <tr><th><a href="starter/prompts/05-G3-뒤-서면-검수.md">05-G3-뒤-서면-검수.md</a></th><td>대리인 서면 검수 T8a·T8b</td></tr>
+      <tr><th><a href="starter/prompts/06-Orca-없이-두-터미널.md">06-Orca-없이-두-터미널.md</a></th><td>Claude Code·Codex 터미널 두 개로</td></tr>
+      <tr><th><a href="starter/prompts/07-인터뷰-시작.md">07-인터뷰-시작.md</a></th><td>어느 앱에서나 인터뷰로 시작</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>규칙과 스킬</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/AGENTS.md">AGENTS.md</a></th><td>항상 적용 규칙</td></tr>
+      <tr><th><a href="starter/CLAUDE.md">CLAUDE.md</a></th><td>@AGENTS.md 한 줄</td></tr>
+      <tr><th><a href="starter/.agents/rules/matter-confidential.md">rules/matter-confidential.md</a></th><td>기밀 규칙(model_decision)</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/SKILL.md">skills/patent-matter-orchestra/SKILL.md</a></th><td>단계·담당·관문·보고</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/interview.md">references/interview.md</a></th><td>단계별 인터뷰 질문</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/understand.md">references/understand.md</a></th><td>S1 구성요소 분해와 도면</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/issues-questions.md">references/issues-questions.md</a></th><td>S2~S4 쟁점표·질문지·답변</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/brief-format.md">references/brief-format.md</a></th><td>S5 대리인 전달 요지서 형식</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/review-method.md">references/review-method.md</a></th><td>S6 대리인 서면(PDF) 검수</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/logic-check.md">references/logic-check.md</a></th><td>S7 공격 검토와 흔한 논리 결함</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/orca-flow.md">references/orca-flow.md</a></th><td>Orca 실행 순서</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-matter-orchestra/references/desktop-mode.md">references/desktop-mode.md</a></th><td>데스크톱 앱 규칙·인계 카드</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>작업지시서와 관문</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/tasks/T1.md">tasks/T1.md</a></th><td>S1 분해·이해 (claude)</td></tr>
+      <tr><th><a href="starter/tasks/T2.md">tasks/T2.md</a></th><td>S1 대조 (codex)</td></tr>
+      <tr><th><a href="starter/tasks/T3.md">tasks/T3.md</a></th><td>예비 쟁점·질문지 (claude)</td></tr>
+      <tr><th><a href="starter/tasks/T4.md">tasks/T4.md</a></th><td>질문지 검토 (codex)</td></tr>
+      <tr><th><a href="starter/tasks/T5.md">tasks/T5.md</a></th><td>서면 공방 쟁점 (codex)</td></tr>
+      <tr><th><a href="starter/tasks/T6.md">tasks/T6.md</a></th><td>요지서 (claude)</td></tr>
+      <tr><th><a href="starter/tasks/T7.md">tasks/T7.md</a></th><td>공격 검토 (codex)</td></tr>
+      <tr><th><a href="starter/tasks/T8a.md">tasks/T8a.md</a></th><td>서면 검수 (claude)</td></tr>
+      <tr><th><a href="starter/tasks/T8b.md">tasks/T8b.md</a></th><td>검수 대조 (codex)</td></tr>
+      <tr><th><a href="starter/tasks/T9-public-room.md">tasks/T9-public-room.md</a></th><td>판례·공보 확인</td></tr>
+      <tr><th><a href="starter/gates/G1.md">gates/G1.md</a></th><td>구성요소·예비 쟁점</td></tr>
+      <tr><th><a href="starter/gates/G2.md">gates/G2.md</a></th><td>질문지 발송</td></tr>
+      <tr><th><a href="starter/gates/G3.md">gates/G3.md</a></th><td>요지서 전달</td></tr>
+      <tr><th><a href="starter/gates/G4.md">gates/G4.md</a></th><td>검수 의견</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>사건 파일 (가상 사건)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/case/matter.json">case/matter.json</a></th><td>사건·당사자·기한·관련 사건</td></tr>
+      <tr><th><a href="starter/case/issues.csv">case/issues.csv</a></th><td>쟁점표</td></tr>
+      <tr><th><a href="starter/case/terms.csv">case/terms.csv</a></th><td>부호</td></tr>
+      <tr><th><a href="starter/case/answers.csv">case/answers.csv</a></th><td>엔지니어 답변</td></tr>
+      <tr><th><a href="starter/case/facts.csv">case/facts.csv</a></th><td>다투는 수치</td></tr>
+      <tr><th><a href="starter/case/citations.csv">case/citations.csv</a></th><td>판례 확인 상태</td></tr>
+      <tr><th><a href="starter/case/prior_statements.csv">case/prior_statements.csv</a></th><td>종전 진술</td></tr>
+      <tr><th><a href="starter/record/text/특허공보.txt">record/text/특허공보.txt</a></th><td>가상 공보(쪽 표시 텍스트)</td></tr>
+      <tr><th><a href="starter/record/text/대리인초안.txt">record/text/대리인초안.txt</a></th><td>결함을 심은 가상 대리인 초안</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>도구 (Python 표준 라이브러리)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/tools/matter_preflight.py">tools/matter_preflight.py</a></th><td>시작 전 점검</td></tr>
+      <tr><th><a href="starter/tools/matter_status.py">tools/matter_status.py</a></th><td>진행 현황</td></tr>
+      <tr><th><a href="starter/tools/record_index.py">tools/record_index.py</a></th><td>기록 목록</td></tr>
+      <tr><th><a href="starter/tools/extract_text.py">tools/extract_text.py</a></th><td>PDF→텍스트(pypdf 필요)</td></tr>
+      <tr><th><a href="starter/tools/claim_split.py">tools/claim_split.py</a></th><td>구성요소 분해</td></tr>
+      <tr><th><a href="starter/tools/question_gen.py">tools/question_gen.py</a></th><td>질문지 생성·점검</td></tr>
+      <tr><th><a href="starter/tools/answers_check.py">tools/answers_check.py</a></th><td>답변 점검</td></tr>
+      <tr><th><a href="starter/tools/brief_lint.py">tools/brief_lint.py</a></th><td>사실 점검</td></tr>
+      <tr><th><a href="starter/tools/logic_check.py">tools/logic_check.py</a></th><td>논리 점검</td></tr>
+      <tr><th><a href="starter/tools/review_draft.py">tools/review_draft.py</a></th><td>검수 의견표</td></tr>
+      <tr><th><a href="starter/tools/build_knowledge.py">tools/build_knowledge.py</a></th><td>지식 파일 K1~K6</td></tr>
+      <tr><th><a href="starter/tools/build_upload.py">tools/build_upload.py</a></th><td>스킬 사본·업로드 묶음</td></tr>
+      <tr><th><a href="starter/tools/orca_cmd_check.py">tools/orca_cmd_check.py</a></th><td>Orca 명령 대조</td></tr>
+      <tr><th><a href="starter/tools/common.py">tools/common.py</a></th><td>공통 함수</td></tr>
+      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 20개</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>데스크톱 앱</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/desktop/claude/01-프로젝트-지침.md">claude/01-프로젝트-지침.md</a></th><td>Claude 프로젝트 지침</td></tr>
+      <tr><th><a href="starter/desktop/chatgpt/01-프로젝트-지침.txt">chatgpt/01-프로젝트-지침.txt</a></th><td>ChatGPT 프로젝트 지침</td></tr>
+      <tr><th><a href="starter/desktop/copilot/01-에이전트-설정값.md">copilot/01-에이전트-설정값.md</a></th><td>Copilot Agent Builder 값</td></tr>
+      <tr><th><a href="starter/desktop/copilot/02-에이전트-지침.txt">copilot/02-에이전트-지침.txt</a></th><td>Copilot 에이전트 지침</td></tr>
+      <tr><th><a href="starter/desktop/knowledge/K3_쟁점표.md">knowledge/K1~K6</a></th><td>지식 파일(md, txt는 knowledge-txt)</td></tr>
+      <tr><th><a href="starter/desktop/prompts/역할별-프롬프트.md">prompts/역할별-프롬프트.md</a></th><td>역할마다 새 대화</td></tr>
+      <tr><th><a href="upload/patent-matter-orchestra.zip">upload/patent-matter-orchestra.zip</a></th><td>스킬 업로드 묶음(폴더 포함)</td></tr>
+      <tr><th><a href="upload/patent-matter-orchestra-flat.zip">upload/patent-matter-orchestra-flat.zip</a></th><td>스킬 업로드 묶음(SKILL.md가 맨 위)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>시범 결과 (가상 사건)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="sample/demo-log.txt">demo-log.txt</a></th><td>처음부터 끝까지 실행 기록</td></tr>
+      <tr><th><a href="sample/T1-elements.md">T1-elements.md</a></th><td>분해표</td></tr>
+      <tr><th><a href="sample/T3-questions.md">T3-questions.md</a></th><td>엔지니어 질문지</td></tr>
+      <tr><th><a href="sample/answers-summary.md">answers-summary.md</a></th><td>답변 현황</td></tr>
+      <tr><th><a href="sample/T6-brief-v0.md">T6-brief-v0.md</a></th><td>요지서 첫 초안(논리 점검 실패)</td></tr>
+      <tr><th><a href="sample/T6-brief.md">T6-brief.md</a></th><td>고친 요지서</td></tr>
+      <tr><th><a href="sample/T8-review.md">T8-review.md</a></th><td>검수 의견표</td></tr>
+      <tr><th><a href="sample/K3-sample.md">K3-sample.md</a></th><td>지식 파일 예</td></tr>
+    </tbody>
+  </table></div>
+
+</div>
+</body>
+</html>
