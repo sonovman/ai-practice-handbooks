@@ -1,0 +1,4 @@
+work/*
+!work/README.md
+__pycache__/
+*.pyc

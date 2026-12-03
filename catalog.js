@@ -800,5 +800,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "ztd-charts/templates/" },
       { label: "키트 ZIP", href: "ztd-charts/downloads/ztd-charts-kit.zip" }
     ]
+  },
+  {
+    id: "ax-talent",
+    no: "47",
+    category: "AX 인재",
+    title: "AX 시대, 사람은 무엇으로 뽑고 어떻게 기르나 — AI의 강점·약점에서 출발한 역량 평가와 훈련",
+    subtitle: "AI가 낸 것을 판독하고 끝까지 책임지고 AI 없이도 설명하는 사람 — 함정 초안 판독·구술 방어·구조화 면접과 \"먼저 내 답, 그다음 AI\" 루틴",
+    summary: "2026년 연구를 원문으로 확인해 AI가 잘하는 것(정답형·텍스트형 과제)과 약한 것(요구사항을 끝까지 추적·검증, 자기 확신 보정)을 가르고, 사람이 갖출 판독·자율과 책임·지식 기반 3영역 8항목을 정리했습니다. 선발에서 무엇을 어떻게 시험할지(AI 허용 판독 과제와 AI 없는 구술 방어를 같은 결과물로 잇기, 평가자 2명·사람의 결정), 개인의 학습·훈련 루틴, 평가표·면접 질문지·주간 루틴·체크리스트·엑셀 양식과 채점·점검 도구, 인공지능기본법 등 법적 주의, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 학습 모드와 Antigravity 구축법을 담았습니다.",
+    reader: "채용·인사·교육 담당자, 팀장, AI를 쓰면서 실력을 지키고 싶은 실무자와 취업 준비생",
+    version: "1.0",
+    date: "2026-12-03",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "ax-talent/", primary: true },
+      { label: "템플릿 내려받기", href: "ax-talent/templates/" },
+      { label: "키트 ZIP", href: "ax-talent/downloads/ax-talent-kit.zip" }
+    ]
   }
 ];

@@ -51,6 +51,7 @@
 | 44 | 초보자도 따라 하는 Codex CLI — 설치·설정·AGENTS.md·스킬·바이브 코딩 | [화면](https://sonovman.github.io/ai-practice-handbooks/codex-cli-handson/) | [템플릿](codex-cli-handson/templates/) · [키트](codex-cli-handson/downloads/codex-cli-handson-kit.zip) |
 | 45 | 노트북LM(Gemini Notebook)과 Claude 연결하기 — 지식재산팀 실전 응용 | [화면](https://sonovman.github.io/ai-practice-handbooks/gemini-notebook-claude/) | [템플릿](gemini-notebook-claude/templates/) · [키트](gemini-notebook-claude/downloads/gemini-notebook-claude-kit.zip) |
 | 46 | ztd-charts — 보고서처럼 읽히는 차트를 Claude Desktop·Claude Code에 붙여 쓰기 | [화면](https://sonovman.github.io/ai-practice-handbooks/ztd-charts/) | [템플릿](ztd-charts/templates/) · [키트](ztd-charts/downloads/ztd-charts-kit.zip) |
+| 47 | AX 시대, 사람은 무엇으로 뽑고 어떻게 기르나 — AI의 강점·약점에서 출발한 역량 평가와 훈련 | [화면](https://sonovman.github.io/ai-practice-handbooks/ax-talent/) | [템플릿](ax-talent/templates/) · [키트](ax-talent/downloads/ax-talent-kit.zip) |
 
 ## 폴더 구성
 
@@ -107,6 +108,7 @@ ai-practice-handbooks/
 ├── codex-cli-handson/ 44편 (img/ 그림 SVG 3종, templates/ starter AGENTS.md·vibe-game-builder·mail-draft-only 스킬·config.toml 예시·codex_doctor·sprite_sheet 도구·예제 게임·프롬프트 7종, sample/ 시범 기록·게임 화면, upload/ 웹 앱용, downloads/ ZIP)
 ├── gemini-notebook-claude/ 45편 (img/ 그림 SVG 2종, templates/ starter AGENTS.md·비밀 자료 규칙·ip-notebook-curator 스킬·source_gate·gn_api 도구·연습 목록·Antigravity 설정 예시·프롬프트 6종, sample/ 점검표·시범 기록, upload/ 웹 앱용, downloads/ ZIP)
 ├── ztd-charts/ 46편 (img/ 그림 SVG 2종, templates/ starter AGENTS.md·설치 안전 규칙·ztd-chart-maker 스킬·table_to_spec·spec_lint·make_dashboard 도구·클라이언트 설정 6종·고친 spec 5종·실수 모음·연습 표·프롬프트 5종, sample/ 시범 기록·렌더 비교·대시보드 화면, upload/ 웹 앱용, downloads/ ZIP)
+├── ax-talent/ 47편 (img/ 그림 SVG 2종, templates/ starter AGENTS.md·공정 평가 규칙·ax-talent-assessor·ax-practice-coach 스킬·assessment_lint·score_audit·panel_score·calibration·routine_log 도구·양식 7종·엑셀 양식·가상 판독 과제·지원자·평가자·4주 기록 예시·프롬프트 7종, sample/ 시범 기록·결과, upload/ 웹 앱용 2종, downloads/ ZIP)
 └── data/               공용 자료
 ```
 
