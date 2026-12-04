@@ -242,7 +242,7 @@ python tools/matter_status.py</pre></div>
 
     <h3>심화 분석 (선택) — 회피·균등·침해 대비가 걸린 경우</h3>
     <p>기본 분해만으로 부족하면 <code>claim-design-around</code> 스킬을 같은 독립항에 한 번 더 돌립니다. 이 스킬은 독립항을 구성요소로 나누어 도면부호와 대응시키고, 구성마다 기술적 필요성·한정사항·회피설계안과 잔존위험을 분석하며, 도면 읽기 보조자료를 만듭니다. 사내에 이 스킬이 없으면 이 단계는 건너뛰고 기본 분해표로 진행합니다. 청구항 해석은 <a href="../claim-construction/">31편 청구범위 해석</a>, Claim Chart 작성은 <a href="../claim-chart/">30편 청구항 분해와 Claim Chart</a>의 흐름을 따릅니다.</p>
-    <p>함께 볼 편은 다음과 같습니다. <a href="../claim-analyzer/">06편 구성특징 분석 도우미</a>는 도면이 읽히는 청구항 분석을 네 가지 플랫폼에서 다룹니다. 분해된 구성을 도면과 맞춰 읽을 때 참고합니다. <a href="../design-around/">32편 회피설계 판단</a>은 회피설계 판단의 절차와 규칙을 30~32편 통합 오케스트레이터와 함께 정리합니다. 회피설계안과 잔존위험을 판단할 때 씁니다. <a href="../patent-spec-agent/">35편 발명신고서에서 명세서 초안까지</a>는 대화형 작성 에이전트로 명세서 초안을 만드는 흐름입니다. 정정이나 대응서면에서 명세서 기재를 다시 쓸 때 참고합니다.</p>
+    <p>S1에서 함께 쓸 도구는 다음과 같습니다. <a href="../claim-analyzer/">06편 구성특징 분석 도우미</a>는 독립항 구성요소를 공보 도면의 부호에 대응시키고 도면 읽기 보조 HTML을 만듭니다. <code>claim_split.py</code>의 부호 대조를 보완하는 검증 단계로 씁니다. 외부 AI 플랫폼을 거치므로 사내 승인 환경에서만 쓰고, 미공개 자료를 개인 계정에 넣지 않습니다. 발명 단계에서 명세서를 새로 쓰는 일은 <a href="../patent-spec-agent/">35편 발명신고서에서 명세서 초안까지</a>의 흐름이며, S1의 이해 작업과는 목적이 다릅니다.</p>
     <div class="code"><button class="copy">복사</button><pre>claim-design-around로 청구항 1을 분석해 줘.
 입력: record/text/특허공보.txt (청구항 1, 명세서, 도면 설명)
 결과: work/T1/deep.md — 구성마다 근거 위치(문단·도면)를 붙이고, 근거 없는 설명은 [가설]로 표시
@@ -250,6 +250,7 @@ python tools/matter_status.py</pre></div>
     <p>결과는 내부 메모로 두고, 회피설계안과 잔존위험은 대리인 요지서에 판단에 필요한 만큼만 옮깁니다. 기록 내용은 웹 검색어로 쓰지 않습니다. 엔지니어가 확인할 항목은 쟁점표의 <code>need_tech</code> 칸으로 옮겨 G2 질문지에 넣습니다.</p>
 
     <h3>S2·S3 예비 쟁점과 1차 질문지</h3>
+    <p>31편 해석 결과가 나온 뒤에는 <a href="../design-around/">32편 회피설계 판단</a>으로 회피설계 옵션을 비교합니다. 이 편은 30·31편의 결과와 제품 계획, 설계 동결일을 입력으로 받으므로 S1에서는 쓰지 않습니다. 위험 등급은 도구가 매기더라도 최종 판단은 사람이 합니다.</p>
     <p>쟁점표(<code>case/issues.csv</code>)는 구성마다 다섯 관점(문언의 폭, 실시예와 청구항의 차이, 상대 제품·선행기술에서 빠질 구성, 종전 진술, 절차별 쟁점)으로 채우고, <code>need_tech</code> 칸에 엔지니어에게 확인할 기술정보를 적습니다.</p>
     <div class="code"><button class="copy">복사</button><pre>python tools/question_gen.py make --due 2026-12-09
 python tools/question_gen.py lint work/T3/questions.csv</pre></div>
