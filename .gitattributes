@@ -1,0 +1,33 @@
+# 줄바꿈·바이너리 규칙 — 어느 컴퓨터에서 작업해도 같은 결과가 나오도록 고정합니다.
+# 저장소 안에는 텍스트를 LF로 저장하고, 꺼낼 때(checkout) 아래 규칙대로 바꿉니다.
+
+# 기본: git이 텍스트/바이너리를 자동 판별
+* text=auto
+
+# 윈도우 줄바꿈(CRLF)을 유지해야 하는 파일
+catalog.js   text eol=crlf
+README.md    text eol=crlf
+*.csv        text eol=crlf
+*.bat        text eol=crlf
+*.cmd        text eol=crlf
+*.ps1        text eol=crlf
+
+# 리눅스·맥에서 실행되는 스크립트는 LF 고정(CRLF면 실행 오류)
+*.sh         text eol=lf
+
+# 바이너리: 줄바꿈 변환 금지
+*.pdf        binary
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.webp       binary
+*.ico        binary
+*.mp4        binary
+*.mp3        binary
+*.zip        binary
+*.docx       binary
+*.xlsx       binary
+*.pptx       binary
+*.hwp        binary
+*.hwpx       binary
