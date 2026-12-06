@@ -10,7 +10,7 @@
   PS> markitdown report.pdf
   → FileConversionException ... PdfConverter threw MissingDependencyException ...
     include the optional dependency [pdf] or [all] ...
-  ※ 원고가 말한 "기본 옵션만으로는 PDF 변환기를 찾지 못한다"가 그대로 재현됨.
+  ※ 기초 자료가 말한 "기본 옵션만으로는 PDF 변환기를 찾지 못한다"가 그대로 재현됨.
 
   참고: 처음에 README 예시대로 `uv venv --python=3.12` 를 쓰자 이 PC에서는
   "Missing expected target directory for Python minor version link" 오류로 멈췄다(uv가 내려받은
@@ -68,7 +68,7 @@
   PS> uv pip install markitdown[all]   (PowerShell에서는 따옴표 없이도 됨. 다른 셸을 생각해 따옴표 권장)
   PS> markitdown report.pdf → 정상. 가상환경을 지우고 다시 만들 필요는 없었다.
 
-[11] 원고에 링크된 유튜브(Coders Academy, 10분 37초)를 MarkItDown으로 변환
+[11] 기초 자료에 링크된 유튜브(Coders Academy, 10분 37초)를 MarkItDown으로 변환
   PS> markitdown "https://www.youtube.com/watch?v=UFEVQdJeWeQ" -o yt.md   → 8 KB(제목·설명·자막)
   설명란 명령: uv venv → .venv\Scripts\Activate.ps1 → uv pip install markitdown → uv run markitdown sample.pdf(실패)
              → uv pip install markitdown[all] → 성공. 위 [1]·[2]·[10]과 같은 흐름. (자막 원문은 저작권 때문에 싣지 않음)

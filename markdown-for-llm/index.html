@@ -62,7 +62,7 @@
       <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">문서는 AI에 바로 올리지 말고 <b>내 PC에서 MarkItDown으로 .md로 바꾸세요.</b> 설치는 반드시 <code>"markitdown[all]"</code>, 결과는 <b>원본 밖 폴더</b>에, 넘기기 전에는 <b>제목(#)·표·그림·숫자</b>를 점검합니다. 스캔 PDF는 비어 나오므로 <b>로컬 OCR</b>을 먼저 고르세요.</p>
       <p style="opacity:.75;font-size:15px">순서: ① <code>winget install --id=astral-sh.uv -e</code> ② <code>uv tool install "markitdown[all]"</code> ③ 복사본 폴더에서 <code>md_batch.py</code>로 일괄 변환 ④ <code>md_check.py</code>로 점검 → 멈춤은 OCR, 확인은 보정 ⑤ 숫자 대조 뒤 AI에 넘기기 ⑥ 반복 업무는 <a href="#s9" style="color:inherit">스킬</a>로, Claude Code는 <a href="#s7" style="color:inherit">MCP</a>로.</p>
     </div>
-    <div class="note"><b>무엇을 확인했나</b> — 사용자가 준 원고 두 편(MarkItDown 해설, 설치·MCP·OCR 조사 메모)을 바탕으로, 2026. 12. 6. 공식 저장소·PyPI·각 서비스 도움말로 사실을 다시 확인했습니다(MarkItDown 0.1.10, markitdown-mcp 0.0.1a9, markitdown-ocr 0.1.3, uv 0.13). 작성자 PC(Windows 11, PowerShell 5.1)에서 <b>uv 설치 흐름, 기본 설치와 <code>[all]</code>의 차이, 다섯 형식 변환, 스캔 PDF, OCR 플러그인 연결, MCP 서버, Claude Code 연동</b>을 실제로 돌렸습니다(<a href="templates/sample/demo-log.txt">기록</a>). 원고에 링크된 유튜브(Coders Academy 튜토리얼)는 MarkItDown으로 제목·설명·자막을 받아 내용을 대조했습니다. 실제 비전 모델로 한 OCR과 Claude·ChatGPT·Gemini 웹의 스킬 업로드 화면은 이 환경에서 실행하지 못했습니다(13장).</div>
+    <div class="note"><b>무엇을 확인했나</b> — 기초 자료 두 편(MarkItDown 해설, 설치·MCP·OCR 조사 메모)을 바탕으로, 2026. 12. 6. 공식 저장소·PyPI·각 서비스 도움말로 사실을 다시 확인했습니다(MarkItDown 0.1.10, markitdown-mcp 0.0.1a9, markitdown-ocr 0.1.3, uv 0.13). 작성자 PC(Windows 11, PowerShell 5.1)에서 <b>uv 설치 흐름, 기본 설치와 <code>[all]</code>의 차이, 다섯 형식 변환, 스캔 PDF, OCR 플러그인 연결, MCP 서버, Claude Code 연동</b>을 실제로 돌렸습니다(<a href="templates/sample/demo-log.txt">기록</a>). 기초 자료에 링크된 유튜브(Coders Academy 튜토리얼)는 MarkItDown으로 제목·설명·자막을 받아 내용을 대조했습니다. 실제 비전 모델로 한 OCR과 Claude·ChatGPT·Gemini 웹의 스킬 업로드 화면은 이 환경에서 실행하지 못했습니다(13장).</div>
   </section>
 
   <!-- 1 -->
@@ -86,7 +86,7 @@
   <!-- 2 -->
   <section id="s2">
     <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
-    <p>원고의 흐름(왜 Markdown인가 → MarkItDown 설치·사용 → 주의할 점 → AI별 사용 → 요청 틀)을 그대로 따르되, 직접 돌려 보며 아래를 바꾸거나 보탰습니다.</p>
+    <p>기초 자료의 흐름(왜 Markdown인가 → MarkItDown 설치·사용 → 주의할 점 → AI별 사용 → 요청 틀)을 그대로 따르되, 직접 돌려 보며 아래를 바꾸거나 보탰습니다.</p>
     <div class="note"><b>① PDF를 채팅창에 그대로 → 변환한 .md를 넘긴다</b> — 처음에는 원본을 바로 올리는 것이 가장 쉬워 보입니다. 그런데 Claude는 PDF의 쪽마다 글자와 쪽 그림을 함께 처리하므로(공식 안내: 쪽당 글자 토큰 대략 1,500~3,000에 그림 토큰이 더해짐) 그림이 중요하지 않은 문서라면 .md가 훨씬 가볍습니다. 시범 문서는 2쪽 PDF가 .md로 311토큰이었습니다. 다만 <b>그림·그래프가 핵심인 문서는 원본을 함께</b> 줍니다.</div>
     <div class="note"><b>② "pip 한 줄로 설치" → 처음부터 <code>"markitdown[all]"</code></b> — 기본 <code>markitdown</code>만 설치하면 PDF에서 <code>MissingDependencyException</code>이 납니다. 작성자 PC에서 그대로 재현됐고, 테스트에서도 같은 지점에서 한 번 막힌 적이 있습니다. 가상환경을 지우고 다시 만들어 보았지만,시험해 보니 <b>같은 가상환경에 <code>[all]</code>만 덧붙여 설치해도</b> 바로 됐습니다.</div>
     <div class="note"><b>③ 가상환경 활성화부터 → 초보자는 <code>uv tool install</code></b> — <code>uv venv</code> → <code>Activate.ps1</code> 흐름은 개발에는 좋지만, PowerShell 실행 정책에 막히거나 다음 날 "명령을 찾을 수 없음"이 나오기 쉽습니다. 초보자에게는 <code>uv tool install "markitdown[all]"</code> 한 줄로 어디서나 <code>markitdown</code>을 쓰게 하는 길을 먼저 권합니다. 또 공식 README의 <code>uv venv --python=3.12</code>는 이 PC에서 uv가 받은 파이썬을 연결하지 못해 멈췄고, 이미 설치된 3.13을 지정하자 됐습니다(3.10~3.14 지원).</div>
@@ -105,7 +105,7 @@
       <tbody>
         <tr><th>AI가 익숙한 말</th><td>MarkItDown 공식 README는 GPT-4o 같은 주류 LLM이 Markdown을 "원래 쓰는 말처럼" 다루고, 시키지 않아도 답에 Markdown을 쓰는 것을 보면 많이 학습했다고 설명합니다.</td></tr>
         <tr><th>구조가 남는다</th><td><code>#</code>(제목), <code>-</code>(목록), <code>|</code>(표)만으로 "어느 제목 아래 어느 칸에 어떤 숫자"인지가 글자로 남습니다. 워드·엑셀·PDF는 그릇 모양이 제각각이라 그대로 넣으면 칸이 무너지기 쉽습니다.</td></tr>
-        <tr><th>토큰이 적다</th><td>기호가 적은 일반 글에 가깝습니다. 원고 자료는 22쪽 PDF를 Claude에 그대로 넣으면 43,981토큰, .md로 바꾸면 9,620토큰(78% 절감), 자료 세 권에서 67~80% 절감을 보고했습니다(이 편에서 다시 재지는 않았습니다).</td></tr>
+        <tr><th>토큰이 적다</th><td>기호가 적은 일반 글에 가깝습니다. 기초 자료는 22쪽 PDF를 Claude에 그대로 넣으면 43,981토큰, .md로 바꾸면 9,620토큰(78% 절감), 자료 세 권에서 67~80% 절감을 보고했습니다(이 편에서 다시 재지는 않았습니다).</td></tr>
         <tr><th>어디서나 같다</th><td>일반 텍스트라 Claude·ChatGPT·Gemini·Copilot·에이전트·벡터 DB 어디에 넣어도 같은 결과물입니다. 사람이 메모장으로 열어 고칠 수도 있습니다.</td></tr>
       </tbody>
     </table></div>
@@ -389,7 +389,7 @@ description: 문서(PDF·워드·엑셀·PPT·HTML)를 LLM 입력용 Markdown으
         ④ Claude Code에는 <code>claude mcp add</code>, 팀은 <code>.mcp.json</code><br>
         ⑤ 에이전트·지식 베이스·벡터 DB 적재의 <b>맨 앞 단계</b>로.</div>
     </div>
-    <h3>초보자용 요청 틀 (원고의 '찰떡 요청'을 다듬은 것)</h3>
+    <h3>초보자용 요청 틀 (최초 '찰떡 요청'을 다듬은 것)</h3>
     <div class="code"><button class="copy">복사</button><pre>문서들을 AI가 읽기 쉽게 Microsoft MarkItDown으로 .md 파일로 바꾸고 싶어. 처음 써 봐.
 - 대상 문서 종류: [예: 워드, 엑셀, PDF]
 - 복사본 폴더: [예: C:\work\md-lab\in]
@@ -443,7 +443,7 @@ description: 문서(PDF·워드·엑셀·PPT·HTML)를 LLM 입력용 Markdown으
         <tr><th>MCP 서버</th><td><code>uvx markitdown-mcp</code> → 프로토콜 2025-06-18, 도구 <code>convert_to_markdown</code>, 띄어쓰기 한글 파일명(URI 인코딩)도 534자 변환</td></tr>
         <tr><th>Claude Code</th><td><code>claude mcp add -s project …</code> → .mcp.json 생성, 승인 대기 상태 확인. 비대화 실행에서 MCP 도구로 PDF를 읽고 합계 행을 정확히 답함</td></tr>
         <tr><th>uv tool install</th><td><code>markitdown</code>·<code>markitdown-mcp</code> 실행 파일 설치, <code>uvx --from "markitdown[all]"</code> 일회 실행 정상</td></tr>
-        <tr><th>유튜브 영상</th><td>MarkItDown으로 원고의 영상 URL을 변환해 설명·자막을 받음. 설명란 명령 흐름(<code>uv venv</code> → 활성화 → 기본 설치 실패 → <code>[all]</code>)이 위 시험과 일치</td></tr>
+        <tr><th>유튜브 영상</th><td>MarkItDown으로 기초 자료의 영상 URL을 변환해 설명·자막을 받음. 설명란 명령 흐름(<code>uv venv</code> → 활성화 → 기본 설치 실패 → <code>[all]</code>)이 위 시험과 일치</td></tr>
         <tr><th>키트 도구</th><td>시험 23개 통과(<code>python -m unittest discover -s tools -p "test_*.py"</code>), 스킬 점검·업로드 묶음 3종 생성</td></tr>
       </tbody>
     </table></div>
@@ -497,15 +497,15 @@ description: 문서(PDF·워드·엑셀·PPT·HTML)를 LLM 입력용 Markdown으
       <li>uv 설치: <a href="https://docs.astral.sh/uv/getting-started/installation/">uv Installation</a> · 로컬 OCR 대안: <a href="https://ocrmypdf.readthedocs.io/">OCRmyPDF</a></li>
       <li>Claude PDF 처리(쪽마다 글자+그림): <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">PDF support</a> · Claude 스킬: <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Use skills in Claude</a> · Claude Code MCP: <code>claude mcp add --help</code>(2.1.332)</li>
       <li>ChatGPT 스킬: <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a> · Gemini 스킬: <a href="https://support.google.com/gemini?p=pn_skills">Create and manage skills for Gemini Apps</a> · <a href="https://workspaceupdates.googleblog.com/2026/11/share-skills-add-files-from-Drive-Notebook-Photos-to-skills-Gemini-app.html">Workspace Updates 2026. 11. 16.</a> · M365 Copilot: <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot">Create and edit skills with Copilot</a></li>
-      <li>원고에 링크된 영상: <a href="https://www.youtube.com/watch?v=UFEVQdJeWeQ">Coders Academy, Microsoft MarkItDown Tutorial(10분 37초)</a> — MarkItDown으로 설명·자막을 받아 대조. 원고 조사 메모가 인용한 가이드: <a href="https://www.aibuilderclub.com/blog/markitdown-microsoft-convert-files-markdown-llm">AI Builder Club</a> · <a href="https://zentor.ai/blog/markitdown-missing-content">Zentor Blog</a></li>
-      <li>원고 자료: 「MD 변환」(MarkItDown 해설·요청 틀, 22쪽 PDF 토큰 비교 수치 포함) · 「MarkItDown uv·Claude Code MCP·OCR 조사 메모」(2026. 12. 5.)</li>
+      <li>기초 자료에 링크된 영상: <a href="https://www.youtube.com/watch?v=UFEVQdJeWeQ">Coders Academy, Microsoft MarkItDown Tutorial(10분 37초)</a> — MarkItDown으로 설명·자막을 받아 대조. 조사 메모가 인용한 가이드: <a href="https://www.aibuilderclub.com/blog/markitdown-microsoft-convert-files-markdown-llm">AI Builder Club</a> · <a href="https://zentor.ai/blog/markitdown-missing-content">Zentor Blog</a></li>
+      <li>기초 자료: 「MD 변환」(MarkItDown 해설·요청 틀, 22쪽 PDF 토큰 비교 수치 포함) · 「MarkItDown uv·Claude Code MCP·OCR 조사 메모」(2026. 12. 5.)</li>
     </ul>
     <p>함께 읽기: <a href="../local-llm/">25편 로컬 LLM 장비</a> · <a href="../llm-context/">26편 LLM과 맥락</a> · <a href="../token-saving/">27편 토큰·비용 절약</a> · <a href="../skill-shelf/">39편 스킬 서랍</a> · <a href="../agent-skill-standard/">41편 에이전트·스킬 관리 표준</a> · <a href="../claude-code-handson/">42편 Claude Code</a></p>
   </section>
 
   <footer>
     작성: 이진수 (변리사) · 2026. 12. 6. · CC BY-NC 4.0<br>
-    사용자가 준 원고 두 편을 바탕으로 생성형 AI의 도움을 받아 공식 자료로 사실을 다시 확인하고, 작성자 PC에서 설치·변환·OCR 연결·MCP·Claude Code 연동을 직접 실행했으며, 도구 4종을 만들어 시험 23개로 검증하고 사람이 검토했습니다. 시범 문서의 회사·숫자는 지어낸 것입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+    기초 자료 두 편을 바탕으로 생성형 AI의 도움을 받아 공식 자료로 사실을 다시 확인하고, 작성자 PC에서 설치·변환·OCR 연결·MCP·Claude Code 연동을 직접 실행했으며, 도구 4종을 만들어 시험 23개로 검증하고 사람이 검토했습니다. 시범 문서의 회사·숫자는 지어낸 것입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
   </footer>
 </main>
 </div>
