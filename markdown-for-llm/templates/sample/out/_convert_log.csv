@@ -1,0 +1,7 @@
+﻿원본,결과,상태,결과 바이트,초,오류
+in\budget.xlsx,out\budget.xlsx.md,성공,546,4.72,
+in\report.docx,out\report.docx.md,성공,885,3.64,
+in\report.pdf,out\report.pdf.md,성공,895,3.59,
+in\scanned.pdf,out\scanned.pdf.md,성공(빈 결과: 스캔 PDF 의심),0,3.48,
+in\slides.pptx,out\slides.pptx.md,성공,748,3.47,
+in\회의 자료 2026.pdf,out\회의 자료 2026.pdf.md,성공,895,3.62,

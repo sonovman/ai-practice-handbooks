@@ -836,5 +836,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "patent-matter-orchestra/templates/" },
       { label: "키트 ZIP", href: "patent-matter-orchestra/downloads/patent-matter-orchestra-kit.zip" }
     ]
+  },
+  {
+    id: "markdown-for-llm",
+    no: "49",
+    category: "데이터",
+    title: "AI에 넣기 전에 Markdown으로 — MarkItDown 설치부터 스캔 PDF·Claude Code MCP·스킬까지",
+    subtitle: "변환 → 기계 점검 → 숫자 대조 → 넘기기, Windows uv 명령과 Claude·ChatGPT·Gemini·Copilot 스킬 템플릿까지 직접 돌려 본 순서대로",
+    summary: "문서를 LLM에 넣기 전에 Markdown으로 바꾸면 왜 구조와 토큰에서 유리한지, Microsoft MarkItDown을 Windows에서 uv로 설치하는 정확한 명령(기본 설치와 [all]의 차이), 폴더 일괄 변환과 점검·보정, 스캔 PDF를 로컬 우선으로 OCR하는 경로, Claude Code에 MCP로 붙이는 방법을 작성자 PC에서 실행한 결과와 함께 안내합니다. 같은 스킬 템플릿(md-convert)을 Claude·ChatGPT·Gemini·Microsoft 365 Copilot에 만들고 올리는 방법, 초보자 요청 틀과 개발자용 Python·MCP 가이드, 실무 체크리스트, 표준 라이브러리 도구 4종과 시험 23개를 담았습니다.",
+    reader: "AI에 문서를 자주 넣는 실무자, 표와 숫자가 많은 문서를 다루는 지식재산팀·법무팀",
+    version: "1.0",
+    date: "2026-12-06",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "markdown-for-llm/", primary: true },
+      { label: "템플릿 내려받기", href: "markdown-for-llm/templates/" },
+      { label: "키트 ZIP", href: "markdown-for-llm/downloads/markdown-for-llm-kit.zip" }
+    ]
   }
 ];

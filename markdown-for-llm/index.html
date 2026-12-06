@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI에 넣기 전에 Markdown으로 — MarkItDown 설치부터 스캔 PDF·Claude Code MCP·스킬까지</title>
+<meta name="description" content="문서를 LLM에 넣기 전에 Markdown으로 바꾸면 왜 유리한지, Microsoft MarkItDown의 Windows uv 설치·일괄 변환·점검·스캔 PDF OCR·Claude Code MCP 연동, Claude·ChatGPT·Gemini·Copilot에서 쓰는 법과 스킬 템플릿을 초보자 눈높이로.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .key code { background: rgba(255,255,255,.16); color: inherit; }
+  .tbl td small { color: var(--sub); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 전체 구조</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 왜 Markdown인가</a></li>
+      <li><a href="#s4">4. Windows 설치(uv)</a></li>
+      <li><a href="#s5">5. 변환·점검·보정</a></li>
+      <li><a href="#s6">6. 스캔 PDF(OCR)</a></li>
+      <li><a href="#s7">7. Claude Code MCP 연동</a></li>
+      <li><a href="#s8">8. 각 AI에서 쓰기</a></li>
+      <li><a href="#s9">9. 스킬 템플릿 해설</a></li>
+      <li><a href="#s10">10. Claude·ChatGPT·Gemini에 스킬 올리기</a></li>
+      <li><a href="#s11">11. 상황별 가이드</a></li>
+      <li><a href="#s12">12. 실무 체크리스트</a></li>
+      <li><a href="#s13">13. 직접 돌려 본 결과</a></li>
+      <li><a href="#s14">14. 주의할 점</a></li>
+      <li><a href="#s15">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 49 · 데이터</div>
+  <h1>AI에 넣기 전에 Markdown으로</h1>
+  <p class="lead">워드·엑셀·PDF를 AI 채팅창에 그대로 올리면 표의 칸이 무너지거나, 쪽마다 그림까지 함께 읽느라 토큰을 많이 씁니다. 이 편은 문서를 먼저 <b>Markdown(.md)으로 바꾸고 → 기계로 점검하고 → 사람이 숫자를 대조한 뒤</b> 넘기는 습관을 만듭니다. 도구는 Microsoft가 공개한 <b>MarkItDown</b>(MIT, 내 PC에서 동작)이고, Windows의 <b>uv 설치 명령</b>, <b>스캔 PDF OCR</b>, <b>Claude Code MCP 연동</b>, 그리고 Claude·ChatGPT·Gemini·Microsoft 365 Copilot에 같은 <b>스킬 템플릿</b>을 올려 쓰는 방법까지 작성자 PC에서 직접 실행해 확인한 순서대로 안내합니다.</p>
+  <div class="meta">
+    <b>독자</b><span>AI에 문서를 자주 넣는 실무자(초보자 길과 개발자 길을 나눠 안내), 지식재산팀·법무팀처럼 표와 숫자가 많은 문서를 다루는 사람</span>
+    <b>분량</b><span>읽기 약 30분 · 첫 설치 약 15분 · 템플릿(스킬 md-convert · AGENTS.md·규칙 · 도구 4종과 시험 23개 · 로컬 OCR 예제 · 프롬프트 4종 · .mcp.json · 가상 문서 시범)</span>
+    <b>판</b><span>1.0 · 2026. 12. 6.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">문서는 AI에 바로 올리지 말고 <b>내 PC에서 MarkItDown으로 .md로 바꾸세요.</b> 설치는 반드시 <code>"markitdown[all]"</code>, 결과는 <b>원본 밖 폴더</b>에, 넘기기 전에는 <b>제목(#)·표·그림·숫자</b>를 점검합니다. 스캔 PDF는 비어 나오므로 <b>로컬 OCR</b>을 먼저 고르세요.</p>
+      <p style="opacity:.75;font-size:15px">순서: ① <code>winget install --id=astral-sh.uv -e</code> ② <code>uv tool install "markitdown[all]"</code> ③ 복사본 폴더에서 <code>md_batch.py</code>로 일괄 변환 ④ <code>md_check.py</code>로 점검 → 멈춤은 OCR, 확인은 보정 ⑤ 숫자 대조 뒤 AI에 넘기기 ⑥ 반복 업무는 <a href="#s9" style="color:inherit">스킬</a>로, Claude Code는 <a href="#s7" style="color:inherit">MCP</a>로.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 사용자가 준 원고 두 편(MarkItDown 해설, 설치·MCP·OCR 조사 메모)을 바탕으로, 2026. 12. 6. 공식 저장소·PyPI·각 서비스 도움말로 사실을 다시 확인했습니다(MarkItDown 0.1.10, markitdown-mcp 0.0.1a9, markitdown-ocr 0.1.3, uv 0.13). 작성자 PC(Windows 11, PowerShell 5.1)에서 <b>uv 설치 흐름, 기본 설치와 <code>[all]</code>의 차이, 다섯 형식 변환, 스캔 PDF, OCR 플러그인 연결, MCP 서버, Claude Code 연동</b>을 실제로 돌렸습니다(<a href="templates/sample/demo-log.txt">기록</a>). 원고에 링크된 유튜브(Coders Academy 튜토리얼)는 MarkItDown으로 제목·설명·자막을 받아 내용을 대조했습니다. 실제 비전 모델로 한 OCR과 Claude·ChatGPT·Gemini 웹의 스킬 업로드 화면은 이 환경에서 실행하지 못했습니다(13장).</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>전체 구조</h2>
+    <div class="graph">
+      <div class="node dark"><span class="id">0</span><b>사내 규칙 확인 → 복사본 폴더</b><p>AI에 넣어도 되는 문서인지 먼저. 원본은 건드리지 않고 <code>in\</code>에 복사본만.</p></div>
+      <div class="edge"><span>내 PC에서만</span></div>
+      <div class="node"><span class="id">1</span><b>변환 — MarkItDown</b><p>PDF·워드·엑셀·PPT·HTML → .md. 폴더째는 <code>md_batch.py</code>. 결과는 <code>out\</code>.</p></div>
+      <div class="edge"><span>기계 점검 md_check.py</span></div>
+      <div class="node"><span class="id">2</span><b>판정</b><p><b>멈춤</b>: 빈 결과(스캔 PDF) · <b>확인</b>: 제목 없음·표 칸 어긋남·표 머리줄 비어 있음·그림 · <b>통과</b></p></div>
+      <div class="edge"><span>멈춤이면</span></div>
+      <div class="node"><span class="id">2a</span><b>OCR — 로컬 우선</b><p>원본 텍스트 PDF 다시 구하기 → 내 PC 비전 모델(markitdown-ocr) 또는 OCRmyPDF → (승인 시) 회사 계약 클라우드.</p></div>
+      <div class="edge"><span>사람 보정·대조</span></div>
+      <div class="node"><span class="id">3</span><b>보정과 숫자 대조</b><p>제목에 #, 표 머리줄 정리, 그림 한 줄 설명. <code>numbers.csv</code>로 금액·날짜·합계 O/X.</p></div>
+      <div class="edge"><span>넘기기</span></div>
+      <div class="node end"><span class="id">4</span><b>Claude · ChatGPT · Gemini · Copilot · Claude Code(MCP)</b><p>첫 줄에 출처·대조 여부. 반복 업무는 스킬 <code>md-convert</code>로 같은 절차를 어디서나.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <p>원고의 흐름(왜 Markdown인가 → MarkItDown 설치·사용 → 주의할 점 → AI별 사용 → 요청 틀)을 그대로 따르되, 직접 돌려 보며 아래를 바꾸거나 보탰습니다.</p>
+    <div class="note"><b>① PDF를 채팅창에 그대로 → 변환한 .md를 넘긴다</b> — 처음에는 원본을 바로 올리는 것이 가장 쉬워 보입니다. 그런데 Claude는 PDF의 쪽마다 글자와 쪽 그림을 함께 처리하므로(공식 안내: 쪽당 글자 토큰 대략 1,500~3,000에 그림 토큰이 더해짐) 그림이 중요하지 않은 문서라면 .md가 훨씬 가볍습니다. 시범 문서는 2쪽 PDF가 .md로 311토큰이었습니다. 다만 <b>그림·그래프가 핵심인 문서는 원본을 함께</b> 줍니다.</div>
+    <div class="note"><b>② "pip 한 줄로 설치" → 처음부터 <code>"markitdown[all]"</code></b> — 기본 <code>markitdown</code>만 설치하면 PDF에서 <code>MissingDependencyException</code>이 납니다. 작성자 PC에서 그대로 재현됐고, 원고에 링크된 영상도 같은 지점에서 한 번 막힙니다. 영상은 가상환경을 지우고 다시 만들지만, 시험해 보니 <b>같은 가상환경에 <code>[all]</code>만 덧붙여 설치해도</b> 바로 됐습니다.</div>
+    <div class="note"><b>③ 가상환경 활성화부터 → 초보자는 <code>uv tool install</code></b> — <code>uv venv</code> → <code>Activate.ps1</code> 흐름은 개발에는 좋지만, PowerShell 실행 정책에 막히거나 다음 날 "명령을 찾을 수 없음"이 나오기 쉽습니다. 초보자에게는 <code>uv tool install "markitdown[all]"</code> 한 줄로 어디서나 <code>markitdown</code>을 쓰게 하는 길을 먼저 권합니다. 또 공식 README의 <code>uv venv --python=3.12</code>는 이 PC에서 uv가 받은 파이썬을 연결하지 못해 멈췄고, 이미 설치된 3.13을 지정하자 됐습니다(3.10~3.14 지원).</div>
+    <div class="note"><b>④ 변환하면 끝 → 기계 점검 + 숫자 대조</b> — 실제 변환 결과를 보니 형식마다 빠지는 것이 달랐습니다. <b>PDF는 표는 살아도 제목 기호(#)가 하나도 없고</b>, <b>워드는 머리글 지정이 없는 표에서 빈 머리줄 아래로 실제 머리글이 밀렸으며</b>, 그림 속 숫자는 어디서도 글로 나오지 않았습니다. 눈으로만 보면 놓치기 쉬워 <code>md_check.py</code>가 먼저 거르고, 금액·날짜를 <code>numbers.csv</code>로 뽑아 사람이 O/X를 채우게 했습니다.</div>
+    <div class="note"><b>⑤ 스캔 PDF는 "한계"로 끝 → 로컬 우선 OCR 경로</b> — 원고 자료는 스캔본이 비어 나온다는 데서 멈추고, 조사 메모는 GPT-4o 같은 클라우드 비전 모델을 예로 듭니다. 고객 문서라면 밖으로 보내는 순간이 문제이므로, markitdown-ocr이 <b>OpenAI 호환 주소면 무엇이든</b> 받는다는 점을 이용해 <b>내 PC의 비전 모델(예: Ollama)</b>을 먼저 권합니다. 시험하며 두 가지를 확인했습니다. <code>llm_client</code>를 빠뜨리면 오류 없이 OCR이 건너뛰어지고, 플러그인 안내의 <code>--llm-client</code> 명령줄 옵션은 0.1.10에 없어 <b>Python으로 실행해야</b> 합니다.</div>
+    <div class="note"><b>⑥ <code>pip install</code> 뒤 <code>claude mcp add</code> → <code>uvx</code> 한 줄과 범위 선택, 그리고 먼저 시험</b> — 조사 메모의 방법도 되지만, <code>claude mcp add markitdown -- uvx markitdown-mcp</code>는 따로 설치하지 않아도 됩니다. 범위는 local(이 폴더)·user(모든 프로젝트)·project(.mcp.json으로 팀 공유) 세 가지입니다. 연결이 안 될 때 원인을 가르기 쉽도록 <code>mcp_smoke.py</code>로 서버가 뜨는지 먼저 확인하게 했고, 이 서버가 <b>사용자 권한으로 어떤 파일이든 인터넷 주소든 읽을 수 있다</b>는 공식 경고도 함께 실었습니다.</div>
+    <div class="note"><b>⑦ "모델별 전용 설정법은 없음" → 2026. 12. 현재 네 곳 모두 스킬을 받는다</b> — 원고 자료 시점에는 클로드 외 개별 설정법이 없었습니다. 지금은 Claude(사용자 지정 &gt; 스킬), ChatGPT(스킬, 지원 요금제), Gemini(스킬, 예전 Gem을 대체), Microsoft 365 Copilot(스킬 업로드)이 모두 <b>SKILL.md 형식</b>을 받습니다. 그래서 같은 스킬 템플릿 하나를 네 곳에 올리게 만들었습니다. 다만 <b>ZIP 구조가 서로 달라</b>(Claude는 폴더가 맨 위, Copilot은 SKILL.md가 맨 위) 묶음을 두 가지로 만듭니다.</div>
+    <div class="note"><b>⑧ 막연한 요청 → 도구·형식·위치·OS를 콕 집은 요청 틀</b> — 원고의 '찰떡 요청' 틀은 그대로 살리고, <code>[all]</code>·큰따옴표·결과 폴더 분리·눈으로 볼 3가지·"공식 README와 비교" 문구를 더했습니다. 문서 내용은 명령을 받는 데 필요 없으므로 붙여 넣지 않습니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>왜 Markdown인가</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>이유</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><th>AI가 익숙한 말</th><td>MarkItDown 공식 README는 GPT-4o 같은 주류 LLM이 Markdown을 "원래 쓰는 말처럼" 다루고, 시키지 않아도 답에 Markdown을 쓰는 것을 보면 많이 학습했다고 설명합니다.</td></tr>
+        <tr><th>구조가 남는다</th><td><code>#</code>(제목), <code>-</code>(목록), <code>|</code>(표)만으로 "어느 제목 아래 어느 칸에 어떤 숫자"인지가 글자로 남습니다. 워드·엑셀·PDF는 그릇 모양이 제각각이라 그대로 넣으면 칸이 무너지기 쉽습니다.</td></tr>
+        <tr><th>토큰이 적다</th><td>기호가 적은 일반 글에 가깝습니다. 원고 자료는 22쪽 PDF를 Claude에 그대로 넣으면 43,981토큰, .md로 바꾸면 9,620토큰(78% 절감), 자료 세 권에서 67~80% 절감을 보고했습니다(이 편에서 다시 재지는 않았습니다).</td></tr>
+        <tr><th>어디서나 같다</th><td>일반 텍스트라 Claude·ChatGPT·Gemini·Copilot·에이전트·벡터 DB 어디에 넣어도 같은 결과물입니다. 사람이 메모장으로 열어 고칠 수도 있습니다.</td></tr>
+      </tbody>
+    </table></div>
+    <p>시범 문서(가상 예산 보고서)를 바꿔 잰 값입니다. 토큰은 o200k 토크나이저로 .md를 실측한 값이며, 서비스마다 계산법이 조금씩 다릅니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>원본</th><th>원본 크기</th><th>.md 크기</th><th>.md 토큰</th><th>남은 것 / 빠진 것</th></tr></thead>
+      <tbody>
+        <tr><th>budget.xlsx</th><td>5.8 KB</td><td>546 B</td><td>217</td><td>시트마다 <code>##</code> 제목 + 표, 그대로</td></tr>
+        <tr><th>slides.pptx (3장)</th><td>35 KB</td><td>748 B</td><td>269</td><td>슬라이드 제목 <code>#</code>, 표, 발표자 메모까지</td></tr>
+        <tr><th>report.docx</th><td>48 KB</td><td>885 B</td><td>317</td><td>제목·목록·표 / <b>표 머리줄 밀림</b>, 그림은 자리표시만</td></tr>
+        <tr><th>report.pdf (2쪽)</th><td>105 KB</td><td>895 B</td><td>311</td><td>표 칸은 정확 / <b>제목 기호 없음</b>, 그림 없음</td></tr>
+        <tr><th>scanned.pdf (2쪽)</th><td>133 KB</td><td>0 B</td><td>0</td><td><b>아무것도 안 나옴</b> → 6장 OCR</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>Windows 설치 — uv로 정확하게</h2>
+    <p>PowerShell을 엽니다(시작 메뉴에서 "PowerShell" 검색). 아래 명령은 2026. 12. 6. 작성자 PC에서 실행한 그대로입니다. 설치 명령은 바뀔 수 있으니 <a href="https://github.com/microsoft/markitdown">공식 README</a>와 한 번 비교하세요.</p>
+    <ol class="steps">
+      <li><b>uv 설치(한 번만)</b> — 둘 중 하나. 끝나면 <b>PowerShell 창을 닫았다 다시 열고</b> 확인합니다.
+        <div class="code"><button class="copy">복사</button><pre>winget install --id=astral-sh.uv -e
+# 또는 (공식 설치 스크립트)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+uv --version</pre></div></li>
+      <li><b>초보자 길 — 명령으로 설치</b> — 가상환경을 몰라도 어디서나 <code>markitdown</code>을 씁니다. <code>is not on your PATH</code>가 나오면 <code>uv tool update-shell</code> 후 창을 다시 엽니다.
+        <div class="code"><button class="copy">복사</button><pre>uv tool install "markitdown[all]"
+uv tool install markitdown-mcp
+markitdown --version</pre></div>
+        설치 없이 한 번만 써 보려면 <code>uvx --from "markitdown[all]" markitdown "파일.pdf"</code>.</li>
+      <li><b>개발자 길 — 프로젝트 폴더의 가상환경</b> — 코드와 함께 쓸 때. 가상환경 안에서는 <code>pip</code>이 아니라 <b><code>uv pip</code></b>을 씁니다.
+        <div class="code"><button class="copy">복사</button><pre>mkdir C:\work\md-lab
+cd C:\work\md-lab
+uv venv --python 3.13
+.\.venv\Scripts\Activate.ps1
+uv pip install "markitdown[all]"
+markitdown --version</pre></div>
+        활성화가 막히면 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, 또는 활성화 없이 <code>uv run markitdown "파일.pdf"</code>.</li>
+      <li><b>확인</b> — <code>markitdown 0.1.10</code>처럼 판이 나오면 됩니다. 플러그인 목록은 <code>markitdown --list-plugins</code>.</li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+      <tbody>
+        <tr><th><code>PdfConverter ... MissingDependencyException</code></th><td><code>markitdown</code>만 설치</td><td><code>uv pip install "markitdown[all]"</code> — 같은 가상환경에 덧붙이면 된다</td></tr>
+        <tr><th><code>running scripts is disabled</code></th><td>PowerShell 실행 정책</td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> 또는 <code>uv run</code></td></tr>
+        <tr><th><code>unrecognized arguments: 자료 2026.pdf</code></th><td>파일 이름 띄어쓰기</td><td>경로 전체를 큰따옴표로 <code>"회의 자료 2026.pdf"</code></td></tr>
+        <tr><th><code>'markitdown' is not recognized</code></th><td>가상환경을 안 켰거나 PATH 미반영</td><td>활성화, 또는 <code>uv tool update-shell</code> 후 창 다시 열기</td></tr>
+        <tr><th><code>uv venv --python 3.12</code>가 내려받은 뒤 멈춤</th><td>PC 보안 정책이 uv의 파이썬 연결을 막음</td><td>설치된 판으로 <code>--python 3.13</code>(3.10~3.14)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>변환 · 점검 · 보정</h2>
+    <h3>한 파일 — 명령줄</h3>
+    <div class="code"><button class="copy">복사</button><pre>markitdown "in\보고서.pdf" -o "out\보고서.pdf.md"
+markitdown "in\예산.xlsx" > "out\예산.xlsx.md"</pre></div>
+    <p><code>-o</code>로 저장하는 편이 한글 인코딩 문제가 적습니다. 결과 이름에 원래 확장자를 남기면(<code>보고서.pdf.md</code>) 같은 이름의 워드·PDF가 부딪히지 않습니다.</p>
+    <h3>폴더째 — 키트의 <code>md_batch.py</code></h3>
+    <div class="code"><button class="copy">복사</button><pre>python tools\md_batch.py --in in --out out
+python tools\md_check.py out --numbers out\numbers.csv</pre></div>
+    <p><code>md_batch.py</code>는 결과 폴더가 원본 폴더 안에 있으면 멈추고, 하위 폴더 구조를 그대로 옮기며, 이미 있는 결과는 건너뛰고(사람이 고친 파일을 덮지 않음), <code>_convert_log.csv</code>를 남깁니다. 빈 결과는 "스캔 PDF 의심"으로 기록합니다.</p>
+    <h3>Python 코드에서</h3>
+    <div class="code"><button class="copy">복사</button><pre>from markitdown import MarkItDown
+
+md = MarkItDown(enable_plugins=False)
+result = md.convert_local("in/보고서.pdf")   # 로컬 파일만 여는 좁은 함수
+open("out/보고서.pdf.md", "w", encoding="utf-8").write(result.markdown)</pre></div>
+    <p>공식 README는 <code>convert()</code>가 파일·URL·스트림을 모두 열 수 있어 범위가 넓으니, 로컬 파일만 다룰 때는 <code>convert_local()</code>처럼 <b>가장 좁은 함수</b>를 쓰라고 안내합니다.</p>
+    <h3>점검 결과 읽기와 보정</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>판정</th><th>뜻</th><th>할 일</th></tr></thead>
+      <tbody>
+        <tr><th>멈춤 · 빈 결과 / <code>## Page N</code>만</th><td>글자층 없는 스캔 PDF</td><td>6장 OCR</td></tr>
+        <tr><th>확인 · 제목(#) 없음</th><td>PDF에 흔함</td><td>큰 제목 앞에 <code>#</code>, 소제목 앞에 <code>##</code></td></tr>
+        <tr><th>확인 · 표 머리줄 비어 있음</th><td>워드 표에 머리글 행 지정이 없을 때</td><td>빈 줄을 지우고 실제 머리글 아래에 <code>| --- |</code></td></tr>
+        <tr><th>확인 · 표 칸 수 어긋남</th><td>PDF 표가 무너짐</td><td>원본과 나란히 놓고 고침</td></tr>
+        <tr><th>확인 · 그림 N개</th><td>그림 속 숫자는 글로 안 옮겨짐</td><td><code>&gt; [그림 설명 — 작성자 추가] …</code> 한 줄, 또는 원본을 함께</td></tr>
+        <tr><th>확인 · 같은 줄 반복</th><td>머리글·바닥글·쪽 번호</td><td>지우면 토큰이 준다</td></tr>
+      </tbody>
+    </table></div>
+    <p>보정 전후 예: <a href="templates/sample/out/report.pdf.md">변환 그대로</a> → <a href="templates/sample/fixed/report.pdf.md">보정 후(출처 줄·제목·그림 설명)</a>. 보정본은 점검을 '통과'합니다.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>스캔 PDF 처리(OCR) — 로컬 우선</h2>
+    <p>PDF에서 글자가 마우스로 선택되지 않거나, 변환 결과가 비어 있으면 스캔본입니다. MarkItDown의 기본 PDF 변환에는 OCR이 없습니다. 문서가 밖으로 나가는지를 기준으로 위에서부터 고릅니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>순서</th><th>경로</th><th>문서 반출</th><th>언제</th></tr></thead>
+      <tbody>
+        <tr><th>①</th><td>원본 텍스트 PDF·워드를 다시 구한다</td><td>없음</td><td>언제나 먼저</td></tr>
+        <tr><th>②</th><td>markitdown-ocr + <b>내 PC의 비전 모델</b>(Ollama 등 OpenAI 호환 로컬 서버)</td><td>없음</td><td>기밀 문서, GPU가 있는 PC</td></tr>
+        <tr><th>③</th><td>OCRmyPDF + Tesseract(한국어 데이터)로 글자층을 입힌 뒤 MarkItDown</td><td>없음</td><td>GPU 없이 대량</td></tr>
+        <tr><th>④</th><td>markitdown-ocr + <b>회사가 계약한</b> 클라우드 비전 모델</td><td>있음</td><td>사내 규칙이 허용할 때만</td></tr>
+        <tr><th>⑤</th><td>Azure Document Intelligence(<code>-d</code>) · Content Understanding(<code>--use-cu</code>), 회사 구독</td><td>있음</td><td>복잡한 표·대량, 비용 승인 후</td></tr>
+      </tbody>
+    </table></div>
+    <p>개인이 운영하는 공개 OCR 사이트·중계 서버는 권하지 않습니다. 아래는 ② 경로입니다.</p>
+    <ol class="steps">
+      <li><b>플러그인 설치</b>
+        <div class="code"><button class="copy">복사</button><pre>uv pip install markitdown-ocr openai
+markitdown --list-plugins      # "ocr" 이 보여야 한다</pre></div></li>
+      <li><b>내 PC에 비전 모델을 띄운다</b> — 예: Ollama를 설치하고 비전을 지원하는 모델을 받습니다. OpenAI 호환 주소는 <code>http://localhost:11434/v1</code>입니다. 장비 고르기는 <a href="../local-llm/">25편</a>.</li>
+      <li><b>Python으로 실행</b> — 키트의 <code>examples\ocr_local.py</code>는 주소가 내 PC 밖이면 멈추고, OCR 결과가 하나도 없으면 실패로 알립니다.
+        <div class="code"><button class="copy">복사</button><pre>python examples\ocr_local.py "in\scanned.pdf" "out\scanned.pdf.md" --model &lt;비전 모델 이름&gt;</pre></div>
+        핵심은 이 세 줄입니다.
+        <div class="code"><button class="copy">복사</button><pre>from markitdown import MarkItDown
+from openai import OpenAI
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+md = MarkItDown(enable_plugins=True, llm_client=client, llm_model="&lt;비전 모델 이름&gt;")
+print(md.convert_local("in/scanned.pdf").markdown)</pre></div></li>
+      <li><b>결과 대조</b> — 쪽마다 300 DPI 그림으로 모델에 보내고, 읽은 글자를 <code>*[Image OCR] … [End OCR]*</code>로 감싸 넣습니다. 모델이 읽은 숫자·고유명사는 틀릴 수 있으니 원본과 대조합니다.</li>
+    </ol>
+    <div class="note"><b>주의할 점 두 가지(직접 확인)</b> — <code>llm_client</code>를 넘기지 않으면 플러그인은 켜져도 <b>오류 없이 OCR을 건너뜁니다</b>(결과: <code>## Page 1</code>, <code>## Page 2</code>만). 또 플러그인 안내의 <code>markitdown 파일.pdf --use-plugins --llm-client openai --llm-model …</code>는 MarkItDown 0.1.10 명령줄에서 <code>unrecognized arguments</code>로 거절됩니다. 지금은 Python으로 실행해야 합니다.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>Claude Code에 MCP로 연동</h2>
+    <p>MCP로 붙이면 Claude Code 대화에서 "마크잇다운으로 이 파일 읽어 줘"라고만 해도 변환된 글자만 읽습니다. 서버(<code>markitdown-mcp</code>)는 Microsoft가 같은 저장소에서 내는 공식 패키지이고, 도구는 <code>convert_to_markdown(uri)</code> 하나입니다.</p>
+    <ol class="steps">
+      <li><b>서버가 뜨는지 먼저 시험</b> — 연결 문제와 서버 문제를 가릅니다.
+        <div class="code"><button class="copy">복사</button><pre>python tools\mcp_smoke.py --file "in\보고서.pdf" -- uvx markitdown-mcp</pre></div>
+        <code>[2] 도구: convert_to_markdown</code>과 변환 결과 앞부분이 나오면 됩니다.</li>
+      <li><b>등록</b> — 범위를 고릅니다.
+        <div class="code"><button class="copy">복사</button><pre># 이 폴더에서만(기본 local)
+claude mcp add markitdown -- uvx markitdown-mcp
+# 내 모든 프로젝트
+claude mcp add -s user markitdown -- uvx markitdown-mcp
+# 팀과 공유(.mcp.json 파일이 생긴다)
+claude mcp add -s project markitdown -- uvx markitdown-mcp
+
+claude mcp list</pre></div>
+        <code>uv tool install markitdown-mcp</code>로 설치했다면 <code>-- markitdown-mcp</code>만 써도 됩니다. project 범위는 처음 <code>claude</code>를 실행할 때 승인을 묻습니다.</li>
+      <li><b>사용</b> — Claude Code에서:
+        <div class="code"><button class="copy">복사</button><pre>마크잇다운으로 C:\work\md-lab\in\보고서.pdf 를 읽고, 표의 합계 행만 한 줄로 알려 줘.</pre></div>
+        작성자 PC 시험에서 Claude Code는 <code>mcp__markitdown__convert_to_markdown</code>을 <code>file:///…/report.pdf</code>로 불러 "예산 18,200만 원 / 집행 14,395만 원 / 집행률 79.1%"라고 답했습니다.</li>
+      <li><b>권한 좁히기</b> — 서버는 실행한 사용자 권한으로 <b>어떤 파일이든, 인터넷 주소든</b> 읽을 수 있습니다(공식 보안 안내). 기밀 폴더가 있는 PC라면 작업 폴더만 연결한 Docker 실행을 고려하고, HTTP 모드로 띄울 때는 <code>127.0.0.1</code>에만 묶습니다. Claude Desktop 앱에 붙일 때 공식 README는 Docker 이미지를 권합니다.</li>
+    </ol>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>각 AI에서 .md 쓰기</h2>
+    <p>메뉴 이름은 자주 바뀌니 기능 이름(프로젝트·스킬·지식)으로 찾으세요. 2026. 12. 6. 각 도움말 기준입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>어디서</th><th>.md 넘기기</th><th>반복 업무</th><th>스킬 올리기</th></tr></thead>
+      <tbody>
+        <tr><th>Claude (웹·데스크톱)</th><td>채팅에 첨부</td><td>프로젝트 지식에 .md</td><td>설정 &gt; 기능에서 코드 실행 켜기 → 사용자 지정(Customize) &gt; 스킬 &gt; + &gt; 스킬 업로드 — <code>md-convert.zip</code>(폴더가 맨 위)</td></tr>
+        <tr><th>Claude Code</th><td>MCP(7장) 또는 파일 경로</td><td><code>CLAUDE.md</code></td><td><code>.claude/skills/md-convert/</code>에 두면 바로</td></tr>
+        <tr><th>ChatGPT</th><td>첨부·붙여 넣기</td><td>프로젝트</td><td>스킬 &gt; 추가(만들기) &gt; 컴퓨터에서 업로드 — Business·Enterprise·Edu 등 지원 요금제, 관리자 허용 필요</td></tr>
+        <tr><th>Gemini (웹)</th><td>첨부</td><td>스킬(예전 Gem 대체)</td><td>스킬 페이지 &gt; 업로드 — SKILL.md가 든 폴더, 웹에서만</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td>Copilot Chat에 첨부</td><td>에이전트</td><td>에이전트 &gt; 더 보기 &gt; 추가 &gt; 스킬 업로드 — SKILL.md 단독 또는 <code>md-convert-flat.zip</code>(SKILL.md가 맨 위)</td></tr>
+        <tr><th>Antigravity · Codex · Gemini CLI</th><td>작업 폴더의 파일</td><td><code>AGENTS.md</code></td><td><code>.agents/skills/md-convert/</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>공통 워크플로 — 4단계</h3>
+    <ol class="steps">
+      <li><b>준비</b> — 사내 규칙 확인, 테스트 문서 2~3개를 복사한 <code>in\</code>.</li>
+      <li><b>명령 받기</b> — <a href="templates/starter/prompts/01-초보자-설치와-변환.md">프롬프트 01</a>에 폴더·OS를 채워 아무 AI에 보내 설치·변환 명령을 받습니다(문서 내용은 붙여 넣지 않음). 키트가 있으면 이 단계는 건너뜁니다.</li>
+      <li><b>실행과 눈 검사</b> — 변환 → <code>md_check.py</code> → 메모장으로 열어 제목(#)·표(|)·숫자를 원본과 대조.</li>
+      <li><b>AI에 일 시키기</b> — <a href="templates/starter/prompts/02-md-넘기기-요약분석.md">프롬프트 02</a>로, 첫 줄에 출처·대조 여부를 적고 넘깁니다.</li>
+    </ol>
+    <div class="code"><button class="copy">복사</button><pre>&gt; 원본: 2026 예산 보고.pdf · 변환: MarkItDown · 숫자 대조: 완료
+
+아래(또는 첨부) Markdown 문서만 근거로 답해 줘.
+1. 표 2에서 집행률 80% 미만 항목과 이유를 3줄로.
+2. 숫자를 쓸 때는 어느 표·어느 줄에서 왔는지 괄호로 적어 줘.
+3. 문서에 없는 내용은 추측하지 말고 "문서에 없음"이라고 써.
+4. 합계 행이 각 행의 합과 맞는지 먼저 확인하고, 안 맞으면 알려 줘.</pre></div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>스킬 템플릿과 해설</h2>
+    <p>스킬은 "이 일은 이 순서로 하라"는 절차서입니다. 폴더 하나에 <code>SKILL.md</code>(필수)와 <code>references/</code>(긴 설명), <code>scripts/</code>(실행 파일)를 둡니다. 키트의 <code>md-convert</code> 구조:</p>
+    <div class="code"><button class="copy">복사</button><pre>md-convert/
+├─ SKILL.md                     ← 이름·설명(언제 쓰는지) + 절차 5단계 + 지킬 것
+├─ references/
+│  ├─ install-windows.md        ← uv 설치·두 가지 길·자주 나는 오류
+│  ├─ ocr.md                    ← 스캔 판별·로컬 우선 경로·주의점
+│  ├─ platforms.md              ← Claude·ChatGPT·Gemini·Copilot·Claude Code MCP
+│  └─ checklist.md              ← 실무 체크리스트
+└─ scripts/
+   └─ md_check.py               ← 점검(표준 라이브러리만, 인터넷 불필요)</pre></div>
+    <p>SKILL.md의 앞부분(전문)입니다. <a href="templates/starter/.agents/skills/md-convert/SKILL.md">전체 보기</a></p>
+    <div class="code"><button class="copy">복사</button><pre>---
+name: md-convert
+description: 문서(PDF·워드·엑셀·PPT·HTML)를 LLM 입력용 Markdown으로 바꾸고 점검한다. MarkItDown 설치(uv)·일괄 변환·스캔 PDF OCR·Claude Code MCP·숫자 대조를 안내. 'md로 바꿔', '마크잇다운' 요청에 사용.
+---
+
+# md-convert — 문서를 AI가 읽기 좋은 Markdown으로
+
+## 지킬 것 (항상)
+1. 원본은 읽기만. 결과는 원본 밖의 새 폴더에.
+2. 웹 변환 사이트·개인이 운영하는 공개 서버에 문서를 올리지 않는다.
+3. 회사 문서는 사내 규칙을 먼저 묻는다.
+4. 클라우드 OCR은 사용자가 명시적으로 승인했을 때만. 기본은 로컬 OCR.
+5. 금액·날짜·합계는 원본과 대조하기 전에는 확정값으로 쓰지 않는다.
+6. 설치 명령은 바뀔 수 있다 — "공식 README와 비교하라"를 덧붙인다.
+
+## 실행 환경 판단
+- 명령을 실행할 수 있는 곳: 절차를 직접 실행
+- 실행할 수 없는 곳(일반 채팅): OS·폴더에 맞춘 명령을 만들어 주고, 붙여 넣은 .md를 점검
+
+## 절차
+1. 준비 확인(문서 종류·폴더·OS·사내 규칙) — markitdown[all] 설치 확인
+2. 변환 — 띄어쓰기 이름은 큰따옴표, Python은 convert_local()
+3. 점검 — scripts/md_check.py → 멈춤이면 references/ocr.md
+4. 보정 — 제목 #, 표 머리줄, 그림 한 줄 설명, 반복 줄 삭제
+5. 넘기기 — references/platforms.md, 첫 줄에 출처</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>칸</th><th>왜 이렇게 썼나</th><th>내 업무로 바꿀 때</th></tr></thead>
+      <tbody>
+        <tr><th><code>name</code></th><td>폴더 이름과 같아야 업로드가 됩니다(Claude는 다르면 실패). 영문 소문자·숫자·하이픈.</td><td><code>oa-pdf-convert</code>처럼 업무 이름</td></tr>
+        <tr><th><code>description</code></th><td>AI가 이 스킬을 <b>언제 꺼낼지</b> 정하는 유일한 단서. "무엇을 하는지 + 호출 문구"를 200자 안쪽에.</td><td>내가 실제로 쓰는 말("의견통지서 md로")을 넣기</td></tr>
+        <tr><th>지킬 것</th><td>절차보다 먼저 읽히도록 맨 위. 반출·원본 보호·숫자 확정 금지.</td><td>회사 규칙(등급·반출 승인자)을 한 줄 더</td></tr>
+        <tr><th>실행 환경 판단</th><td>같은 스킬이 Claude Code(실행 가능)와 Gemini 채팅(실행 불가)에서 모두 쓸모 있게.</td><td>그대로 두기</td></tr>
+        <tr><th>절차 5단계</th><td>변환보다 <b>점검·보정</b>에 단계를 더 썼습니다. 사고는 거기서 납니다.</td><td>내 문서에 흔한 문제(예: 한글 HWP→PDF의 표)를 점검 항목에 추가</td></tr>
+        <tr><th><code>references/</code></th><td>SKILL.md를 짧게 유지하고, 필요할 때만 읽게(토큰 절약).</td><td>사내 OCR 경로·승인 절차 문서를 추가</td></tr>
+        <tr><th><code>scripts/md_check.py</code></th><td>인터넷이 필요 없어 Gemini 스킬 제약(인터넷 필요한 스크립트 불가)에도 맞습니다.</td><td>점검 규칙을 고친 뒤 <code>build_upload.py</code>로 다시 묶기</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>템플릿으로 Claude · ChatGPT · Gemini에 스킬 만들고 쓰기</h2>
+    <p>두 가지 길이 있습니다. <b>(가) 키트의 묶음을 그대로 올리기</b> — 가장 빠릅니다. <b>(나) 템플릿을 첨부하고 내 업무용으로 다시 만들게 하기</b> — <a href="templates/starter/prompts/03-스킬-만들기.md">프롬프트 03</a>.</p>
+    <div class="code"><button class="copy">복사</button><pre>첨부한 SKILL.md와 references/는 "문서 → Markdown 변환" 스킬 템플릿이다.
+이것을 바탕으로 내 업무에 맞는 스킬을 만들어 줘.
+[내 업무] 예) 특허청 의견제출통지서 PDF와 인용문헌 PDF를 .md로 바꿔 대비표 작성에 쓰기
+[주로 다루는 문서] 예) 스캔본이 섞인 PDF, HWP에서 PDF로 저장한 문서
+[쓰는 곳] Claude 앱 / ChatGPT / Gemini / Claude Code 중 [선택]
+[보안] 고객 자료라 외부 OCR 금지, 로컬만
+지킬 것: 폴더 이름 = name(영문 소문자·하이픈), description 200자 안쪽(무엇 + 언제),
+절차(준비 → 변환 → 점검 → 보정 → 넘기기) 유지, 긴 설명은 references/로,
+만들기 전에 모자란 정보를 3개 이내로 먼저 묻고, 완성되면 폴더 구조와 올릴 ZIP 구조를 알려 줘.</pre></div>
+    <h3>Claude</h3>
+    <ol class="steps">
+      <li><b>설정</b> — 설정 &gt; 기능(Capabilities)에서 <b>코드 실행</b>을 켭니다(팀·엔터프라이즈는 관리자가 조직 설정에서).</li>
+      <li><b>생성</b> — (가) <a href="templates/upload/md-convert.zip" download>md-convert.zip</a>을 받습니다. (나) 새 대화에 SKILL.md·references를 첨부하고 프롬프트 03을 보내면 파일을 만들어 줍니다. 기본 제공 스킬 'skill-creator'로 대화하며 만들 수도 있습니다.</li>
+      <li><b>올리기</b> — 사용자 지정(Customize) &gt; 스킬 &gt; + &gt; 스킬 만들기 &gt; 스킬 업로드 → ZIP 선택. <b>ZIP 맨 위가 폴더</b>여야 하고 폴더 이름과 <code>name</code>이 같아야 합니다.</li>
+      <li><b>사용</b> — 문서를 첨부하고 "md로 바꿔서 점검해 줘". 코드 실행 환경에서 <code>scripts/md_check.py</code>를 돌려 판정을 보여 줍니다. 업로드한 스킬은 기본적으로 내 계정에만 보입니다.</li>
+    </ol>
+    <h3>ChatGPT</h3>
+    <ol class="steps">
+      <li><b>설정</b> — 스킬은 Business·Enterprise·Edu 등 지원 요금제에서 쓰며, 관리자가 '스킬 업로드' 권한을 켜야 합니다.</li>
+      <li><b>생성</b> — (가) <a href="templates/upload/md-convert/">md-convert 폴더</a>·ZIP. (나) 프롬프트 03으로 만든 파일을 내려받습니다.</li>
+      <li><b>올리기</b> — 사이드바의 스킬(플러그인 &gt; 스킬 탭으로 보이기도 함) &gt; 추가(또는 만들기) &gt; 컴퓨터에서 업로드. 업로드 뒤 검사가 끝나면 쓸 수 있습니다.</li>
+      <li><b>사용</b> — 대화에서 스킬을 부르거나 "md-convert로 이 파일 점검해 줘". 데스크톱과 웹·모바일의 개인 스킬은 자동으로 동기화되지 않는다는 안내가 있어, 각각 올려야 할 수 있습니다.</li>
+    </ol>
+    <h3>Gemini</h3>
+    <ol class="steps">
+      <li><b>설정</b> — 웹(gemini.google.com)에서 합니다. 모바일 앱에서는 업로드가 안 됩니다.</li>
+      <li><b>생성</b> — (가) <a href="templates/upload/md-convert/">md-convert 폴더</a>. (나) 스킬 페이지의 'Gemini와 함께 만들기'나 템플릿에서 시작해 프롬프트 03 내용을 붙여 넣습니다.</li>
+      <li><b>올리기</b> — 설정 &gt; 스킬(스킬 페이지) &gt; 업로드 → SKILL.md가 든 폴더. 파일을 고치면 <b>스킬 전체를 다시</b> 올립니다. 인터넷이 필요한 스크립트는 지원하지 않습니다.</li>
+      <li><b>사용</b> — 대화에서 스킬을 골라 문서를 첨부. 2026. 11.부터 스킬을 보기·편집 권한으로 공유할 수 있습니다.</li>
+    </ol>
+    <div class="note"><b>Microsoft 365 Copilot과 Antigravity</b> — Copilot Chat은 에이전트 &gt; 더 보기 &gt; 추가 &gt; 스킬 업로드에서 SKILL.md 단독 또는 <a href="templates/upload/md-convert-flat.zip" download>md-convert-flat.zip</a>(SKILL.md가 맨 위)을 받습니다. Google Antigravity는 작업 폴더에 키트를 풀면 <code>AGENTS.md</code>와 <code>.agents/skills/md-convert/</code>를 읽습니다. 에이전트에게 "md-convert 스킬로 in 폴더를 변환하고 점검해" 하면 <code>md_batch.py</code> → <code>md_check.py</code>를 직접 실행합니다(입문은 <a href="../antigravity/">16편</a>).</div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>상황별 가이드 — 초보자 vs 개발자</h2>
+    <div class="two">
+      <div class="note"><b>초보자 — 명령만 받아 실행</b><br>
+        ① uv 설치 → <code>uv tool install "markitdown[all]"</code><br>
+        ② 복사본 폴더에서 <code>markitdown "파일" -o "out\파일.md"</code><br>
+        ③ 메모장으로 열어 제목·표·숫자 확인<br>
+        ④ 채팅창에 .md 첨부 + 프롬프트 02<br>
+        막히면 오류 문장을 그대로 복사해 AI에게 묻습니다(문서 내용은 빼고).</div>
+      <div class="note"><b>개발자 — 파이프라인과 MCP</b><br>
+        ① <code>uv venv</code> + <code>uv pip install "markitdown[all]"</code><br>
+        ② <code>convert_local()</code>로 일괄 변환, 실패해도 계속, 기록 CSV<br>
+        ③ 빈 결과는 scanned 목록 → 로컬 OCR<br>
+        ④ Claude Code에는 <code>claude mcp add</code>, 팀은 <code>.mcp.json</code><br>
+        ⑤ 에이전트·지식 베이스·벡터 DB 적재의 <b>맨 앞 단계</b>로.</div>
+    </div>
+    <h3>초보자용 요청 틀 (원고의 '찰떡 요청'을 다듬은 것)</h3>
+    <div class="code"><button class="copy">복사</button><pre>문서들을 AI가 읽기 쉽게 Microsoft MarkItDown으로 .md 파일로 바꾸고 싶어. 처음 써 봐.
+- 대상 문서 종류: [예: 워드, 엑셀, PDF]
+- 복사본 폴더: [예: C:\work\md-lab\in]
+- 결과 폴더: [예: C:\work\md-lab\out]  (원본과 다른 새 폴더)
+- 내 컴퓨터: [Windows 11 / Mac]
+- 설치 방식: uv 사용 (없으면 uv 설치부터)
+조건
+1. 설치는 "markitdown[all]" 로 해서 PDF 변환기 누락이 없게 해 줘.
+2. 명령은 한 줄씩, 무엇을 하는 명령인지 한 줄 설명을 붙여 줘.
+3. 파일 이름에 띄어쓰기가 있을 수 있으니 경로는 큰따옴표로 감싸 줘.
+4. 원본은 건드리지 말고 결과는 결과 폴더에만 저장하게 해 줘.
+5. 마지막에 결과 .md에서 눈으로 확인할 것 3가지를 알려 줘.
+6. 설치 명령은 최신 공식 README(github.com/microsoft/markitdown)와 다를 수 있다고 표시해 줘.</pre></div>
+    <h3>개발자용 요청 (Python·MCP)</h3>
+    <div class="code"><button class="copy">복사</button><pre>MarkItDown으로 문서 전처리 파이프라인을 만들어 줘. Windows, uv 가상환경.
+- 입력: in/ (하위 폴더 포함, pdf·docx·xlsx·pptx) / 출력: out/&lt;같은 하위 경로&gt;/&lt;원래이름&gt;.&lt;확장자&gt;.md, 기록 out/_convert_log.csv
+- API: MarkItDown(enable_plugins=False).convert_local(path) 만 사용(convert() 금지)
+- 이미 있는 결과는 건너뛰고, 실패해도 다음 파일로 계속
+- 빈 결과·'## Page N'만 있는 결과는 scanned 목록으로 따로
+- 스캔본 OCR은 markitdown-ocr + OpenAI 호환 로컬 서버(http://localhost:11434/v1), 주소가 localhost가 아니면 멈춤
+- pytest 시험: 원본 폴더 안쪽 출력 금지, 이름 충돌, 빈 결과 판정</pre></div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">12</span>실무 적용 체크리스트</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>시점</th><th>확인할 것</th></tr></thead>
+      <tbody>
+        <tr><th>시작 전</th><td>사내 규칙(기밀 등급·고객 자료·개인정보) 확인 · 복사본 폴더와 원본 밖 결과 폴더 · <code>markitdown --version</code>과 <code>[all]</code> · 웹 변환 사이트 쓰지 않기</td></tr>
+        <tr><th>변환 직후</th><td>멈춤 없음(스캔 → OCR) · 제목(#) 있음 · 표 칸 수 같음 · 표 머리줄 비어 있지 않음 · 그림에 한 줄 설명 · 깨진 글자(�) 없음 · 반복 머리글 정리</td></tr>
+        <tr><th>사람 대조</th><td><code>numbers.csv</code>의 금액·날짜·합계 O/X · PDF 표의 행·열 위치 · 각주·※ 누락</td></tr>
+        <tr><th>넘길 때</th><td>첫 줄에 원본 이름·변환 도구·대조 여부 · "문서에 없음" 지시 · 그림이 핵심이면 원본 함께 · 답의 숫자를 다시 원본과</td></tr>
+        <tr><th>개발·자동화</th><td><code>convert_local()</code>·<code>convert_stream()</code> · 사용자 입력 경로·URL 제한 · MCP는 STDIO 또는 127.0.0.1 · 클라우드 OCR은 비용·반출 승인 · 변환 기록 보관</td></tr>
+      </tbody>
+    </table></div>
+    <p>인쇄용: <a href="templates/starter/.agents/skills/md-convert/references/checklist.md">checklist.md</a></p>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h2><span class="no">13</span>직접 돌려 본 결과</h2>
+    <p>2026. 12. 6. 작성자 PC(Windows 11 Pro, PowerShell 5.1, uv 0.13.1, Python 3.13.5, Claude Code 2.1.332)에서 가상 문서로 실행했습니다. 전체: <a href="templates/sample/demo-log.txt">demo-log.txt</a> · <a href="templates/sample/check-log.txt">일괄 변환·점검 기록</a></p>
+    <div class="tbl"><table>
+      <thead><tr><th>시험</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>기본 설치로 PDF</th><td><code>MissingDependencyException</code> 재현 → 같은 가상환경에 <code>[all]</code> 덧붙여 해결</td></tr>
+        <tr><th>다섯 형식 일괄 변환</th><td>성공 6 · 실패 0, 스캔 PDF는 "빈 결과" 기록. 점검: 통과 2 · 확인 3 · 멈춤 1, 대조할 숫자 102개 추출</td></tr>
+        <tr><th>파일명 띄어쓰기</th><td>따옴표 없으면 <code>unrecognized arguments</code>, 큰따옴표로 정상</td></tr>
+        <tr><th>OCR 플러그인</th><td><code>llm_client</code> 없이 → <code>## Page</code>만(오류 없음). 명령줄 <code>--llm-client</code> → 거절. <code>ocr_local.py</code>를 127.0.0.1의 <b>시험용 가짜 모델 서버</b>에 연결 → 쪽마다 그림 1장씩 2회 요청, OCR 블록 2개(<a href="templates/sample/ocr/scanned.pdf.ocr-mock.md">결과</a>). 외부 주소는 멈춤</td></tr>
+        <tr><th>MCP 서버</th><td><code>uvx markitdown-mcp</code> → 프로토콜 2025-06-18, 도구 <code>convert_to_markdown</code>, 띄어쓰기 한글 파일명(URI 인코딩)도 534자 변환</td></tr>
+        <tr><th>Claude Code</th><td><code>claude mcp add -s project …</code> → .mcp.json 생성, 승인 대기 상태 확인. 비대화 실행에서 MCP 도구로 PDF를 읽고 합계 행을 정확히 답함</td></tr>
+        <tr><th>uv tool install</th><td><code>markitdown</code>·<code>markitdown-mcp</code> 실행 파일 설치, <code>uvx --from "markitdown[all]"</code> 일회 실행 정상</td></tr>
+        <tr><th>유튜브 영상</th><td>MarkItDown으로 원고의 영상 URL을 변환해 설명·자막을 받음. 설명란 명령 흐름(<code>uv venv</code> → 활성화 → 기본 설치 실패 → <code>[all]</code>)이 위 시험과 일치</td></tr>
+        <tr><th>키트 도구</th><td>시험 23개 통과(<code>python -m unittest discover -s tools -p "test_*.py"</code>), 스킬 점검·업로드 묶음 3종 생성</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>확인하지 못한 것</b> — 실제 비전 모델(Ollama 등)로 한 OCR의 인식 품질, OCRmyPDF·Azure 경로, Claude·ChatGPT·Gemini·Copilot 웹 화면에서의 스킬 업로드(메뉴 이름은 2026. 12. 6. 각 도움말 기준), Mac에서의 명령. 토큰은 o200k 토크나이저 실측이며 Claude의 PDF 토큰은 재지 않았습니다.</div>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <h2><span class="no">14</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><th>원본 보호</th><td>연습용 복사본에서 먼저. 결과는 원본과 섞이지 않게 새 폴더. <code>md_batch.py</code>는 원본 안쪽 출력을 거절합니다.</td></tr>
+        <tr><th>사내 규칙과 반출</th><td>회사 문서는 AI에 넣어도 되는지 먼저 확인. 민감한 문서는 웹 변환 사이트에 올리지 말고 내 PC의 MarkItDown으로.</td></tr>
+        <tr><th>스캔 PDF</th><td>비어 나옵니다. OCR은 로컬 우선, 클라우드는 회사 계약·승인 뒤. 개인이 운영하는 공개 OCR·중계 서버는 쓰지 않음.</td></tr>
+        <tr><th>그림·차트</th><td>그림 속 숫자는 글로 옮겨지지 않습니다. 한 줄 설명을 적거나 해당 쪽 캡처·원본 PDF를 함께. 그림이 핵심이면 원본 그대로.</td></tr>
+        <tr><th>PDF 표와 제목</th><td>칸이 무너질 수 있고 제목 기호(#)는 빠집니다. 금액·날짜·합계는 원본과 대조한 뒤 넘기기.</td></tr>
+        <tr><th>파일 이름</th><td>띄어쓰기가 있으면 큰따옴표. <code>[all]</code>도 따옴표로 감싸면 어느 셸에서나 안전.</td></tr>
+        <tr><th>OCR 플러그인</th><td><code>llm_client</code>를 빠뜨리면 조용히 건너뜀. 0.1.10 명령줄에는 <code>--llm-client</code>가 없음 — Python으로.</td></tr>
+        <tr><th>MCP 서버 권한</th><td>사용자 권한으로 어떤 파일·URL이든 읽음. STDIO 또는 127.0.0.1만. 기밀 PC는 Docker로 작업 폴더만 연결.</td></tr>
+        <tr><th>코드에서</th><td><code>convert()</code>는 URL도 엽니다. 로컬 파일은 <code>convert_local()</code>. 사용자가 준 경로·주소는 검증 후.</td></tr>
+        <tr><th>바뀌는 사실</th><td>판 번호·명령 옵션·앱 메뉴·요금제는 바뀝니다. 이 편은 2026. 12. 6. 기준. 설치 전 공식 README와 비교.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/markdown-for-llm-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+      <a class="btn" href="templates/upload/md-convert.zip" download>스킬만 (Claude용 ZIP)</a>
+      <a class="btn" href="templates/upload/md-convert-flat.zip" download>스킬만 (SKILL.md 맨 위 ZIP)</a>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section id="s15">
+    <h2><span class="no">부록</span>키트 명령과 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/md_batch.py --in in --out out [--ext .pdf] [--overwrite]</code></th><td>일괄 변환(원본 보호·이름 충돌 방지·기록 CSV). 실패가 있으면 종료코드 1</td></tr>
+        <tr><th><code>python tools/md_check.py out [--numbers out/numbers.csv]</code></th><td>점검(멈춤·확인·통과)과 대조용 숫자 목록. 멈춤이 있으면 종료코드 1</td></tr>
+        <tr><th><code>python tools/mcp_smoke.py [--file 경로] -- uvx markitdown-mcp</code></th><td>MCP 서버 시험(initialize → tools/list → tools/call)</td></tr>
+        <tr><th><code>python tools/build_upload.py</code></th><td>스킬 점검 + <code>md-convert.zip</code>·<code>-flat.zip</code>·폴더, Claude Code용 사본 맞춤</td></tr>
+        <tr><th><code>python examples/ocr_local.py 입력.pdf 결과.md --model 모델</code></th><td>로컬 비전 모델 OCR(markitdown-ocr·openai 필요)</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 12. 6. 확인.</p>
+    <ul>
+      <li>MarkItDown 공식 저장소(왜 Markdown인가, 설치·<code>[all]</code>·명령줄·Python API·플러그인·Azure·보안 안내): <a href="https://github.com/microsoft/markitdown">microsoft/markitdown</a> · <a href="https://pypi.org/project/markitdown/">PyPI markitdown 0.1.10</a></li>
+      <li>MCP 서버: <a href="https://github.com/microsoft/markitdown/tree/main/packages/markitdown-mcp">packages/markitdown-mcp</a> · <a href="https://pypi.org/project/markitdown-mcp/">PyPI markitdown-mcp</a></li>
+      <li>OCR 플러그인: <a href="https://github.com/microsoft/markitdown/tree/main/packages/markitdown-ocr">packages/markitdown-ocr</a> · <a href="https://pypi.org/project/markitdown-ocr/">PyPI markitdown-ocr</a> · Azure 경로: <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/integrations/markitdown">Use Content Understanding with MarkItDown</a></li>
+      <li>uv 설치: <a href="https://docs.astral.sh/uv/getting-started/installation/">uv Installation</a> · 로컬 OCR 대안: <a href="https://ocrmypdf.readthedocs.io/">OCRmyPDF</a></li>
+      <li>Claude PDF 처리(쪽마다 글자+그림): <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">PDF support</a> · Claude 스킬: <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Use skills in Claude</a> · Claude Code MCP: <code>claude mcp add --help</code>(2.1.332)</li>
+      <li>ChatGPT 스킬: <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a> · Gemini 스킬: <a href="https://support.google.com/gemini?p=pn_skills">Create and manage skills for Gemini Apps</a> · <a href="https://workspaceupdates.googleblog.com/2026/11/share-skills-add-files-from-Drive-Notebook-Photos-to-skills-Gemini-app.html">Workspace Updates 2026. 11. 16.</a> · M365 Copilot: <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot">Create and edit skills with Copilot</a></li>
+      <li>원고에 링크된 영상: <a href="https://www.youtube.com/watch?v=UFEVQdJeWeQ">Coders Academy, Microsoft MarkItDown Tutorial(10분 37초)</a> — MarkItDown으로 설명·자막을 받아 대조. 원고 조사 메모가 인용한 가이드: <a href="https://www.aibuilderclub.com/blog/markitdown-microsoft-convert-files-markdown-llm">AI Builder Club</a> · <a href="https://zentor.ai/blog/markitdown-missing-content">Zentor Blog</a></li>
+      <li>원고 자료: 「MD 변환」(MarkItDown 해설·요청 틀, 22쪽 PDF 토큰 비교 수치 포함) · 「MarkItDown uv·Claude Code MCP·OCR 조사 메모」(2026. 12. 5.)</li>
+    </ul>
+    <p>함께 읽기: <a href="../local-llm/">25편 로컬 LLM 장비</a> · <a href="../llm-context/">26편 LLM과 맥락</a> · <a href="../token-saving/">27편 토큰·비용 절약</a> · <a href="../skill-shelf/">39편 스킬 서랍</a> · <a href="../agent-skill-standard/">41편 에이전트·스킬 관리 표준</a> · <a href="../claude-code-handson/">42편 Claude Code</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 12. 6. · CC BY-NC 4.0<br>
+    사용자가 준 원고 두 편을 바탕으로 생성형 AI의 도움을 받아 공식 자료로 사실을 다시 확인하고, 작성자 PC에서 설치·변환·OCR 연결·MCP·Claude Code 연동을 직접 실행했으며, 도구 4종을 만들어 시험 23개로 검증하고 사람이 검토했습니다. 시범 문서의 회사·숫자는 지어낸 것입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

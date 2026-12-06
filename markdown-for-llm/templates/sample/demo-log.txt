@@ -1,0 +1,76 @@
+49편 시범 기록 — 2026. 12. 6. 작성자 PC에서 직접 실행
+환경: Windows 11 Pro · Windows PowerShell 5.1 · uv 0.13.1 · Python 3.13.5 · Claude Code 2.1.332
+문서: make_samples.py 로 만든 가상 문서(회사·숫자 모두 지어낸 것). in/ 폴더 참고.
+판: markitdown 0.1.10 · markitdown-mcp 0.0.1a9 · markitdown-ocr 0.1.3 (PyPI, 2026. 12. 6. 기준 최신)
+
+[1] uv 가상환경 + 기본 설치만 하고 PDF 변환
+  PS> uv venv --python 3.13 .venv
+  PS> .\.venv\Scripts\Activate.ps1
+  PS> uv pip install markitdown
+  PS> markitdown report.pdf
+  → FileConversionException ... PdfConverter threw MissingDependencyException ...
+    include the optional dependency [pdf] or [all] ...
+  ※ 원고가 말한 "기본 옵션만으로는 PDF 변환기를 찾지 못한다"가 그대로 재현됨.
+
+  참고: 처음에 README 예시대로 `uv venv --python=3.12` 를 쓰자 이 PC에서는
+  "Missing expected target directory for Python minor version link" 오류로 멈췄다(uv가 내려받은
+  파이썬의 링크를 만들지 못함). 이미 설치된 3.13으로 바꾸자 바로 됐다. 3.10~3.14 어느 판이든 된다.
+
+[2] [all] 로 설치하고 5종 변환
+  PS> uv pip install "markitdown[all]"
+  report.docx → 885 B · budget.xlsx → 546 B · slides.pptx → 748 B · report.pdf → 895 B · scanned.pdf → 0 B
+  원본 크기: docx 48 KB · xlsx 5.8 KB · pptx 35 KB · pdf 105 KB · 스캔 pdf 133 KB
+
+[3] 눈에 띈 변환 특성 (out/ 참고)
+  - 엑셀·파워포인트: 시트·슬라이드 제목이 ##/#, 표가 Markdown 표로 정확히. 발표자 메모도 "### Notes:" 로 들어옴.
+  - 워드: 제목 1 → #. 다만 '제목(Title)' 스타일 줄에는 # 가 안 붙고, 머리글 행 지정이 없는 표는
+    빈 머리줄(|  |  |) 아래로 실제 머리글이 밀림. 그림은 ![](data:image/png;base64...) 자리표시만.
+  - PDF: 표는 칸이 맞게 나왔지만 제목 기호(#)가 하나도 없음(PDF에는 '제목' 정보가 없다). 그림은 흔적도 없음.
+  - 스캔 PDF: 0바이트. 글자층이 없으면 아무것도 나오지 않는다.
+
+[4] 파일명 띄어쓰기
+  PS> markitdown 회의 자료 2026.pdf -o meeting.md   → error: unrecognized arguments: 자료 2026.pdf
+  PS> markitdown "회의 자료 2026.pdf" -o meeting.md → 정상(895 B)
+
+[5] 토큰 (o200k_base 토크나이저로 .md 실측)
+  report.pdf.md 311 · report.docx.md 317 · slides.pptx.md 269 · budget.xlsx.md 217 토큰
+  Claude에 PDF를 그대로 올리면 쪽마다 글자 토큰(공식 안내: 쪽당 대략 1,500~3,000)과 쪽 그림 토큰이 함께 든다.
+  이 2쪽짜리 문서는 .md로 넘기면 수백 토큰이다. 정확한 비교는 각 서비스의 토큰 계산 기능으로 재야 한다.
+
+[6] markitdown-ocr — 스캔 PDF
+  - 플러그인 켜고 llm_client 없이: "## Page 1 / ## Page 2" 만(20자). 오류 메시지 없음 → 공식 안내의 '조용히 건너뜀' 재현.
+  - CLI에 --llm-client 옵션: "unrecognized arguments" — 0.1.10 명령줄에는 없다. Python으로 써야 한다.
+  - examples/ocr_local.py 를 127.0.0.1 의 시험용 OpenAI 호환 서버(고정 글을 돌려주는 가짜 모델)에 연결:
+    쪽마다 그림 1장씩 2회 요청 → "OCR 블록 2개" (ocr/scanned.pdf.ocr-mock.md).
+    실제 비전 모델로 읽은 결과가 아니라 연결 경로(플러그인→openai 클라이언트→로컬 주소)를 확인한 것.
+  - 바깥 주소(https://api.example.com/v1)를 주면 --allow-remote 없이 멈춤(exit 2).
+
+[7] markitdown-mcp — 서버 직접 시험(tools/mcp_smoke.py)
+  PS> python tools/mcp_smoke.py --file "docs\회의 자료 2026.pdf" -- uvx markitdown-mcp
+  [1] 서버: markitdown (프로토콜 2025-06-18)
+  [2] 도구: convert_to_markdown
+  [3] convert_to_markdown(file:///…/%ED%9A%8C%EC%9D%98%20%EC%9E%90%EB%A3%8C%202026.pdf) → 534자
+
+[8] Claude Code 연동
+  PS> claude mcp add -s project markitdown -- uvx markitdown-mcp
+  Added stdio MCP server markitdown with command: uvx markitdown-mcp to project config  (.mcp.json 생성)
+  PS> claude mcp get markitdown → Status: Pending approval (run `claude` to approve)
+  비대화 실행(claude -p, 이 서버 도구만 허용)으로 "마크잇다운으로 report.pdf 를 읽고, 표의 합계 행만 한 줄로":
+    도구 호출 mcp__markitdown__convert_to_markdown {"uri": "file:///…/report.pdf"}
+    답: 합계 행: 예산 18,200만 원 / 집행 14,395만 원 / 집행률 79.1%
+
+[9] uv tool install (전역 명령) — 시범용 별도 폴더로 격리해 시험
+  PS> uv tool install "markitdown[all]"  → Installed 1 executable: markitdown
+  PS> uv tool install markitdown-mcp     → Installed 1 executable: markitdown-mcp
+  PS> uvx --from "markitdown[all]" markitdown budget.xlsx → 표 출력 정상
+
+[10] 기본 설치로 만든 가상환경에 [all] 만 덧붙이기
+  PS> uv pip install markitdown[all]   (PowerShell에서는 따옴표 없이도 됨. 다른 셸을 생각해 따옴표 권장)
+  PS> markitdown report.pdf → 정상. 가상환경을 지우고 다시 만들 필요는 없었다.
+
+[11] 원고에 링크된 유튜브(Coders Academy, 10분 37초)를 MarkItDown으로 변환
+  PS> markitdown "https://www.youtube.com/watch?v=UFEVQdJeWeQ" -o yt.md   → 8 KB(제목·설명·자막)
+  설명란 명령: uv venv → .venv\Scripts\Activate.ps1 → uv pip install markitdown → uv run markitdown sample.pdf(실패)
+             → uv pip install markitdown[all] → 성공. 위 [1]·[2]·[10]과 같은 흐름. (자막 원문은 저작권 때문에 싣지 않음)
+
+[12] 키트 도구 시험: python -m unittest discover -s tools -p "test_*.py" → 23개 통과

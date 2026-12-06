@@ -1,0 +1,29 @@
+$ python tools/md_batch.py --in sample/in --out sample/out --cmd <venv>\Scripts\markitdown.exe
+  성공                       budget.xlsx
+  성공                       report.docx
+  성공                       report.pdf
+  성공(빈 결과: 스캔 PDF 의심)      scanned.pdf
+  성공                       slides.pptx
+  성공                       회의 자료 2026.pdf
+
+성공 6 · 실패 0 · 건너뜀 0 → out\_convert_log.csv
+(exit 0)
+
+$ python tools/md_check.py sample/out --numbers sample/out/numbers.csv
+| 파일 | 글자 | 어림 토큰 | 판정 |
+| --- | ---: | ---: | --- |
+| budget.xlsx.md | 252 | 183 | 통과 |
+| report.docx.md | 376 | 271 | 확인 |
+| report.pdf.md | 356 | 264 | 확인 |
+| scanned.pdf.md | 0 | 0 | 멈춤 |
+| slides.pptx.md | 350 | 238 | 통과 |
+| 회의 자료 2026.pdf.md | 356 | 264 | 확인 |
+
+- [확인] report.docx.md: 표 1: 머리줄이 비어 있음 — 실제 머리글이 둘째 줄로 밀렸다. 첫 줄을 머리글로 고치면 좋다.
+- [확인] report.docx.md: 그림 1개 — 그림·그래프 속 숫자는 글로 옮겨지지 않는다. 중요한 그림은 한 줄 설명을 직접 적거나 원본을 함께 보여 주라.
+- [확인] report.pdf.md: 제목(#)이 하나도 없음 — PDF는 제목 기호가 빠지기 쉽다. 큰 제목 앞에 # 를 직접 붙이면 AI가 구조를 더 잘 읽는다.
+- [멈춤] scanned.pdf.md: 빈 결과 — 글자층이 없는 스캔 PDF이거나 변환 실패. OCR 경로를 쓰세요.
+- [확인] 회의 자료 2026.pdf.md: 제목(#)이 하나도 없음 — PDF는 제목 기호가 빠지기 쉽다. 큰 제목 앞에 # 를 직접 붙이면 AI가 구조를 더 잘 읽는다.
+
+원본 대조용 숫자 102개 → out/numbers.csv (마지막 칸을 사람이 채운다)
+(exit 1)
