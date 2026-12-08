@@ -854,5 +854,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "markdown-for-llm/templates/" },
       { label: "키트 ZIP", href: "markdown-for-llm/downloads/markdown-for-llm-kit.zip" }
     ]
+  },
+  {
+    id: "feynman-learning",
+    no: "50",
+    category: "프롬프트",
+    title: "파인만 학습법 마스터 가이드 — AI를 설명하는 선생님이 아니라 질문하는 코치로",
+    subtitle: "내가 먼저 설명하고 AI는 “왜?”를 묻는다 — 마스터 프롬프트·feynman-coach 스킬·파인만 노트·간격 복습, 4개 앱 설정과 Antigravity 구축까지",
+    summary: "파인만 학습법을 AI와 함께 쓰는 순서를 다시 설계했습니다. AI가 먼저 쉽게 설명하는 대신 내가 먼저 백지 설명을 하고, AI는 “왜?”와 힌트로 빈틈을 드러내며, 막힌 곳은 원래 자료로 돌아가 메웁니다. 파남 스트리트·요크 대학교·나무위키 자료를 대조해 정리한 개선판 마스터 프롬프트와 변형 6종, feynman-coach 스킬, 8칸 파인만 노트, 설명 점검·노트 점검·복습 일정(.ics) 도구와 시험 28개, ChatGPT 공부 모드·Gemini Guided Learning·Claude Learning·Microsoft 365 Copilot 에이전트 설정과 Google Antigravity 구축법을 담았습니다.",
+    reader: "새 기술·법리·제도를 빨리 제대로 익혀야 하는 실무자와 학생, AI에게 물어보면 이해한 것 같은데 남는 게 없던 사람",
+    version: "1.0",
+    date: "2026-12-08",
+    length: "읽기 약 25분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "feynman-learning/", primary: true },
+      { label: "템플릿 내려받기", href: "feynman-learning/templates/" },
+      { label: "키트 ZIP", href: "feynman-learning/downloads/feynman-learning-kit.zip" }
+    ]
   }
 ];

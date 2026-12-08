@@ -54,6 +54,7 @@
 | 47 | AX 시대, 사람은 무엇으로 뽑고 어떻게 기르나 — AI의 강점·약점에서 출발한 역량 평가와 훈련 | [화면](https://sonovman.github.io/ai-practice-handbooks/ax-talent/) | [템플릿](ax-talent/templates/) · [키트](ax-talent/downloads/ax-talent-kit.zip) |
 | 48 | 특허 분쟁 사내 대응 오케스트라 — 요청 지침부터 Claude·Codex·Orca 협업까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-matter-orchestra/) | [템플릿](patent-matter-orchestra/templates/) · [키트](patent-matter-orchestra/downloads/patent-matter-orchestra-kit.zip) |
 | 49 | AI에 넣기 전에 Markdown으로 — MarkItDown 설치부터 스캔 PDF·Claude Code MCP·스킬까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/markdown-for-llm/) | [템플릿](markdown-for-llm/templates/) · [키트](markdown-for-llm/downloads/markdown-for-llm-kit.zip) |
+| 50 | 파인만 학습법 마스터 가이드 — AI를 설명하는 선생님이 아니라 질문하는 코치로 | [화면](https://sonovman.github.io/ai-practice-handbooks/feynman-learning/) | [템플릿](feynman-learning/templates/) · [키트](feynman-learning/downloads/feynman-learning-kit.zip) |
 
 ## 폴더 구성
 
@@ -113,6 +114,7 @@ ai-practice-handbooks/
 ├── ax-talent/ 47편 (img/ 그림 SVG 2종, templates/ starter AGENTS.md·공정 평가 규칙·ax-talent-assessor·ax-practice-coach 스킬·assessment_lint·score_audit·panel_score·calibration·routine_log 도구·양식 7종·엑셀 양식·가상 판독 과제·지원자·평가자·4주 기록 예시·프롬프트 7종, sample/ 시범 기록·결과, upload/ 웹 앱용 2종, downloads/ ZIP)
 ├── patent-matter-orchestra/ 48편 (templates/ starter 사건 폴더 틀·patent-matter-orchestra 스킬·기밀 규칙·작업지시서 10종·관문 4종·claim_split·question_gen·answers_check·brief_lint·logic_check·review_draft 등 도구 13종·프롬프트 8종(요청 지침 포함)·데스크톱 앱 지침·지식 파일, sample/ 가상 사건 시범, upload/ 웹 앱용, downloads/ ZIP)
 ├── markdown-for-llm/ 49편 (templates/ starter AGENTS.md·문서 반출 규칙·md-convert 스킬(references 4종·scripts)·.mcp.json·md_batch·md_check·mcp_smoke·build_upload 도구와 시험 23개·로컬 OCR 예제·프롬프트 4종, sample/ 가상 문서 변환·점검·OCR 연결 시범, upload/ 스킬 묶음 3종, downloads/ ZIP)
+├── feynman-learning/ 50편 (templates/ starter AGENTS.md·학습 코치 규칙·feynman-coach 스킬(references 3종)·8칸 파인만 노트 양식·jargon_check·note_check·review_plan·build_upload 도구와 시험 28개·프롬프트 7종, sample/ 「LLM의 토큰」 점검·노트·복습 일정 시범, upload/ 스킬 묶음 3종, downloads/ ZIP)
 └── data/               공용 자료
 ```
 

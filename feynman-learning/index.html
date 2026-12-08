@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파인만 학습법 마스터 가이드</title>
+<meta name="description" content="파인만 학습법을 AI 학습 코치로 구현하는 방법. 내가 먼저 설명하고 AI가 '왜?'를 묻게 하는 마스터 프롬프트, feynman-coach 스킬, 파인만 노트와 점검 도구, 간격 복습 일정, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 설정과 Google Antigravity 구축까지.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 전체 흐름</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 마스터 프롬프트</a></li>
+      <li><a href="#s4">4. 첫 세션 따라 하기</a></li>
+      <li><a href="#s5">5. 파인만 노트와 점검 도구</a></li>
+      <li><a href="#s6">6. Claude · ChatGPT · Gemini · Copilot</a></li>
+      <li><a href="#s7">7. Antigravity에서 구축하기</a></li>
+      <li><a href="#s8">8. 업무에 응용하기</a></li>
+      <li><a href="#s9">9. 주의할 점</a></li>
+      <li><a href="#s10">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 50 · 프롬프트</div>
+  <h1>파인만 학습법 마스터 가이드 — AI를 설명하는 선생님이 아니라 질문하는 코치로</h1>
+  <p class="lead">“어떤 개념을 배경지식 없는 아이에게 쉽게 설명할 수 없다면 아직 이해한 것이 아니다.” 파인만 학습법의 출발점입니다. 이 편은 그 원리를 AI와 함께 쓰는 방법을 처음부터 다시 설계합니다. AI가 친절하게 설명해 주는 대신 <strong>내가 먼저 설명하고, AI는 “왜?”를 묻고, 막힌 곳은 원래 자료로 돌아가 메우는</strong> 순서입니다. 결과물은 바로 붙여 넣는 마스터 프롬프트, 앱에 설치하는 <code>feynman-coach</code> 스킬, 8칸 파인만 노트, 내 설명을 기계로 거르는 점검 도구, 캘린더에 넣는 복습 일정입니다.</p>
+  <div class="meta">
+    <b>독자</b><span>새 기술·법리·제도를 빨리, 제대로 익혀야 하는 실무자와 학생. AI에게 물어보면 이해한 것 같은데 며칠 뒤 남는 게 없던 사람</span>
+    <b>분량</b><span>읽기 약 25분 · 첫 세션 약 30분 · 템플릿(프롬프트 7종 · 스킬 1개 · 노트 양식 · 점검 도구 3종과 묶음 도구 · 시험 28개 · 시범 자료)</span>
+    <b>판</b><span>1.0 · 2026. 12. 8.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">AI가 먼저 설명하게 두지 말고, 내가 먼저 말하고 AI는 “왜?”를 묻게 하세요. 막힌 곳은 AI의 정답이 아니라 원래 자료로 돌아가 메우고, 끝에는 한 장 대본과 간격 복습 일정을 남깁니다.</p>
+      <p style="opacity:.75;font-size:15px">파인만 학습법의 힘은 ‘쉬운 설명을 듣는 것’이 아니라 ‘쉽게 설명하려다 막히는 지점을 찾는 것’에서 나옵니다. AI는 그 지점을 빨리 드러내 주는 질문 상대로 쓸 때 가장 쓸모 있습니다.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 학습법의 내용은 파남 스트리트(Farnam Street)의 파인만 기법 글 두 판(2021년 판과 2026년 11월 개정 판), 요크 대학교(University of York) 학습 가이드, 나무위키 「파인만 기법」 문서를 직접 읽어 대조했습니다. 각 앱의 학습 모드·설정 메뉴는 2026. 12. 7.~8. 공식 도움말로 확인했습니다. 도구(설명 점검·노트 점검·복습 일정·업로드 묶음)는 시험 28개로 동작을 확인했고, <a href="templates/sample/">시범 자료</a>의 점검 결과는 도구가 실제로 출력한 그대로입니다. 코칭 대화 시범은 이 핸드북을 작성한 AI(Claude)가 스킬 절차대로 한 번 진행한 것이라 앱 간 성능 비교가 아닙니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>전체 흐름</h2>
+    <div class="graph">
+      <div class="node end"><span class="id">0 준비</span><b>주제 고르기와 적합성 판별</b><p>원리 이해형이면 파인만, 암기형이면 퀴즈·플래시카드</p></div>
+      <div class="edge"><span>백지</span></div>
+      <div class="node"><span class="id">1 설명</span><b>내가 먼저, 아는 만큼 설명</b><p>배경지식 없는 사람(12살)에게 말하듯 · 모르면 모른다고</p></div>
+      <div class="edge"><span>AI 코치</span></div>
+      <div class="node"><span class="id">2 빈틈</span><b>“왜?” 질문 · 용어 바꿔 말하기</b><p>AI의 쉬운 설명 → 내가 되가르치기 → 막히는 곳이 지식의 구멍</p></div>
+      <div class="edge"><span>힌트 사다리</span></div>
+      <div class="node"><span class="id">3 출처</span><b>원래 자료로 돌아가 확인 → 다시 쓰기</b><p>교재·강의·공식 문서 · <code>jargon_check.py</code>로 용어·긴 문장·교재 복사 점검</p></div>
+      <div class="edge"><span>개념을 모두 마치면</span></div>
+      <div class="node"><span class="id">4 정리</span><b>하나의 이야기로 엮기 → 한 장 대본</b><p>1~2분 분량 · 파인만 노트 8칸 · <code>note_check.py</code></p></div>
+      <div class="edge"><span>사람</span></div>
+      <div class="node dark"><span class="id">5 전달·복습</span><b>실제 사람에게 설명하고, 간격을 두고 꺼내 보기</b><p>받은 질문으로 대본 고치기 · review_plan.py로 1·3·7·14·30·90일 일정</p></div>
+    </div>
+    <p>자료마다 단계의 수와 이름은 조금씩 다르지만, 돌고 있는 순환은 같습니다. 이 편은 단계 번호 대신 이 순환을 고정했습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>자료</th><th>단계 구성</th><th>이 편의 흐름과 대응</th></tr></thead>
+      <tbody>
+        <tr><th>파남 스트리트 2021년 판</th><td>① 아이에게 가르치듯 설명 ② 설명의 빈틈 찾기 ③ 정리하고 단순하게(하나의 이야기로, 소리 내어 읽기) ④ 전달하기(선택)</td><td>1 → 2·3 → 4 → 5</td></tr>
+        <tr><th>파남 스트리트 2026년 개정 판</th><td>① 개념 고르고 아는 것을 백지에 적기 ② 12살에게 설명 ③ 다시 보고 다듬기(약한 곳은 원자료로) ④ 시험하고 보관(노트 없이 남에게 가르치기, 학습 바인더)</td><td>0·1 → 1 → 2·3 → 5</td></tr>
+        <tr><th>요크 대학교 학습 가이드</th><td>① 아이에게 가르치기 ② 빈틈 찾기(아이의 “왜?”에 답 못하면 다시 공부) ③ 단순·명확하게 ④ 검토·반복</td><td>1 → 2 → 3 → 4·5</td></tr>
+        <tr><th>나무위키 「파인만 기법」</th><td>① 개념을 골라 종이에 적기 ② 12살도 알도록 풀어 쓰기 ③ 빈틈을 찾아 원자료로 보완 ④ 설명 검토(비유 만들기, 반복), 실제로 설명·발표·토론</td><td>0 → 1 → 2·3 → 4·5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <p>출발점은 대화형 AI 학습 코치 프롬프트였습니다. ‘인내심 있는 코치’ 역할, 12살 눈높이, <b>개념 분해 → 설명 → 되가르치기 요청 → 빈틈 진단 → 단순화</b>의 5단계, “한 번에 한 개념만, 내 설명을 기다린 뒤 넘어가기” 같은 규칙, 마지막의 이해도 평가와 복습 계획까지 갖춘 잘 짜인 틀입니다. 특히 ‘한 번에 하나’와 ‘기다리기’ 두 규칙은 AI가 전체 내용을 한 번에 쏟아내는 것을 막는 핵심 안전장치라 그대로 유지했습니다. 여기에 원천 자료의 통찰(적합성 판별, 이름과 본질의 구분, 집요한 “왜?”, 개인 경험과 이야기로 엮기, 한 장 대본)을 더한 보완판을 거쳐, 실제로 써 보면서 아래를 바꿨습니다.</p>
+
+    <div class="note"><b>① AI가 먼저 쉽게 설명 → 내가 먼저 ‘백지 설명’</b> — 처음에는 “먼저 12살 수준으로 설명해 달라”로 시작했습니다. 그런데 AI의 매끄러운 설명을 먼저 읽으면 이해한 느낌이 먼저 생깁니다. 심리학에서는 이를 <b>설명 깊이의 착각</b>(illusion of explanatory depth)이라 부릅니다. 사람들은 지퍼나 변기 같은 물건의 원리를 안다고 높게 평가했다가, 직접 단계별 설명을 써 본 뒤 평가를 크게 낮췄습니다(Rozenblit &amp; Keil, 2002). 파남 스트리트 개정 판도 첫 단계를 ‘아는 것을 백지에 적기’로 둡니다. 그래서 개념마다 <b>내 백지 설명 → AI의 쉬운 설명 → 내 되가르치기</b> 순서로 바꿨습니다. 모른다고 써도 괜찮습니다. 그것이 출발선입니다.</div>
+
+    <div class="note"><b>② 막히면 정답 → 힌트 사다리와 ‘다시 볼 자료 위치’</b> — 처음에는 빈틈을 찾으면 AI가 바로잡아 주는 흐름이었습니다. 하지만 AI가 대신 생각해 주면 연습 성적은 오르고 실력은 남지 않을 수 있습니다. 튀르키예 고등학생 약 1,000명을 대상으로 한 실험에서, 제한 없는 GPT로 연습한 집단은 연습 중 48% 더 잘 풀었지만 AI 없이 본 시험에서는 대조군보다 17% 낮았습니다. 힌트 위주로 설계한 GPT 튜터 집단은 연습 중 127% 더 잘 풀었고 시험은 대조군과 비슷했습니다(Bastani 외, PNAS 2025). 원천 자료들이 한목소리로 말하는 “막힌 곳은 원래 자료로 돌아가 다시 공부하라”와 맞물려, AI의 역할을 <b>힌트 → 더 큰 힌트 → 설명</b>, 그리고 <b>교재·강의·공식 문서의 어디를 다시 볼지</b> 알려 주는 데까지로 정했습니다.</div>
+
+    <div class="note"><b>③ ‘파인만이 만든 정해진 단계’ → 핵심 순환만 고정</b> — 처음에는 정해진 4단계(또는 5단계)를 그대로 따르는 것이 정석이라고 보았습니다. 그런데 1장 표처럼 자료마다 단계 구성이 다르고, 파남 스트리트도 2026년 11월에 단계 이름을 바꿨습니다. ‘파인만 기법’이라는 이름과 단계 정리는 파인만 사후에 학습법 저술가들이 그의 공부 태도를 정리한 것으로 알려져 있습니다(2011년 무렵 Scott Young이 이름을 붙이고 2012년 파남 스트리트 글로 퍼졌다는 정리가 있습니다). 반면 “새 이름을 여러 나라 말로 다 외워도 그 새에 대해서는 아무것도 모른다”는 이야기는 파인만 자신의 말입니다. 그래서 단계 번호에 매이지 않고 <b>설명 → 빈틈 → 출처 → 다시 쓰기 → 전달</b>의 순환과, ‘이름을 아는 것과 이해하는 것은 다르다’는 원리를 고정했습니다.</div>
+
+    <div class="note"><b>④ “1년에 두 번 바인더 훑기” → 간격을 두고 꺼내 보기</b> — 파남 스트리트 2021년 판은 단순하게 정리한 노트를 바인더에 모아 1년에 두 번쯤 훑어보라고 권합니다. 보관 습관은 그대로 살리되, 배운 직후 몇 주 동안은 짧은 간격으로 <b>노트를 덮고 한 장 대본을 소리 내어 말해 보는</b> 복습을 더했습니다. 다시 읽기보다 기억에서 꺼내 보는 연습(인출 연습)이 오래 남고(Roediger &amp; Karpicke, 2006), 같은 시간이라도 간격을 나눠 복습하는 편이 유리하다는 연구가 쌓여 있기 때문입니다(Cepeda 외, 2006). 키트의 1·3·7·14·30·90일은 출발점일 뿐입니다. 막힘이 없으면 간격을 늘리고, 막히면 그 부분만 순환을 한 번 더 돕니다.</div>
+
+    <div class="note"><b>⑤ “12살”을 글자 그대로 → ‘배경지식 없는 사람’ + 단순하되 틀리지 않게</b> — 12살은 유치하게 말하라는 뜻이 아니라 배경지식이 없는 사람에게 말하라는 뜻입니다. 법률·기술 개념은 쉬운 말로 바꾸다 조건이 빠지기 쉽습니다(예: “특허는 아이디어를 보호한다”). 그래서 개선판은 단순화하면서 빠진 조건을 한 줄로 알리게 하고, 업무용 프롬프트(05)는 <b>쉬운 말 ↔ 정확한 용어</b>를 짝으로 남기게 했습니다. 비유도 “이 비유가 틀리는 지점”을 함께 적습니다.</div>
+
+    <div class="note"><b>⑥ 프롬프트만으로 → 앱의 학습 모드 위에 얹기</b> — 처음 프롬프트는 일반 대화창에 붙여 넣는 것을 전제로 했습니다. 지금은 주요 앱에 학습 전용 기능이 있습니다. ChatGPT의 <b>공부 모드</b>, Gemini의 <b>Guided Learning</b>, Claude의 <b>Learning</b>(스타일에서 스킬로 옮겨지는 중), 교육용으로 안내되는 Microsoft Copilot의 <b>Study and Learn 에이전트</b>입니다. 이 기능들은 ‘답 대신 질문으로 이끌기’를 기본으로 해 줍니다. 파인만 고유의 규칙(백지 설명, 용어 바꿔 말하기, 한 장 대본, 복습 일정)은 그 위에 프롬프트나 스킬로 더합니다. 단, ChatGPT 공부 모드는 프로젝트·맞춤형 GPT 안에서는 켜지지 않으니 6장의 표를 보고 고릅니다.</div>
+
+    <div class="note"><b>⑦ 대화로 끝 → 노트와 기계 점검으로 남기기</b> — 대화창의 학습은 흘러가 버립니다. 그래서 <b>8칸 파인만 노트</b>(개념과 목표 · 백지 설명 · 막힌 곳 · 출처 확인 · 다시 쓴 설명 · 비유와 한계 · 한 장 대본 · 복습과 전달)에 남기고, 내 설명은 <code>jargon_check.py</code>로 풀지 않은 용어, 긴 문장, 얼버무림 말, 교재 문장 그대로 옮긴 구간을 거릅니다. 파남 스트리트가 말하듯 어려운 용어는 이해 부족을 가리는 데 자주 쓰이고, 같은 내용을 다른 말로 여러 번 말할 수 있을 때 잘 이해한 것입니다. 도구는 그 첫 관문입니다.</div>
+
+    <div class="note"><b>⑧ 그대로 둔 것 — 적합성 판별</b> — 요크 대학교 가이드는 이 방법이 깊은 이해와 이미 배운 내용의 복습에 좋지만, <b>단순한 개념이나 암기 위주의 주제에는 맞지 않고 시간이 많이 든다</b>고 밝힙니다. 그래서 세션 처음에 AI가 주제의 성격을 판별하고, 암기형이면 퀴즈·플래시카드 같은 더 빠른 방법을 권하게 했습니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>마스터 프롬프트 (개선판)</h2>
+    <p>상자 오른쪽 위 <b>복사</b>를 눌러 새 대화에 붙여 넣으면 됩니다. <code>[주제]</code>는 그대로 두면 AI가 먼저 묻고, 정해 둔 주제가 있으면 직접 적습니다. 파일: <a href="templates/starter/prompts/01-마스터-프롬프트.md">01-마스터-프롬프트.md</a></p>
+<div class="code">
+  <div class="head"><span>파인만 학습 코치 — 새 대화에 붙여 넣기</span><button class="copy">복사</button></div>
+<pre><code>나는 파인만 학습법으로 [주제]를 내 것으로 만들고 싶습니다.
+당신은 인내심 있는 학습 코치입니다. 강의하지 말고, 내가 말하게 하고 질문으로 이끌어 주세요.
+
+[시작]
+1. 내가 어떤 [주제]를 배우고 싶은지, 어디에 쓰려는지, 지금 수준이 어떤지 한 번에 물어보세요.
+2. 주제가 원리 이해형인지 암기형인지 판단해 알려 주세요. 암기 위주라면 플래시카드·반복 퀴즈가 더 빠르다고 말하고, 그래도 진행할지 물어보세요.
+3. [주제]를 핵심 개념 3~7개로 나누고, 순서를 보여 준 뒤 첫 개념부터 시작하세요.
+
+[개념마다 도는 순환]
+A. 먼저 내가 아는 만큼 설명하게 하세요(백지 설명). 모른다고 해도 괜찮다고 말해 주세요.
+B. 내 설명을 들은 뒤에야, 12살도 알아듣는 쉬운 말·짧은 문장·생활 속 예시로 설명하세요.
+   전문용어가 꼭 필요하면 그 뜻부터 쉬운 말로 풀어 주세요.
+C. 배경지식이 없는 사람에게 가르치듯 내 말로 다시 설명해 달라고 요청하세요.
+D. 내 설명에서 빈틈·틀린 곳·모호한 곳·용어 뒤에 숨은 곳을 찾아 주세요.
+   - 12살처럼 "왜 그렇게 되나요?"를 끝까지 물어 주세요.
+   - 내가 교과서 문장이나 용어를 그대로 되풀이하면, 다른 낱말로 바꿔 말해 보라고 요구하세요.
+E. 내가 막히면 정답을 바로 주지 말고 힌트 → 더 큰 힌트 → 그래도 막히면 설명 순서로 도와주세요.
+   그리고 "교재·강의·공식 자료의 어디를 다시 보면 되는지"를 알려 주세요.
+F. 내가 고친 설명이 정확하고 쉬워질 때까지 C~E를 반복한 뒤 다음 개념으로 넘어가세요.
+
+[규칙]
+- 한 번에 하나의 개념만 다루고, 내 설명을 기다린 뒤에 넘어갑니다.
+- 내 경험·관심사와 연결한 비유를 내가 직접 만들어 보게 하고, 그 비유가 틀리는 지점도 짚어 주세요.
+- 단순하게 말하되 틀린 말이 되지 않게 하세요. 단순화하면서 빠진 조건이 있으면 한 줄로 알려 주세요.
+- 확실하지 않은 사실은 '확인 필요'라고 표시하고 지어내지 마세요.
+- 점점 깊은 내용으로 넓혀 가세요.
+
+[마무리 — 모든 개념이 끝나면]
+1. 핵심 개념들을 처음부터 끝까지 하나의 이야기로 엮어 내가 직접 요약해 보게 하세요.
+2. 내 요약을 바탕으로 다음 세 가지를 주세요.
+   ① 이해도 평가와 남은 빈틈(그 빈틈을 메울 자료 위치 포함)
+   ② 다른 사람에게 1~2분 안에 말할 수 있는 '한 장 대본'(내 표현을 살려서)
+   ③ 복습 계획 — 1일·3일·7일·14일·30일 뒤에 노트를 덮고 대본을 말해 보는 일정과, 회차마다 던질 질문 2개
+3. 이 대본을 실제 사람에게 설명해 보고 받은 질문을 가져오라고 권해 주세요.
+
+먼저 [시작]의 1번 질문으로 대화를 열어 주세요.</code></pre>
+</div>
+
+    <h3>처음 틀과 무엇이 달라졌나</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>처음 접근</th><th>개선판</th><th>이유</th></tr></thead>
+      <tbody>
+        <tr><th>시작</th><td>주제를 묻고 AI가 12살 수준으로 먼저 설명</td><td>주제·용도·수준을 묻고, 적합성 판별 → 개념 나누기 → <b>내 백지 설명부터</b></td><td>설명 깊이의 착각을 먼저 깨기(2장 ①·⑧)</td></tr>
+        <tr><th>빈틈 찾기</th><td>후속 질문으로 빈틈 찾기</td><td>“왜?”를 끝까지, 용어·교과서 문장 되풀이는 다른 말로 바꾸게</td><td>이름을 아는 것과 이해하는 것의 구분(파남 스트리트)</td></tr>
+        <tr><th>막혔을 때</th><td>틀린 곳을 명확히 바로잡기</td><td>힌트 → 더 큰 힌트 → 설명, <b>다시 볼 자료 위치</b></td><td>AI가 대신 생각하면 실력이 남지 않음(2장 ②)</td></tr>
+        <tr><th>비유</th><td>쉬운 비유를 AI가 제시</td><td>내 경험으로 내가 만들고, <b>비유가 틀리는 지점</b>도 짚기</td><td>개인 경험 연결(요크) + 과한 단순화 방지(2장 ⑤)</td></tr>
+        <tr><th>사실</th><td>—</td><td>확실하지 않으면 ‘확인 필요’</td><td>AI 설명 자체가 틀릴 수 있음</td></tr>
+        <tr><th>마무리</th><td>이해도 평가와 맞춤 복습 계획</td><td>이야기로 엮기 → 이해도·남은 빈틈 → <b>한 장 대본</b> → 간격 복습 → 실제 사람에게 설명</td><td>정리와 전달 단계(파남 스트리트·나무위키), 인출 연습(2장 ④)</td></tr>
+      </tbody>
+    </table></div>
+    <p>짧게 쓰는 변형도 있습니다. <a href="templates/starter/prompts/02-5분-점검.md">02 5분 점검</a>(이미 배운 개념 확인) · <a href="templates/starter/prompts/03-설명-빈틈-찾기.md">03 내가 쓴 설명의 빈틈 찾기</a> · <a href="templates/starter/prompts/04-한-장-대본과-복습.md">04 한 장 대본과 복습 퀴즈</a> · <a href="templates/starter/prompts/05-업무-개념-학습.md">05 업무 개념 학습</a> · <a href="templates/starter/prompts/06-앱별-지침.md">06 앱에 넣어 두는 지침</a> · <a href="templates/starter/prompts/07-Antigravity-구축-요청.md">07 Antigravity 구축 요청</a></p>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>첫 세션 따라 하기 (약 30분)</h2>
+    <ol class="steps">
+      <li><b>주제를 작게 고르기</b>“머신러닝”처럼 큰 주제 대신 “LLM의 토큰”, “특허의 신규성”처럼 10분 안에 설명해 볼 크기로 고릅니다. 공부하던 교재·강의 자료를 옆에 펴 둡니다.</li>
+      <li><b>앱의 학습 모드 켜기</b>ChatGPT는 입력창에 <code>@study</code>를 쳐서 <b>공부</b>를 고르고, Gemini는 웹에서 입력창의 <b>파일 추가(+) → 도구 더보기 → Guided Learning</b>, Claude는 <b>Learning</b> 스킬을 켭니다(자세한 위치는 6장). 학습 모드가 없으면 일반 대화도 괜찮습니다.</li>
+      <li><b>프롬프트 붙여 넣기</b>3장의 상자를 복사해 붙여 넣고 보냅니다. AI가 주제·용도·수준을 물어봅니다.</li>
+      <li><b>세 가지에 답하기</b>예) “LLM의 토큰. 팀에 AI 요금 구조를 설명해야 함. 들어 본 정도.”</li>
+      <li><b>백지 설명</b>AI가 개념을 나누고 첫 개념부터 설명을 청합니다. 자료를 덮고 아는 만큼 말합니다. 가능하면 <b>음성 입력</b>을 쓰세요. 소리 내어 말하듯 설명하면 막히는 곳이 더 잘 드러나고, 요크 가이드가 말하는 설명·말하기 능력도 함께 늡니다.</li>
+      <li><b>“왜?”에 답하기</b>답하지 못하는 질문이 바로 빈틈입니다. 추측으로 넘기지 말고 힌트를 받거나, AI가 알려 준 자료 위치를 펴서 확인한 뒤 내 말로 답합니다.</li>
+      <li><b>노트에 적기</b><a href="templates/starter/notes/feynman-note.md">파인만 노트</a>의 ‘3. 막힌 곳’과 ‘4. 출처 확인’을 짝으로 적습니다. 종이 노트도 좋습니다.</li>
+      <li><b>마무리 산출물 받기</b>개념을 모두 마치면 이야기로 요약 → 이해도·남은 빈틈 → 한 장 대본 → 복습 계획을 받습니다. 대본은 노트 ‘7칸’에 옮깁니다.</li>
+      <li><b>실제 사람에게 1~2분</b>동료·가족에게 대본으로 설명하고, 받은 질문을 노트 ‘8칸’에 적습니다. 대답 못 한 질문은 다음 세션의 첫 주제입니다.</li>
+      <li><b>복습 일정 넣기</b>대화의 복습 계획을 캘린더에 넣거나, PC에서 <code>review_plan.py</code>로 <code>.ics</code> 파일을 만들어 가져옵니다(5장).</li>
+    </ol>
+    <div class="note"><b>짧은 시간밖에 없다면</b> — 이미 배운 개념은 <a href="templates/starter/prompts/02-5분-점검.md">02 5분 점검</a>으로 충분합니다. 3~5문장 설명 → “왜?” 두 개 → 틀린 곳만 바로잡기.</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>파인만 노트와 점검 도구</h2>
+    <p>키트의 도구는 Python 표준 라이브러리만 씁니다(추가 설치 없음). Windows는 Microsoft Store나 python.org에서 Python 3.9 이상을 설치하고, 명령 프롬프트에서 <code>python --version</code>으로 확인합니다(macOS·Linux는 <code>python3</code>).</p>
+    <ol class="steps">
+      <li><b>키트 받기</b><a href="downloads/feynman-learning-kit.zip" download>키트 ZIP</a>을 풀고 <code>starter</code> 폴더에서 터미널(명령 프롬프트)을 엽니다. 탐색기 주소창에 <code>cmd</code>를 치고 Enter를 누르면 그 폴더에서 열립니다.</li>
+      <li><b>도구 시험</b><code>python tools/test_tools.py</code> → 마지막 줄에 <code>OK</code>(28개)가 나오면 준비 끝입니다.</li>
+      <li><b>노트 만들기</b><code>notes/feynman-note.md</code>를 <code>work/토큰.md</code>처럼 복사해 ✏️ 자리를 채웁니다.</li>
+      <li><b>내 설명 점검</b><code>python tools/jargon_check.py work/설명.md --terms notes/terms-example.txt --source inbox/교재발췌.txt</code> — <code>--terms</code>는 그 분야 용어 목록(한 줄에 하나), <code>--source</code>는 교재 발췌(복사 여부 대조, 없으면 빼도 됨).</li>
+      <li><b>노트 점검</b><code>python tools/note_check.py work/토큰.md</code> — 빈칸, ‘막힌 곳’마다 ‘출처 확인’이 있는지, 한 장 대본이 공백 빼고 900자(말하기 2분 안팎) 안쪽인지, ‘다시 쓴 설명’의 용어 점검까지.</li>
+      <li><b>복습 일정</b><code>python tools/review_plan.py "LLM의 토큰" --start 2026-12-08 --ics work/토큰-복습.ics</code> → Outlook은 <b>파일 → 열기 및 내보내기 → 가져오기/내보내기</b>, Google 캘린더는 <b>설정 → 가져오기/내보내기</b>에서 <code>.ics</code>를 가져옵니다.</li>
+    </ol>
+
+    <h3>시범 — 「LLM의 토큰」 첫 설명과 다시 쓴 설명</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>첫 백지 설명</th><th>출처 확인 뒤 다시 쓴 설명</th></tr></thead>
+      <tbody>
+        <tr><th>글</th><td>토큰은 언어 모델이 텍스트를 처리하는 기본 단위로서 토크나이저가 어휘 사전에 따라 텍스트를 분할한 결과이다. BPE 같은 방식을 쓴다고 한다. 그래서 컨텍스트 창이나 요금 등이 토큰으로 계산되는데 한국어는 아마 더 많이 나오는 것 같고 뭔가 비효율적인 면이 있다.</td><td>AI는 글을 글자 하나씩 읽지 않고 작은 조각으로 나눠 읽는다. 이 조각을 토큰이라고 부른다. 즉 AI가 세는 글자 묶음이다. 자주 쓰는 말은 큰 조각 하나로 정해 두어서 적게 센다. 드물게 쓰는 말은 작은 조각 여러 개로 쪼개져서 많이 센다. …</td></tr>
+        <tr><th>판정</th><td><b>다듬기</b> — 풀지 않은 용어 5개(토큰·토크나이저·어휘 사전·BPE·컨텍스트 창), 얼버무림 2곳(“~다고 한다”, “등·아마·것 같·뭔가”), 교재 문장과 그대로 겹치는 구간 1곳</td><td><b>통과</b> — 풀지 않은 용어 0 · 긴 문장 0 · 얼버무림 0 · 교재 복사 0</td></tr>
+      </tbody>
+    </table></div>
+    <p>첫 설명은 교재 문장을 거의 그대로 옮긴 ‘이름을 아는 상태’였습니다. 도구가 짚은 곳을 출처로 확인하고 다시 쓰자 판정이 바뀌었습니다. 다 채운 노트는 <code>note_check.py</code>에서 ‘완성’(막힌 곳 3 · 출처 확인 3 · 대본 279자), 복습 일정은 12. 9. · 12. 11. · 12. 15. · 12. 22. · 1. 7. · 3. 8.로 나왔습니다. 전체 기록: <a href="templates/sample/">sample/</a> (<a href="templates/sample/02-check-first.md">첫 점검</a> · <a href="templates/sample/04-check-rewritten.md">두 번째 점검</a> · <a href="templates/sample/feynman-note-token.md">노트</a> · <a href="templates/sample/05-coaching-log.md">코칭 대화 앞부분</a> · <a href="templates/sample/08-review-plan.ics">복습 .ics</a>)</p>
+    <div class="note"><b>도구가 하는 일과 못 하는 일</b> — 도구는 글자의 겉모양만 봅니다. 쉬운 말로 쓴 틀린 설명도 ‘통과’할 수 있습니다. 내용이 맞는지는 출처로 돌아가 사람이 확인하고, 실제 사람에게 설명해 보는 것으로 마지막 점검을 합니다.</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>Claude · ChatGPT · Gemini · Microsoft 365 Copilot</h2>
+    <p>쓰는 방법은 세 단계입니다. <b>(가) 바로 쓰기</b> — 학습 모드를 켜고 마스터 프롬프트를 붙여 넣기. <b>(나) 늘 쓰기</b> — 프로젝트·에이전트 지침에 <a href="templates/starter/prompts/06-앱별-지침.md">06 앱별 지침</a>을 넣어 두기. <b>(다) 스킬로 설치</b> — <code>feynman-coach</code> 스킬을 올려 “파인만으로 배우고 싶어”라고만 해도 불러오게 하기. 메뉴 이름은 2026. 12. 7.~8. 공식 도움말 기준이며 계정 종류·관리자 설정에 따라 다를 수 있습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>앱</th><th>(가) 학습 모드</th><th>(나) 늘 쓰기</th><th>(다) 스킬 설치</th></tr></thead>
+      <tbody>
+        <tr><th>Claude</th><td><b>Learning</b> — 스타일이 스킬로 옮겨지는 중입니다. <b>사용자 지정(Customize) → 스킬 → + → 스킬 둘러보기</b>에서 “Learning”을 찾아 설치. 옮겨지기 전이면 입력창의 스타일 메뉴에서 Learning</td><td><b>프로젝트</b>를 만들고 지침에 06 붙여 넣기, 파일에 노트 양식 추가</td><td>설정 → 기능에서 <b>코드 실행</b> 켜기 → <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>에 <a href="templates/upload/feynman-coach.zip" download>feynman-coach.zip</a>(폴더가 ZIP 최상위). Claude Code는 스킬 폴더를 <code>.claude/skills/</code>에 복사</td></tr>
+        <tr><th>ChatGPT</th><td><b>공부 모드</b> — 일반·임시 채팅 입력창 맨 앞에 <code>@study</code> → <b>공부</b> 선택(또는 <b>+</b>에서 ‘공부’ 검색, 웹은 chatgpt.com/studymode). 모든 요금제, 웹·iOS·Android. <b>프로젝트·맞춤형 GPT·Work에서는 쓸 수 없음</b></td><td>공부 모드 없이 쓰려면 <b>프로젝트</b> 지침이나 <b>맞춤형 GPT</b>의 지침에 06 붙여 넣기</td><td>Business·Enterprise·Edu 등 지원 요금제에서 관리자가 허용한 경우: 사이드바 <b>스킬 → 추가 → 컴퓨터에서 업로드</b>에 feynman-coach.zip</td></tr>
+        <tr><th>Gemini</th><td><b>Guided Learning</b> — gemini.google.com 입력창의 <b>파일 추가(+) → 도구 더보기 → Guided Learning</b>. 모바일 앱은 순차 제공이라 안 보이면 웹에서</td><td>스킬로 쓰는 것을 권합니다(Gem은 스킬로 옮겨지는 중, <a href="../slow-think/#s8">19편 8장</a>)</td><td>웹에서 <b>설정 → 스킬 → 업로드</b>에 <a href="templates/upload/feynman-coach/">feynman-coach 폴더</a>째. 파일을 고치면 스킬 전체를 다시 올림</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td>교육용 안내 문서에 <b>Study and Learn 에이전트</b>(Microsoft Copilot 앱 왼쪽 탐색 창)가 소개되어 있습니다. 계정에 따라 보이지 않을 수 있습니다</td><td><b>새 에이전트(Agent Builder)</b> → ‘구성(Configure)’에서 이름(30자 안쪽) · 설명 · 지침(8,000자 안쪽)에 06 · 지식에 노트 양식 · 시작 프롬프트 3개</td><td>Copilot Chat <b>에이전트 → 더 보기 → 추가 → 스킬 업로드</b>에 <a href="templates/upload/feynman-coach-flat.zip" download>feynman-coach-flat.zip</a>(SKILL.md가 맨 위)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Claude — 단계별</h3>
+    <ol class="steps">
+      <li><b>Learning 켜기</b>claude.ai의 <b>사용자 지정(Customize)</b> → <b>스킬</b> → <b>+</b> → <b>스킬 둘러보기</b> → “Learning” 검색 → 설치. 새 대화에서 3장 프롬프트를 붙여 넣습니다.</li>
+      <li><b>프로젝트로 늘 쓰기</b>왼쪽 <b>프로젝트 → 새 프로젝트</b> → ‘지침 설정’에 06 지침 → 파일에 <code>feynman-note.md</code>. 이 프로젝트 안의 대화는 자동으로 코치 방식이 됩니다.</li>
+      <li><b>스킬 설치</b>feynman-coach.zip을 받아 <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>. 켜져 있는지 확인한 뒤 “파인만 방식으로 ○○를 배우고 싶어”라고 말합니다.</li>
+    </ol>
+    <h3>ChatGPT — 단계별</h3>
+    <ol class="steps">
+      <li><b>공부 모드</b>새 채팅(Chat과 Work가 보이면 Chat)에서 <code>@study</code>를 치고 <b>공부</b>를 고른 뒤 3장 프롬프트를 붙여 넣습니다. 끄려면 입력창의 ‘공부’를 지웁니다.</li>
+      <li><b>맞춤형 GPT로 늘 쓰기</b><b>GPT → 만들기 → 구성</b>에서 이름 “파인만 코치”, 지침에 06, 지식에 노트 양식, 대화 스타터에 06의 시작 문구. 공부 모드는 GPT 안에서 켜지지 않으므로 지침이 그 역할을 합니다.</li>
+      <li><b>스킬</b>업무용 요금제에서 스킬이 켜져 있으면 feynman-coach.zip을 올립니다. 데스크톱과 웹의 개인 스킬은 자동 동기화되지 않을 수 있습니다.</li>
+    </ol>
+    <h3>Gemini — 단계별</h3>
+    <ol class="steps">
+      <li><b>Guided Learning</b>gemini.google.com → 입력창 <b>+</b> → <b>도구 더보기</b> → <b>Guided Learning</b> → 3장 프롬프트 붙여 넣기. 교재 PDF를 함께 올리면 그 자료를 근거로 질문합니다.</li>
+      <li><b>스킬 설치</b><b>설정 → 스킬</b>에서 업로드 → <code>feynman-coach</code> 폴더 선택. 또는 스킬 페이지의 직접 만들기에 SKILL.md 본문을 붙여 넣습니다.</li>
+    </ol>
+    <h3>Microsoft 365 Copilot — 단계별</h3>
+    <ol class="steps">
+      <li><b>에이전트 만들기</b>Microsoft 365 Copilot 앱 → <b>새 에이전트</b> → <b>구성으로 건너뛰기</b>(Skip to configure).</li>
+      <li><b>값 넣기</b>이름 “파인만 코치”, 설명 “개념을 내가 먼저 설명하고 질문으로 빈틈을 찾는 학습 코치”, 지침에 06 본문, 지식에 <code>feynman-note.md</code>, 시작 프롬프트에 06의 세 문구. 응답 방식은 ‘더 깊이 생각(Think deeper)’을 권합니다.</li>
+      <li><b>만들고 시험</b>오른쪽 미리 보기에서 “LLM의 토큰을 배우고 싶어”로 시험한 뒤 만듭니다. 조직에서 에이전트 공유·스킬 업로드가 막혀 있을 수 있습니다.</li>
+    </ol>
+    <div class="note"><b>회사 자료로 공부할 때</b> — 사내 문서·고객 자료를 올리는 학습은 조직이 승인한 앱과 계정에서만 합니다. 공개 교재로 원리를 익히고, 회사 자료는 승인된 환경에서 적용 연습만 하는 방식이 안전합니다.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>Antigravity에서 구축하기</h2>
+    <p>Google Antigravity는 폴더를 열면 그 안의 <code>AGENTS.md</code>(항상 적용 규칙), <code>.agents/rules/</code>(상황에 따라 적용), <code>.agents/skills/</code>(필요할 때 불러오는 스킬)를 읽는 에이전트 작업 환경입니다(입문은 <a href="../antigravity/">16편</a>, 개발을 몰라도 따라 하는 실전은 <a href="../antigravity-handson/">43편</a>). 학습 노트·점검·복습 일정을 한 폴더에서 관리하기 좋습니다.</p>
+<div class="code">
+  <div class="head"><span>starter 폴더 구조</span><button class="copy">복사</button></div>
+<pre><code>starter/
+├── AGENTS.md                       항상 적용: 코치 역할 · 사용자가 먼저 설명 · '확인 필요' · 기록은 work/
+├── CLAUDE.md                       @AGENTS.md (Claude Code도 같은 규칙)
+├── .agents/
+│   ├── rules/feynman-coach.md      학습·설명 점검·복습 상황에 적용(model_decision)
+│   └── skills/feynman-coach/       /feynman-coach  SKILL.md + references(질문법·산출물 형식·점검 기준)
+├── notes/   feynman-note.md(8칸 노트 양식) · terms-example.txt(용어 목록 예시)
+├── prompts/ 01~07 붙여 넣기용 프롬프트
+├── tools/   jargon_check.py · note_check.py · review_plan.py · build_upload.py · test_tools.py
+└── inbox/  work/                   inbox = 교재 발췌 등 원본, work = 노트·점검·일정</code></pre>
+</div>
+    <ol class="steps">
+      <li><b>키트 받기</b><a href="downloads/feynman-learning-kit.zip" download>키트 ZIP</a>을 풀고 <code>starter</code> 폴더를 원하는 곳(예: <code>문서\파인만</code>)에 둡니다.</li>
+      <li><b>폴더 열기</b>Antigravity에서 <b>Open Folder</b>로 <code>starter</code>를 엽니다. 처음 열 때 폴더를 신뢰할지 물으면 내 폴더이므로 허용합니다.</li>
+      <li><b>스킬 확인</b>에이전트 창에 <code>/</code>를 쳐서 <code>feynman-coach</code>가 보이는지 봅니다. 안 보이면 <code>/skills reload</code>.</li>
+      <li><b>도구 시험</b>에이전트에게 “python tools/test_tools.py 실행해서 결과 알려 줘”라고 하거나 터미널에서 직접 실행합니다(28개 통과).</li>
+      <li><b>첫 세션</b><code>/feynman-coach</code> 다음 줄에 “LLM의 토큰을 배우고 싶어. 팀에 설명해야 해.” 대화가 끝나면 “노트로 정리하고 점검해 줘” → 에이전트가 <code>work/</code>에 노트를 만들고 <code>note_check.py</code>·<code>jargon_check.py</code> 결과를 보여 줍니다.</li>
+      <li><b>복습 일정</b>“복습 일정 .ics로 만들어 줘” → <code>review_plan.py</code>가 <code>work/</code>에 캘린더 파일을 만듭니다.</li>
+    </ol>
+    <h3>AI에게 처음부터 만들게 하기</h3>
+    <p>키트 없이 빈 폴더에서 시작해도 됩니다. 계획(Planning) 모드에서 아래를 붙여 넣고, 에이전트가 보여 주는 계획을 확인한 뒤 승인합니다.</p>
+<div class="code">
+  <div class="head"><span>Antigravity 에이전트 창 — 구축 요청 (계획 모드)</span><button class="copy">복사</button></div>
+<pre><code>이 폴더를 '파인만 학습 작업장'으로 만들어 줘. Python 표준 라이브러리만 써.
+1) AGENTS.md — 에이전트는 강의자가 아니라 학습 코치. 사용자가 먼저 설명, 정답은 시도 뒤, 확실하지 않으면 '확인 필요', 기록은 work/.
+2) .agents/skills/feynman-coach/SKILL.md — name: feynman-coach, description 200자 안쪽.
+   절차: 시작(주제·용도·수준, 원리형/암기형 판별, 개념 3~7개) → 개념마다 백지 설명 → 쉬운 설명 → 되가르치기 →
+   "왜?" 질문과 용어 바꿔 말하기 → 힌트 사다리와 자료 위치 → 다시 쓰기 → 마무리(이야기 요약, 한 장 대본, 1·3·7·14·30일 복습).
+3) notes/feynman-note.md — 8칸 노트 양식(개념과 목표, 백지 설명, 막힌 곳, 출처 확인, 다시 쓴 설명, 비유와 한계, 한 장 대본, 복습과 전달).
+4) tools/jargon_check.py — 설명 파일에서 풀지 않은 용어, 60자 넘는 문장, 얼버무림 말, 원문과 15자 이상 겹치는 구간을 찾아 .md 보고서.
+5) tools/review_plan.py — 주제와 시작일로 1·3·7·14·30·90일 복습 표(.md)와 캘린더 파일(.ics, 종일 일정).
+6) tools/test_tools.py — 위 도구의 시험. 만든 뒤 실행해서 모두 통과하는 걸 보여 줘.
+먼저 계획(만들 파일 목록과 각 파일의 역할)을 보여 주고, 내가 승인하면 진행해.</code></pre>
+</div>
+    <div class="note"><b>모든 폴더에서 쓰려면</b> — 스킬 폴더 <code>feynman-coach</code>를 전역 스킬 위치(<code>~/.gemini/config/skills/</code>, <a href="../antigravity/">16편</a>)에 복사합니다. 이때 도구(<code>tools/</code>)가 없는 폴더에서는 스킬이 <code>references/check-rules.md</code> 기준으로 직접 점검합니다. AI가 만든 코드는 실행 전에 계획과 파일 목록을 확인하고, 시험이 통과하는지 본 뒤 씁니다.</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>업무에 응용하기</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>이렇게 씁니다</th></tr></thead>
+      <tbody>
+        <tr><th>낯선 기술 분야의 상담·검토 전</th><td><a href="templates/starter/prompts/05-업무-개념-학습.md">05 업무 개념 학습</a>으로 핵심 원리 3~5개를 익히고, 마무리에서 ‘상담 때 던질 질문 5개’를 받습니다. 한 장 대본은 상담 첫머리의 내 이해 확인용으로 씁니다.</td></tr>
+        <tr><th>새 판례·법리·제도</th><td>쉬운 말 ↔ 정확한 용어 짝을 남기고, 조문·사건번호는 ‘확인 필요’로 받아 원문에서 직접 확인합니다(<a href="../cite-check/">7편 인용 검증</a>, <a href="../korean-law-mcp/">8편 법령 연결</a>).</td></tr>
+        <tr><th>신입·비전문가 교육</th><td>내가 만든 한 장 대본을 교육 자료의 뼈대로 씁니다. 교육 뒤 받은 질문을 노트 8칸에 모아 다음 판을 고칩니다.</td></tr>
+        <tr><th>보고 전 점검</th><td>보고할 내용을 <a href="templates/starter/prompts/02-5분-점검.md">02 5분 점검</a>으로 “왜?” 두 개에 답할 수 있는지 확인합니다. 답하지 못하면 보고서가 아니라 이해가 먼저입니다.</td></tr>
+        <tr><th>자격시험·외국어</th><td>원리형 과목(예: 법 이론)은 파인만, 암기형(예: 조문 번호, 단어)은 앱의 퀴즈·플래시카드로 나눕니다.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>주의할 점과 바로잡는 방법</th></tr></thead>
+      <tbody>
+        <tr><th>이해한 느낌</th><td>AI의 매끄러운 설명을 읽고 고개를 끄덕인 것은 이해의 증거가 아닙니다. 자료를 덮고 내 말로 설명이 되는지로 판단합니다.</td></tr>
+        <tr><th>AI가 정답부터 말할 때</th><td>학습 모드에서도 가끔 답을 바로 줍니다. “정답은 아직 말하지 말고 힌트만”이라고 다시 요청합니다.</td></tr>
+        <tr><th>교과서 문장 되풀이</th><td>정확한 문장을 외운 것은 ‘이름을 아는 상태’일 수 있습니다. 다른 낱말로 두 번 이상 바꿔 말해 봅니다.</td></tr>
+        <tr><th>과한 단순화</th><td>쉬운 말이 틀린 말이 되면 안 됩니다. 빠진 조건을 한 줄로 남기고, 비유가 틀리는 지점을 적습니다.</td></tr>
+        <tr><th>AI 설명 자체의 오류</th><td>코치도 틀릴 수 있습니다. 숫자·정의·법 조문·인용은 교재나 공식 문서에서 확인하고, ‘확인 필요’ 표시를 그대로 넘기지 않습니다.</td></tr>
+        <tr><th>암기형 주제</th><td>시간이 많이 드는 방법입니다(요크 가이드). 단어·번호 외우기는 퀴즈·플래시카드가 더 빠릅니다.</td></tr>
+        <tr><th>한 번에 여러 개념</th><td>AI가 커리큘럼 전체를 쏟아내면 학습자가 말할 차례가 사라집니다. “한 번에 하나, 내 답을 기다려”를 다시 말합니다.</td></tr>
+        <tr><th>단계 이름에 매이기</th><td>자료마다 단계 구성이 다릅니다. 설명 → 빈틈 → 출처 → 다시 쓰기 → 전달의 순환이 돌고 있는지만 봅니다.</td></tr>
+        <tr><th>기계 점검 맹신</th><td><code>jargon_check</code> ‘통과’는 겉모양 통과입니다. 내용 검증은 출처와 실제 사람이 합니다.</td></tr>
+        <tr><th>복습 생략</th><td>한 번의 좋은 세션도 꺼내 보지 않으면 흐려집니다. 처음 몇 주의 짧은 복습이 가장 중요합니다.</td></tr>
+        <tr><th>앱 메뉴 변화</th><td>학습 모드·스킬 메뉴는 자주 바뀝니다. 메뉴가 안 보이면 각 앱 도움말에서 기능 이름(공부 모드, Guided Learning, Learning, 스킬)으로 찾습니다.</td></tr>
+        <tr><th>기밀 자료</th><td>회사·고객 자료는 조직이 승인한 앱에서만. 개인 계정 학습 모드에 올리지 않습니다.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/feynman-learning-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">부록</span>키트 명령과 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/jargon_check.py 설명.md [--terms 용어.txt] [--source 원문.txt] [--max-len 60] [--report 결과.md] [--strict]</code></th><td>풀지 않은 용어 · 긴 문장 · 얼버무림 · 교재 복사 점검. <code>--strict</code>면 ‘다듬기’일 때 종료코드 1</td></tr>
+        <tr><th><code>python tools/note_check.py 노트.md [--terms 용어.txt] [--script-max 900] [--report 결과.md]</code></th><td>8칸 빈칸 · 막힌 곳과 출처 확인의 짝 · 대본 분량 · 다시 쓴 설명의 용어. 문제가 있으면 종료코드 1</td></tr>
+        <tr><th><code>python tools/review_plan.py "주제" [--start YYYY-MM-DD] [--intervals 1,3,7,14,30,90] [--md 표.md] [--ics 일정.ics]</code></th><td>간격 복습 표와 캘린더 파일(종일 일정)</td></tr>
+        <tr><th><code>python tools/build_upload.py [--out 폴더]</code></th><td>스킬 점검(name·description 200자) + <code>feynman-coach.zip</code> · <code>-flat.zip</code> · 폴더</td></tr>
+        <tr><th><code>python tools/test_tools.py</code></th><td>시험 28개</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 12. 7.~8. 확인.</p>
+    <ul>
+      <li>파남 스트리트: <a href="https://fs.blog/2021/02/feynman-learning-technique/">The Feynman Learning Technique</a>(2021. 2. 22., 4단계·러버덕·랠프 펙의 ‘종이 한 장’·바인더와 연 2회 훑기·용어와 이해 부족) · <a href="https://fs.blog/feynman-technique/">The Feynman Technique</a>(2026. 11. 개정 판, 백지에 아는 것 적기·시험하고 보관) · <a href="https://fs.blog/2015/01/richard-feynman-knowing-something/">The Difference Between Knowing the Name of Something and Knowing Something</a>(새 이름 일화)</li>
+      <li>University of York, <a href="https://subjectguides.york.ac.uk/study-revision/feynman-technique">Feynman technique</a>(4단계, 장점·단점: 단순 개념·암기형 부적합, 시간 소요)</li>
+      <li>나무위키, <a href="https://namu.wiki/w/%ED%8C%8C%EC%9D%B8%EB%A7%8C%20%EA%B8%B0%EB%B2%95">파인만 기법</a>(최근 수정 2026. 9. 27.)</li>
+      <li>이름의 유래 정리: Taskade, <a href="https://www.taskade.com/blog/feynman-technique.md">The Feynman Technique: 4 Steps, Examples, AI Prompts and the True Origin</a>(2차 정리 글)</li>
+      <li>설명 깊이의 착각: Rozenblit &amp; Keil, “The misunderstood limits of folk science: an illusion of explanatory depth”, <i>Cognitive Science</i> 26(5), 2002 · 개요: <a href="https://en.wikipedia.org/wiki/Illusion_of_explanatory_depth">Wikipedia</a></li>
+      <li>AI 튜터와 학습: Bastani 외, “Generative AI without guardrails can harm learning: Evidence from high school mathematics”, <i>PNAS</i> 122, e2422633122 (2025) · <a href="https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/">Knowledge at Wharton 요약</a></li>
+      <li>인출 연습·간격 복습: Roediger &amp; Karpicke, “Test-enhanced learning”, <i>Psychological Science</i> 17(3), 2006 · Cepeda 외, “Distributed practice in verbal recall tasks: A review and quantitative synthesis”, <i>Psychological Bulletin</i> 132(3), 2006</li>
+      <li>ChatGPT: <a href="https://help.openai.com/ko-kr/articles/11780217-using-study-mode-in-chatgpt">ChatGPT에서 공부 모드 사용하기</a> · <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">Skills in ChatGPT</a></li>
+      <li>Gemini: <a href="https://support.google.com/gemini/answer/16448384">Use learning tools in Gemini Apps</a> · <a href="https://support.google.com/gemini?p=pn_skills">Create and manage skills for Gemini Apps</a></li>
+      <li>Claude: <a href="https://support.claude.com/en/articles/10181068-styles-are-moving-to-skills">Styles are moving to skills</a> · <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Use skills in Claude</a></li>
+      <li>Microsoft: <a href="https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/agent-builder-build-agents">Build agents in Agent Builder</a>(이름 30자·지침 8,000자) · <a href="https://support.microsoft.com/en-US/education/copilot/getting-started-study-learn-agent">Getting started with the Study and Learn Agent</a> · <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot">Create and edit skills with Copilot</a></li>
+      <li>기초 자료: 「파인만 학습법 AI 마스터 프롬프트 가이드」(작성자 원고, 대화형 학습 코치 프롬프트와 그 보완판 해설)</li>
+    </ul>
+    <p>함께 읽기: <a href="../antigravity/">16편 Antigravity 입문</a> · <a href="../ai-polish/">18편 스킬 만들고 설치하기</a> · <a href="../slow-think/">19편 Slow Think와 AI 회의</a> · <a href="../skill-shelf/">39편 스킬 서랍</a> · <a href="../antigravity-handson/">43편 안티그래비티 종합 실전</a> · <a href="../markdown-for-llm/">49편 Markdown 변환</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 12. 8. · CC BY-NC 4.0<br>
+    작성자의 원고를 바탕으로 생성형 AI의 도움을 받아 원천 자료와 공식 도움말로 사실을 다시 확인하고, 도구 4종을 만들어 시험 28개로 검증했으며, 사람이 검토했습니다. 시범의 학습자 글과 교재 발췌는 지어낸 것이고, 코칭 대화는 한 모델로 한 번 진행한 기록입니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>
