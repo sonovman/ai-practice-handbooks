@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로필 SEO·GEO — 검색과 AI가 믿고 인용하는 인물 페이지 만들기</title>
+<meta name="description" content="GitHub Pages 프로필을 검색엔진과 생성형 AI 검색이 신뢰할 인물 정보 출처로 만드는 방법. 크롤러 눈으로 진단, 본문 정적화, JSON-LD 인물 표지, hreflang·사이트맵, Search Console·Bing·네이버 등록과 AI 노출 측정, 작성자 프로필 적용 결과까지.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 전체 구조</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 작성자 프로필에 적용한 결과</a></li>
+      <li><a href="#s4">4. 내 프로필에 따라 하기</a></li>
+      <li><a href="#s5">5. 등록하고 측정하기</a></li>
+      <li><a href="#s6">6. Claude · ChatGPT · Gemini · Copilot</a></li>
+      <li><a href="#s7">7. Antigravity에서 구축하기</a></li>
+      <li><a href="#s8">8. 주의할 점</a></li>
+      <li><a href="#s9">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 51 · 콘텐츠</div>
+  <h1>프로필 SEO·GEO — 검색엔진과 AI 검색이 믿고 인용하는 인물 페이지 만들기</h1>
+  <p class="lead">GitHub Pages에 올린 자기소개 페이지가 Google·Bing·네이버 검색과 ChatGPT·Claude·Gemini·Copilot·Perplexity의 답변에서 <strong>“이 사람에 대한 믿을 만한 출처”</strong>로 쓰이게 하는 방법입니다. 핵심은 새로운 요령이 아니라 기계가 페이지를 읽을 수 있게 하고(본문 정적화), 누구에 관한 페이지인지 분명히 하고(JSON-LD 인물 표지), 주소를 정리하고(canonical·hreflang·사이트맵), 공식 도구로 등록하고 측정하는 것입니다. 작성자의 프로필 저장소(<a href="https://github.com/sonovman/CS_profile">sonovman/CS_profile</a>)에 실제로 적용한 결과와 도구를 함께 담았습니다.</p>
+  <div class="meta">
+    <b>독자</b><span>GitHub Pages·블로그·회사 소개 페이지에 자기 프로필을 둔 전문직·임원·연구자. 이름으로 검색하거나 AI에게 물었을 때 엉뚱한 정보가 나오는 사람</span>
+    <b>분량</b><span>읽기 약 25분 · 적용 약 40분(등록 포함) · 템플릿(도구 3종과 시험 24개 · profile-geo 스킬 · 설정 예시 · 프롬프트 5종 · 실제 적용 시범 자료)</span>
+    <b>판</b><span>1.0 · 2026. 12. 10.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">GEO는 따로 있는 비법이 아니라 SEO 기본기의 연장입니다. 가장 먼저 할 일은 자바스크립트로 불러오던 본문을 HTML에 미리 넣는 것이고, 그다음이 JSON-LD 인물 표지, 정확한 주소 정리, 공식 도구 등록과 측정입니다.</p>
+      <p style="opacity:.75;font-size:15px">작성자 프로필은 화면에서는 멀쩡했지만, 자바스크립트를 실행하지 않는 크롤러에게는 본문이 73자(“불러오는 중…”)뿐인 빈 페이지였습니다. 본문을 미리 구워 넣자 7,702자가 되었고, 점검 결과 ❌는 5개에서 0개가 되었습니다.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — Google Search Central의 생성형 AI 최적화 가이드(2026. 12. 2. 갱신), ProfilePage 구조화 데이터 문서(2026. 9. 8. 갱신), 현지화 페이지(hreflang)와 robots.txt 규격, OpenAI·Anthropic의 크롤러 문서, Bing Webmaster Tools 공지를 2026. 12. 9.~10. 직접 확인했습니다. 크롤러의 자바스크립트 실행 여부는 회사 공식 문서가 아닌 Vercel·MERJ 트래픽 분석과 이후 실험 보고에 근거하므로 ‘측정’으로 구분해 적었습니다. 적용 결과(3장)는 이 편의 도구가 실제로 출력한 값이고, 도구 3종은 시험 24개로 확인했습니다. 공개 주소(sonovman.github.io)는 작업 환경의 네트워크 설정상 열 수 없어 저장소 파일과 로컬 서버로 확인했습니다. 유튜브 링크는 제공되지 않았습니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>전체 구조</h2>
+    <div class="graph">
+      <div class="node end"><span class="id">0 원본</span><b>README.md · README.en.md · seo/profile.json</b><p>사람이 고치는 곳은 여기뿐 — 본문과 인물 사실표</p></div>
+      <div class="edge"><span>python tools/build_profile.py</span></div>
+      <div class="node"><span class="id">1 굽기</span><b>정적 본문 + 머리말 + JSON-LD + sitemap.xml</b><p>본문을 HTML에 미리 넣고, canonical·hreflang·Open Graph·ProfilePage→Person 표지를 씀</p></div>
+      <div class="edge"><span>커밋·푸시 → GitHub Pages</span></div>
+      <div class="node"><span class="id">2 수집</span><b>Googlebot · bingbot · OAI-SearchBot · Claude-SearchBot · PerplexityBot</b><p>자바스크립트를 실행하지 않는 크롤러도 본문과 표지를 그대로 읽음</p></div>
+      <div class="edge"><span>웹마스터 도구 등록</span></div>
+      <div class="node"><span class="id">3 색인</span><b>검색 결과와 생성형 AI 답변의 근거</b><p>AI 개요·AI 모드도 검색 색인 기반, Copilot은 Bing 색인 기반</p></div>
+      <div class="edge"><span>2~4주마다</span></div>
+      <div class="node dark"><span class="id">4 측정</span><b>보고서와 질문 점검으로 인용 여부 기록</b><p>Search Console 생성형 AI 보고서 · Bing AI Performance · 같은 질문을 각 AI에 묻고 기록</p></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>층</th><th>무엇을</th><th>왜</th></tr></thead>
+      <tbody>
+        <tr><th>읽힘</th><td>본문이 HTML에 처음부터 들어 있음</td><td>ChatGPT·Claude·Perplexity의 크롤러는 자바스크립트를 실행하지 않는다는 측정이 있음(Vercel·MERJ)</td></tr>
+        <tr><th>알아봄</th><td>정의 문장 한 줄, title·설명, JSON-LD(ProfilePage→Person)</td><td>동명이인과 구별하고 이름의 여러 표기(이진수 · ChinSu Lee · Chinsu Lee)를 한 사람으로 묶음</td></tr>
+        <tr><th>정리</th><td>전체 주소 canonical, hreflang(자기 참조·x-default), 사이트맵</td><td>국문·영문 페이지를 같은 사람의 두 언어판으로 인식</td></tr>
+        <tr><th>믿음</th><td>공식 프로필끼리 서로 연결(sameAs), 직함·표기 일치</td><td>여러 출처가 같은 사실을 말할 때 신뢰가 쌓임</td></tr>
+        <tr><th>확인</th><td>웹마스터 도구 등록, 보고서, 질문 점검</td><td>노출 여부는 추측이 아니라 데이터로 확인</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <p>출발점은 “SEO와 GEO를 병행하려면 무엇을 더 해야 하나”라는 질문이었습니다. 흔히 권하는 목록(llms.txt 추가, AI 크롤러 허용용 robots.txt, 스키마 마크업, AI용 문체로 다시 쓰기)에서 시작해, 공식 문서와 실제 점검 결과를 대조하며 아래처럼 바꿨습니다.</p>
+
+    <div class="note"><b>① ‘GEO 전용 비법’ → SEO 기본기가 곧 GEO의 바탕</b> — Google은 2026. 12. 2. 갱신한 생성형 AI 최적화 가이드에서 AI 개요·AI 모드에 나오기 위한 별도 요건이나 특별한 최적화는 없고, 페이지가 색인되어 스니펫과 함께 검색에 나올 수 있으면 된다고 밝힙니다. AI용 문체로 다시 쓰기, 잘게 나누기(chunking), 특수 마크업, 인위적인 브랜드 언급 만들기는 필요 없는 일로 꼽았습니다. 그래서 이 편은 ‘AI용 요령’ 대신 <b>읽힘 → 알아봄 → 정리 → 믿음 → 확인</b>의 기본기를 순서대로 다룹니다.</div>
+
+    <div class="note"><b>② “JSON-LD만 넣으면 된다” → 본문 정적화가 1순위</b> — 작성자 프로필은 README를 자바스크립트로 불러와 보여 주는 구조였습니다. 사람과 Googlebot에게는 문제가 없지만, 자바스크립트를 실행하지 않는 크롤러에게는 “불러오는 중…” 73자만 보입니다. Vercel의 크롤러 트래픽 분석은 ChatGPT와 Claude의 크롤러가 자바스크립트 파일을 받기는 해도 실행하지는 않는다고 보고했습니다. 그래서 <code>build_profile.py</code>로 README를 HTML에 미리 구워 넣고, 기존 자바스크립트 화면은 그대로 두었습니다(불러오기에 실패해도 구운 본문이 남도록 한 줄 보강).</div>
+
+    <div class="note"><b>③ “llms.txt를 추가” → 넣지 않음</b> — Google은 같은 가이드에서 Google 검색이 llms.txt 같은 파일을 쓰지 않으며 도움도 해도 되지 않는다고 적었습니다. 더구나 llms.txt는 사이트 루트에 두는 제안이라 <code>sonovman.github.io/CS_profile/</code> 같은 하위 폴더 사이트에서는 위치부터 맞지 않습니다. 같은 노력을 본문 정적화와 표지 정확도에 썼습니다.</div>
+
+    <div class="note"><b>④ “robots.txt로 AI 크롤러 허용” → 프로젝트 사이트에는 둘 곳이 없음</b> — robots.txt는 호스트의 루트(<code>https://sonovman.github.io/robots.txt</code>)에서만 유효하고, 하위 폴더의 파일은 읽지 않습니다. 루트 사이트 저장소(<code>sonovman.github.io</code>)가 없으면 robots.txt도 없고, 이는 ‘모두 허용’으로 처리됩니다. 프로필은 막을 이유가 없으므로 지금 상태가 맞습니다. 학습용 크롤러만 막고 싶을 때만 루트 저장소를 만듭니다.</div>
+
+    <div class="note"><b>⑤ 상대 주소 hreflang → 전체 주소·자기 참조·x-default</b> — 기존 페이지는 서로를 <code>href="en.html"</code>, <code>href="./"</code>처럼 상대 주소로 가리켰고 자기 자신과 x-default가 없었습니다. Google 규칙은 각 언어판이 자기 자신을 포함한 모든 언어판을 <code>https://</code> 전체 주소로 나열하는 것입니다. 정규 주소(canonical)도 없었습니다. 이제 도구가 설정 파일 하나에서 두 페이지와 사이트맵의 주소를 똑같이 만듭니다. x-default는 국문·영문 외 언어 사용자를 위해 영문판으로 정했습니다.</div>
+
+    <div class="note"><b>⑥ “README만 고치면 웹도 바뀜”은 유지 → 굽기와 최신 확인을 더함</b> — README를 원본으로 두는 편리함은 그대로 살렸습니다. 다만 크롤러용 본문은 구워 둔 것이므로, README를 고친 뒤 <code>python tools/build_profile.py</code>를 한 번 실행합니다. 잊었을 때를 대비해 GitHub Actions의 <code>profile-check</code>가 <code>--check</code>로 확인만 하고, 낡았으면 실패로 알려 줍니다(파일을 고치거나 커밋하지 않음).</div>
+
+    <div class="note"><b>⑦ “사실을 많이 넣을수록” → 본문에 있는 사실만, 정의 문장 한 줄</b> — 표지(JSON-LD)에 본문에 없는 수상·학위를 넣으면 신뢰를 잃습니다. 인물 사실표 <code>seo/profile.json</code>은 README에 적힌 사실만으로 만들었고, 다른 공식 프로필 주소(sameAs)는 확인된 GitHub 하나만 넣었습니다. 대신 본문 첫머리에 “이진수(ChinSu Lee)는 대한민국 변리사이자 휴롬그룹 지식재산본부장(경영임원)이다.” 같은 <b>정의 문장</b>을 한 줄 더했습니다. 기계가 ‘누구인지’를 한 문장에서 바로 읽게 하는 장치입니다.</div>
+
+    <div class="note"><b>⑧ 등록하면 끝 → 측정까지</b> — 2026년에는 측정 도구가 생겼습니다. Google Search Console에는 생성형 AI 실적 보고서와 설정의 ‘Search generative AI’ 포함 여부가 2026. 8. 31.까지 전 세계에 제공되었고, Bing Webmaster Tools는 2026. 2. Copilot·Bing AI 요약의 인용을 보여 주는 AI Performance를 공개 미리 보기로 냈습니다. 여기에 같은 질문을 각 AI에 던져 기록하는 점검표를 더했습니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>작성자 프로필에 적용한 결과</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>바꾸기 전</th><th>바꾼 뒤</th></tr></thead>
+      <tbody>
+        <tr><th>JS 없이 보이는 본문(국문)</th><td>❌ 73자 — “불러오는 중…”</td><td>✅ 7,702자 — 제목 9개·표 4개 포함</td></tr>
+        <tr><th>canonical</th><td>❌ 없음</td><td>✅ <code>https://sonovman.github.io/CS_profile/</code></td></tr>
+        <tr><th>hreflang</th><td>❌ 상대 주소, 자기 참조·x-default 없음</td><td>✅ ko · en · x-default(영문), 전체 주소</td></tr>
+        <tr><th>Open Graph</th><td>⚠️ og:url 없음</td><td>✅ og:url · og:locale · og:locale:alternate 추가</td></tr>
+        <tr><th>JSON-LD</th><td>❌ 없음</td><td>✅ ProfilePage → Person(국문·영문 같은 <code>#person</code>) + 논문 4편(DOI 1건)</td></tr>
+        <tr><th>사이트맵</th><td>없음</td><td>sitemap.xml(언어 대체·수정일)</td></tr>
+        <tr><th>title</th><td>변리사 · 지식재산 전략 임원</td><td>변리사 · 휴롬그룹 지식재산본부장(현직·소속을 넣음)</td></tr>
+        <tr><th>점검 합계(국문/영문)</th><td>❌ 5 · ⚠️ 2 / ❌ 5 · ⚠️ 3</td><td>❌ 0 · ⚠️ 2 / ❌ 0 · ⚠️ 2 (남은 ⚠️: sameAs 1개, 사진 없음)</td></tr>
+      </tbody>
+    </table></div>
+    <p><img src="templates/sample/06-nojs-screenshot.png" alt="자바스크립트를 끈 브라우저로 본 프로필 국문 페이지 — 제목, 정의 문장, 목차가 보인다" style="max-width:100%;border:1px solid #e3e8ee;border-radius:8px"></p>
+    <p style="font-size:14px;opacity:.75">자바스크립트를 끈 Chromium(1280px)으로 본 국문 페이지. 390px 폭에서도 가로 스크롤이 생기지 않는 것을 확인했습니다.</p>
+    <h3>바뀐 파일</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>파일</th><th>무엇이</th></tr></thead>
+      <tbody>
+        <tr><th><code>seo/profile.json</code> (새 파일)</th><td>인물 사실표 — 이름 표기, 자격, 현직, 학력, 소속 단체, 수상, 논문, sameAs, 소유 확인 코드 자리</td></tr>
+        <tr><th><code>tools/build_profile.py</code> (새 파일)</th><td>README → 정적 본문, 머리말·JSON-LD, sitemap.xml 굽기 · <code>--check</code></td></tr>
+        <tr><th><code>index.html</code> · <code>en.html</code></th><td>머리말과 본문 자리에 <code>&lt;!-- seo:... --&gt;</code> 표지를 두고 구운 결과를 채움</td></tr>
+        <tr><th><code>assets/site.js</code></th><td>README 불러오기에 실패해도 구운 본문을 지우지 않도록 한 줄</td></tr>
+        <tr><th><code>README.md</code> · <code>README.en.md</code></th><td>첫머리에 정의 문장 한 줄씩</td></tr>
+        <tr><th><code>sitemap.xml</code> (새 파일)</th><td>두 언어판과 언어 대체</td></tr>
+        <tr><th><code>.github/workflows/profile-check.yml</code> (새 파일)</th><td>굽기를 잊었을 때 알림(확인만, 쓰기 권한 없음)</td></tr>
+        <tr><th><code>seo/README.md</code> (새 파일)</th><td>고칠 때 순서 안내</td></tr>
+      </tbody>
+    </table></div>
+    <p>전체 기록: <a href="templates/sample/">sample/</a> (<a href="templates/sample/01-audit-before.md">점검 전</a> · <a href="templates/sample/02-audit-after.md">점검 후</a> · <a href="templates/sample/03-jsonld-ko.json">JSON-LD</a> · <a href="templates/sample/04-sitemap.xml">사이트맵</a> · <a href="templates/sample/05-crawler-view.md">크롤러가 보는 글</a>)</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>내 프로필에 따라 하기</h2>
+    <p>README(Markdown)를 원본으로 두는 GitHub Pages 프로필을 기준으로 합니다. HTML을 직접 쓰는 페이지라면 1~2단계는 건너뛰고 5단계(머리말)부터 같은 원리로 적용하면 됩니다. 도구는 Python 표준 라이브러리만 씁니다. Windows는 Microsoft Store나 python.org에서 Python 3.9 이상을 설치하고 명령 프롬프트에서 <code>python --version</code>으로 확인합니다(macOS는 <code>python3</code>).</p>
+    <ol class="steps">
+      <li><b>진단부터</b><a href="downloads/profile-seo-geo-kit.zip" download>키트 ZIP</a>을 풀고, 내 저장소 폴더에서 <code>python 키트경로\starter\tools\profile_audit.py index.html --name "내 이름"</code>. ‘JS 없이 보이는 본문’이 ❌면 아래를 모두, ✅면 5단계부터.</li>
+      <li><b>도구와 설정 복사</b>키트의 <code>starter/tools/build_profile.py</code>를 내 저장소 <code>tools/</code>에, <code>starter/seo/profile.example.json</code>을 <code>seo/profile.json</code>으로 복사합니다.</li>
+      <li><b>표지 두 쌍 넣기</b>각 HTML의 <code>&lt;head&gt;</code> 안(기존 description·og·hreflang 줄을 지운 자리)에 <code>&lt;!-- seo:head:start --&gt;</code> 다음 줄 <code>&lt;!-- seo:head:end --&gt;</code>, 본문 자리(<code>&lt;article&gt;</code> 안)에 <code>&lt;!-- seo:body:start --&gt;</code> … <code>&lt;!-- seo:body:end --&gt;</code>를 넣습니다.</li>
+      <li><b>사실표 채우기</b><code>seo/profile.json</code>의 site·pages(주소·제목·설명 160자 안쪽)·person(언어별 이름과 사실)·works(논문)를 내 README의 사실로 바꿉니다. AI에게 맡기려면 <a href="templates/starter/prompts/02-인물-사실표-만들기.md">02 인물 사실표 만들기</a>.</li>
+      <li><b>굽기</b><code>python tools/build_profile.py</code> → <code>바꾼 파일: index.html, en.html, sitemap.xml</code>. 다시 실행하면 “없음(이미 최신)”.</li>
+      <li><b>다시 진단</b><code>python tools/profile_audit.py index.html en.html --name "내 이름"</code> → ❌ 0을 확인합니다. 남는 ⚠️(sameAs·사진)는 5장에서 채웁니다.</li>
+      <li><b>브라우저로 확인</b>로컬에서 <code>python -m http.server</code>를 켜고 페이지를 연 뒤, 개발자 도구 → 설정 → ‘JavaScript 사용 중지’로도 본문이 보이는지 봅니다.</li>
+      <li><b>올리기</b>GitHub Desktop에서 바뀐 파일을 모두 체크 → Summary 작성 → <b>Commit to main</b> → <b>Push origin</b>. 1~3분 뒤 공개 주소에서 <b>Ctrl+F5</b>.</li>
+    </ol>
+    <div class="note"><b>README를 고칠 때마다</b> — <code>python tools/build_profile.py</code> 한 번. 확인만 하려면 <code>--check</code>(낡았으면 종료코드 1). 작성자 저장소처럼 <code>.github/workflows/profile-check.yml</code>을 두면 잊었을 때 GitHub이 알려 줍니다.</div>
+<div class="code">
+  <div class="head"><span>seo/profile.json — 뼈대(전체 예시는 starter/seo/profile.example.json)</span><button class="copy">복사</button></div>
+<pre><code>{
+  "site": "https://아이디.github.io/저장소/",
+  "dateCreated": "2026-12-04",
+  "dateModified": "2026-12-10",
+  "x_default": "en",
+  "verification": {"google": "", "bing": "", "naver": ""},
+  "pages": [
+    {"lang": "ko", "locale": "ko_KR", "file": "index.html", "source": "README.md",
+     "url": "https://아이디.github.io/저장소/", "title": "이름 · English Name | 직함",
+     "description": "160자 안쪽 — 이름·자격·현직 포함", "link_map": {"README.en.md": "en.html"}},
+    {"lang": "en", "locale": "en_US", "file": "en.html", "source": "README.en.md",
+     "url": "https://아이디.github.io/저장소/en.html", "title": "English Name | Title",
+     "description": "Under 160 characters", "link_map": {"README.md": "./"}}
+  ],
+  "person": {
+    "common": {"sameAs": ["https://github.com/아이디"], "knowsLanguage": ["ko", "en"]},
+    "ko": {"name": "이름", "alternateName": ["English Name"], "jobTitle": ["직함"]},
+    "en": {"name": "English Name", "alternateName": ["이름"], "jobTitle": ["Title"]}
+  },
+  "works": [{"name": "논문 제목", "datePublished": "2020", "url": "https://doi.org/...", "author": ["@self", "공저자"]}]
+}</code></pre>
+</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>등록하고 측정하기</h2>
+    <p>페이지를 고친 다음은 사람이 공식 도구에서 할 일입니다. 받은 소유 확인 코드는 <code>seo/profile.json</code>의 <code>verification</code>에 넣고 다시 구우면 머리말에 들어갑니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>도구</th><th>할 일</th><th>볼 것</th></tr></thead>
+      <tbody>
+        <tr><th>Google Search Console</th><td>속성 추가 → <b>URL 접두어</b>에 <code>https://sonovman.github.io/CS_profile/</code> → <b>HTML 태그</b>의 <code>content</code> 값을 <code>verification.google</code>에 → 굽고 푸시 → 확인. <b>Sitemaps</b>에 <code>sitemap.xml</code> 제출. <b>URL 검사</b>로 두 주소 색인 요청</td><td>설정 → <b>Search generative AI</b>가 ‘포함’인지 · 실적의 생성형 AI 보고서 · URL 검사의 ‘색인 생성됨’</td></tr>
+        <tr><th>Bing Webmaster Tools</th><td>Search Console에서 가져오기(가장 쉬움) 또는 <code>msvalidate.01</code> 값을 <code>verification.bing</code>에. 사이트맵 제출</td><td><b>AI Performance</b> — Copilot·Bing AI 요약에서 인용된 페이지와 질의</td></tr>
+        <tr><th>네이버 서치어드바이저</th><td>웹마스터 도구 → 사이트 등록 → HTML 태그 값을 <code>verification.naver</code>에. 사이트맵 제출</td><td>수집·노출 현황. github.io 하위 주소 등록이 받아들여지는지는 확인 필요 — 안 되면 루트 사이트 저장소를 만든 뒤 루트를 등록</td></tr>
+        <tr><th>구조화 데이터 점검</th><td>Google <b>리치 결과 테스트</b>와 <b>Schema Markup Validator</b>에 공개 주소 넣기</td><td>오류 0. 경고는 권장 항목(사진 등)</td></tr>
+      </tbody>
+    </table></div>
+    <h3>바깥 신호 — 같은 사람이라고 서로 가리키기</h3>
+    <ol class="steps">
+      <li><b>GitHub 프로필</b>github.com → 프로필 → <b>Edit profile</b> → Website 칸에 <code>https://sonovman.github.io/CS_profile/</code>. 이름 칸은 페이지와 같은 표기(예: ChinSu Lee).</li>
+      <li><b>다른 공식 프로필</b>ORCID, 링크드인, 학회 회원 페이지, 소속 기관의 임원 소개처럼 <b>본인에 관한 공식 페이지</b>에서 이 페이지로 링크하고, 그 주소들을 <code>person.common.sameAs</code>에 넣고 굽습니다. 남이 쓴 기사·검색 결과는 넣지 않습니다.</li>
+      <li><b>표기 맞추기</b>여러 곳의 이름 표기(ChinSu / Chinsu), 직함, 소속을 같게 맞춥니다. AI가 옛 직함을 말한다면 대개 다른 곳에 옛 정보가 남아 있는 경우입니다.</li>
+      <li><b>사진</b>정사각형에 가까운 프로필 사진을 <code>assets/</code>에 두고 <code>person.common.image</code>에 전체 주소로 넣으면 남은 ⚠️ 하나가 풀립니다.</li>
+    </ol>
+    <h3>AI 검색 노출 점검</h3>
+    <p>게시 2~4주 뒤부터 웹 검색이 켜진 새 대화(가능하면 임시 채팅)에서 같은 질문을 던지고 기록합니다. 질문과 기록 표: <a href="templates/starter/prompts/03-AI-검색-노출-점검.md">03 AI 검색 노출 점검</a> · <a href="templates/starter/.agents/skills/profile-geo/references/ai-visibility-test.md">ai-visibility-test.md</a></p>
+<div class="code">
+  <div class="head"><span>각 AI 앱에 묻는 질문 (이름은 바꿔 쓰기)</span><button class="copy">복사</button></div>
+<pre><code>이진수 변리사는 누구인가요? 출처 주소를 함께 알려 주세요.
+
+(답을 받은 뒤)
+방금 답의 근거가 된 출처 주소를 모두 나열하고, 각 사실(직함·소속·학력·수상)마다
+어느 출처에서 왔는지 표로 정리해 주세요. 출처에서 확인되지 않는 내용은 '출처 없음'으로 표시해 주세요.</code></pre>
+</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>Claude · ChatGPT · Gemini · Microsoft 365 Copilot</h2>
+    <p>앱에서는 두 가지로 씁니다. <b>(가) 진단·사실표 만들기</b> — 웹 검색이 되는 앱에 <a href="templates/starter/prompts/01-진단-요청.md">01 진단 요청</a>이나 <a href="templates/starter/prompts/02-인물-사실표-만들기.md">02 사실표</a>를 붙여 넣기. <b>(나) 스킬로 설치</b> — <code>profile-geo</code> 스킬(도구 2종 포함)을 올려 “내 프로필 페이지 검색 노출 점검해 줘”라고만 해도 절차대로 하게 하기. 스킬 메뉴 경로는 <a href="../feynman-learning/#s6">50편 6장</a>과 같습니다(2026. 12. 8. 공식 도움말 기준, 계정·관리자 설정에 따라 다를 수 있음).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>앱</th><th>(가) 바로 쓰기</th><th>(나) 스킬 설치</th><th>이 앱으로 확인할 노출</th></tr></thead>
+      <tbody>
+        <tr><th>Claude</th><td>웹 검색을 켜고 01 붙여 넣기. 페이지 HTML을 첨부하면 정적 본문 유무를 더 정확히 봄</td><td>설정 → 기능에서 <b>코드 실행</b> 켜기 → <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>에 <a href="templates/upload/profile-geo.zip" download>profile-geo.zip</a>. Claude Code는 <code>.claude/skills/</code>에 폴더 복사</td><td>Claude 웹 검색 답변의 인용(Claude-SearchBot·Claude-User)</td></tr>
+        <tr><th>ChatGPT</th><td>검색을 켠 새 채팅에 01. <b>프로젝트</b> 지침에 <a href="templates/starter/prompts/05-앱별-지침.md">05 앱별 지침</a></td><td>스킬을 쓸 수 있는 요금제에서 관리자가 허용한 경우 사이드바 <b>스킬 → 추가 → 컴퓨터에서 업로드</b>에 profile-geo.zip</td><td>ChatGPT 검색의 인용(OAI-SearchBot)</td></tr>
+        <tr><th>Gemini</th><td>01 붙여 넣기. Google 검색 기반이라 Search Console 결과와 함께 봄</td><td>웹에서 <b>설정 → 스킬 → 업로드</b>에 <a href="templates/upload/profile-geo/">profile-geo 폴더</a>째</td><td>Gemini 답변, Google AI 개요·AI 모드(Googlebot 색인)</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td><b>새 에이전트</b> → 구성 → 지침에 05, 시작 프롬프트 3개</td><td>Copilot Chat <b>에이전트 → 더 보기 → 추가 → 스킬 업로드</b>에 <a href="templates/upload/profile-geo-flat.zip" download>profile-geo-flat.zip</a>(SKILL.md가 맨 위)</td><td>웹 근거는 Bing — Bing Webmaster Tools의 AI Performance와 함께 봄</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>앱이 내 페이지를 ‘직접 읽게’ 할 때</b> — 앱의 웹 열람 기능도 자바스크립트를 실행하지 않을 수 있습니다. 정적화 전에는 “페이지가 비어 있다”거나 GitHub 저장소의 README를 대신 읽는 일이 생깁니다. 진단 결과가 이상하면 HTML 파일을 직접 첨부해 비교합니다.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>Antigravity에서 구축하기</h2>
+    <p>Google Antigravity는 폴더를 열면 <code>AGENTS.md</code>(항상 적용), <code>.agents/rules/</code>(상황 적용), <code>.agents/skills/</code>(필요할 때 불러옴)를 읽습니다(<a href="../antigravity/">16편</a>, <a href="../antigravity-handson/">43편</a>). 프로필 저장소 폴더를 그대로 열어 작업하면 됩니다.</p>
+<div class="code">
+  <div class="head"><span>starter 폴더 구조</span><button class="copy">복사</button></div>
+<pre><code>starter/
+├── AGENTS.md                      항상 적용: 본문에 있는 사실만 · profile.json이 원본 · 바꾸면 굽고 점검 · 커밋은 사용자
+├── CLAUDE.md                      @AGENTS.md (Claude Code도 같은 규칙)
+├── .agents/
+│   ├── rules/profile-geo.md       프로필 검색 노출·구조화 데이터 작업에 적용(model_decision)
+│   └── skills/profile-geo/        SKILL.md + references(점검표·JSON-LD 규칙·크롤러와 도구·AI 노출 점검)
+├── seo/profile.example.json       작성자 프로필의 실제 설정(예시)
+├── prompts/                       01 진단 · 02 사실표 · 03 AI 노출 점검 · 04 Antigravity 구축 · 05 앱별 지침
+├── tools/  build_profile.py · profile_audit.py · build_upload.py · test_tools.py(시험 24개)
+└── work/                          점검 보고와 기록</code></pre>
+</div>
+    <ol class="steps">
+      <li><b>키트 넣기</b>키트의 <code>starter</code> 안 <code>AGENTS.md</code>·<code>.agents</code>·<code>tools</code>·<code>prompts</code>를 내 프로필 저장소 폴더로 복사하고, <code>seo/profile.example.json</code>을 <code>seo/profile.json</code>으로 바꿔 둡니다. 저장소에 올리고 싶지 않은 파일(<code>.agents</code>, <code>prompts</code>)은 <code>.gitignore</code>에 적습니다.</li>
+      <li><b>폴더 열기</b>Antigravity → <b>Open Folder</b> → 프로필 저장소. 신뢰 여부를 물으면 내 폴더이므로 허용.</li>
+      <li><b>스킬 확인</b>에이전트 창에 <code>/</code> → <code>profile-geo</code>. 안 보이면 <code>/skills reload</code>.</li>
+      <li><b>시험</b>“python tools/test_tools.py 실행해서 결과 알려 줘” → 24개 통과.</li>
+      <li><b>진단과 적용</b><code>/profile-geo</code> 다음 줄에 “index.html, en.html 진단하고, README 사실로 seo/profile.json을 채운 뒤 구워 줘. sameAs는 나에게 물어봐.” → 에이전트가 계획을 보여 주면 확인 후 승인.</li>
+      <li><b>올리기</b>바뀐 파일을 확인하고 GitHub Desktop으로 커밋·푸시(에이전트에게 커밋을 맡기지 않음).</li>
+    </ol>
+    <p>키트 없이 빈 상태에서 AI에게 처음부터 만들게 하려면 계획(Planning) 모드에 <a href="templates/starter/prompts/04-Antigravity-구축-요청.md">04 Antigravity 구축 요청</a>을 붙여 넣습니다. AI가 만든 도구는 시험이 통과하는지, README 내용을 바꾸지 않았는지 확인한 뒤 씁니다.</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>주의할 점과 바로잡는 방법</th></tr></thead>
+      <tbody>
+        <tr><th>화면은 멀쩡한데 검색이 안 될 때</th><td>사람이 보는 화면과 크롤러가 받는 HTML은 다릅니다. 브라우저에서 <code>view-source:</code>로 열거나 <code>profile_audit.py</code>로 ‘JS 없이 보이는 본문’을 확인합니다.</td></tr>
+        <tr><th>굽기를 잊음</th><td>README만 고치고 굽지 않으면 크롤러는 옛 본문을 읽습니다. <code>--check</code>와 Actions 알림을 둡니다.</td></tr>
+        <tr><th>구운 영역을 손으로 고침</th><td><code>&lt;!-- seo:... --&gt;</code> 사이는 다음 굽기에서 덮어씁니다. 고칠 곳은 README와 <code>seo/profile.json</code>뿐입니다.</td></tr>
+        <tr><th>표지와 본문이 다름</th><td>JSON-LD에만 있는 수상·학위·직함은 신뢰를 깎고 지침 위반이 될 수 있습니다. 본문에 먼저 쓰고 표지에 옮깁니다.</td></tr>
+        <tr><th>sameAs 추측</th><td>비슷한 이름의 링크드인·ORCID를 추측해 넣으면 다른 사람과 섞입니다. 본인이 확인한 주소만 넣습니다.</td></tr>
+        <tr><th>llms.txt·‘노출 보장’ 대행</th><td>Google 검색은 llms.txt를 쓰지 않는다고 밝혔고, AEO·GEO 대행이나 인위적인 언급 만들기도 필요 없다고 적었습니다. 비용과 시간을 기본기에 씁니다.</td></tr>
+        <tr><th>robots.txt를 하위 폴더에 둠</th><td>읽히지 않습니다. 루트(<code>아이디.github.io/robots.txt</code>)만 유효합니다.</td></tr>
+        <tr><th>상대 주소 hreflang</th><td>무시될 수 있습니다. 전체 주소, 자기 참조, x-default 하나.</td></tr>
+        <tr><th>연락처 페이지</th><td><code>noindex</code>로 둔 페이지는 사이트맵에 넣지 않습니다(작성자 프로필의 contact/도 제외).</td></tr>
+        <tr><th>개인정보</th><td>표지는 공개 정보입니다. 개인 전화번호·자택 주소·생년월일은 넣지 않습니다.</td></tr>
+        <tr><th>공개 점검 사이트</th><td>개인이 운영하는 무료 SEO 점검 서버에 주소를 넣는 대신 Google·Bing·네이버 공식 도구와 로컬 도구를 씁니다.</td></tr>
+        <tr><th>결과를 바로 기대함</th><td>색인과 AI 답변 반영에는 시간이 걸립니다. OpenAI도 robots.txt 변경이 검색에 반영되는 데 약 24시간이 걸린다고 적습니다. 2~4주 단위로 기록합니다.</td></tr>
+        <tr><th>AI 답변의 틀린 사실</th><td>그 답이 인용한 출처를 찾아 고치는 것이 먼저입니다. 내 페이지가 아니라면 해당 사이트에 정정을 요청하고, 서비스의 피드백 기능으로 알립니다.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/profile-seo-geo-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">부록</span>키트 명령과 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/profile_audit.py 페이지.html|https://주소 [...] [--name 이름] [--report 결과.md] [--strict]</code></th><td>자바스크립트 없이 HTML만 읽어 18개 안팎 항목을 ✅⚠️❌로 점검. <code>--strict</code>면 ❌가 있을 때 종료코드 1</td></tr>
+        <tr><th><code>python tools/build_profile.py [--config seo/profile.json] [--root 폴더] [--check]</code></th><td>README → 정적 본문, 머리말·JSON-LD, sitemap.xml 굽기. <code>--check</code>는 쓰지 않고 최신 여부만</td></tr>
+        <tr><th><code>python tools/build_upload.py [--out 폴더]</code></th><td>스킬 점검(name·description 200자) + <code>profile-geo.zip</code> · <code>-flat.zip</code> · 폴더</td></tr>
+        <tr><th><code>python tools/test_tools.py</code></th><td>시험 24개(Markdown 변환이 marked 12.0.2와 같은 글·태그 수를 내는지는 작성자 README 두 개로 따로 대조)</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 12. 9.~10. 확인.</p>
+    <ul>
+      <li>Google Search Central: <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">Optimizing your website for generative AI features on Google Search</a>(2026. 12. 2. 갱신, llms.txt·구조화 데이터·chunking·Search Console 포함 설정) · <a href="https://developers.google.com/search/docs/appearance/ai-features">AI features and your website</a> · <a href="https://developers.google.com/search/docs/appearance/structured-data/profile-page">Profile page (ProfilePage) structured data</a>(2026. 9. 8. 갱신) · <a href="https://developers.google.com/search/docs/specialty/international/localized-versions">Tell Google about localized versions of your page</a> · <a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec">How Google interprets the robots.txt specification</a> · <a href="https://support.google.com/webmasters/answer/9008080?hl=ko">사이트 소유권 확인</a></li>
+      <li>Google 블로그: <a href="https://blog.google/products-and-platforms/products/search/new-opportunities-control-and-insights-for-website-owners/">New opportunities, control and insights for website owners</a>(2026. 6. 3., 8. 31. 전 세계 제공) · Search Engine Roundtable, <a href="https://seroundtable.com/google-search-console-generative-ai-tools-live-41984.html">Global: Google Search Console AI Performance Report &amp; AI Control</a>(2026. 9. 1.)</li>
+      <li>OpenAI: <a href="https://developers.openai.com/api/docs/bots">Overview of OpenAI Crawlers</a>(OAI-SearchBot·GPTBot·ChatGPT-User, 반영 약 24시간)</li>
+      <li>Anthropic: <a href="https://support.claude.com/en/articles/8896518">Does Anthropic crawl data from the web, and how can site owners block the crawler?</a>(ClaudeBot·Claude-User·Claude-SearchBot)</li>
+      <li>자바스크립트 실행 측정: Vercel, <a href="https://vercel.com/blog/the-rise-of-the-ai-crawler">The rise of the AI crawler</a>(2024. 12., MERJ 공동) · Search Engine Land, <a href="https://searchengineland.com/javascript-links-pages-invisible-ai-search-485228">자바스크립트로 넣은 링크·페이지와 AI 크롤러 실험</a>(실험 보고)</li>
+      <li>Bing: <a href="https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview">Introducing AI Performance in Bing Webmaster Tools Public Preview</a>(2026. 2.) · <a href="https://blogs.bing.com/search/June-2026/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare">New AI Visibility Insights</a>(2026. 6.)</li>
+      <li>llms.txt: Search Engine Roundtable, <a href="https://www.seroundtable.com/google-llms-txt-files-hurt-help-41512.html">Google: LLMS.txt Files Won't Help Or Hurt Your Search Rankings</a> · Ahrefs, <a href="https://www.ahrefs.com/blog/llmstxt-study/">We Analyzed 137K Sites: 97% of llms.txt Files Never Get Read</a></li>
+      <li>점검 도구: <a href="https://search.google.com/test/rich-results">리치 결과 테스트</a> · <a href="https://validator.schema.org/">Schema Markup Validator</a> · <a href="https://searchadvisor.naver.com/">네이버 서치어드바이저</a> · <a href="https://www.bing.com/webmasters">Bing Webmaster Tools</a></li>
+      <li>적용 대상: <a href="https://github.com/sonovman/CS_profile">sonovman/CS_profile</a> · <a href="https://sonovman.github.io/CS_profile/">국문 페이지</a> · <a href="https://sonovman.github.io/CS_profile/en.html">영문 페이지</a></li>
+    </ul>
+    <p>함께 읽기: <a href="../git-github/">Git과 GitHub</a> · <a href="../git-repo-setup/">37편 로컬 저장소 만들고 연결하기</a> · <a href="../antigravity/">16편 Antigravity 입문</a> · <a href="../ai-polish/">18편 스킬 만들고 설치하기</a> · <a href="../cite-check/">7편 인용 검증</a> · <a href="../feynman-learning/">50편 파인만 학습법</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 12. 10. · CC BY-NC 4.0<br>
+    작성자의 질문과 프로필 저장소를 바탕으로 생성형 AI의 도움을 받아 공식 문서로 사실을 확인하고, 도구 3종을 만들어 시험 24개로 검증했으며, 사람이 검토했습니다. 적용 결과는 도구의 실제 출력이고, 검색 색인·AI 인용 여부는 게시 뒤 측정할 항목이라 이 판에 들어 있지 않습니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# 작업 기록과 받은 자료는 저장소에 올리지 않습니다
+work/*
+!work/.gitkeep
+dist/
+__pycache__/
+*.pyc

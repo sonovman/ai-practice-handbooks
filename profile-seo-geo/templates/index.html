@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로필 SEO·GEO 템플릿</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../../">AI 실무 핸드북</a>
+  <div class="links"><a href="../">← 본문으로</a></div>
+</div></div>
+<div class="wrap">
+  <div class="eyebrow">핸드북 51 · 자료</div>
+  <h1>템플릿 내려받기</h1>
+  <p class="lead"><code>starter</code>에는 점(.)으로 시작하는 <code>.agents</code> 폴더가 있어 <a href="../downloads/profile-seo-geo-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 스킬 없이 쓰려면 아래 프롬프트를 열어 복사하세요.</p>
+
+  <h2>바로 붙여 넣는 프롬프트 (starter/prompts)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/prompts/01-진단-요청.md">01-진단-요청.md</a></th><td>프로필 페이지를 크롤러 눈으로 진단하고 우선순위 표 받기</td></tr>
+      <tr><th><a href="starter/prompts/02-인물-사실표-만들기.md">02-인물-사실표-만들기.md</a></th><td>README·이력서만 근거로 seo/profile.json 만들기</td></tr>
+      <tr><th><a href="starter/prompts/03-AI-검색-노출-점검.md">03-AI-검색-노출-점검.md</a></th><td>각 AI 앱에 같은 질문 → 인용 출처 표로 기록</td></tr>
+      <tr><th><a href="starter/prompts/04-Antigravity-구축-요청.md">04-Antigravity-구축-요청.md</a></th><td>프로필 저장소에서 AI에게 도구를 처음부터 만들게 하는 요청</td></tr>
+      <tr><th><a href="starter/prompts/05-앱별-지침.md">05-앱별-지침.md</a></th><td>프로젝트·맞춤형 GPT·Copilot 에이전트 지침과 시작 문구</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>웹 앱 업로드용 스킬 (upload)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>스킬</th><th>Claude · ChatGPT</th><th>Microsoft 365 Copilot</th><th>Gemini · 내용 보기</th></tr></thead>
+    <tbody>
+      <tr><th>profile-geo</th><td><a href="upload/profile-geo.zip" download>profile-geo.zip</a></td><td><a href="upload/profile-geo-flat.zip" download>profile-geo-flat.zip</a></td><td><a href="upload/profile-geo/SKILL.md">SKILL.md</a> · <a href="upload/profile-geo/references/checklist.md">점검표</a> · <a href="upload/profile-geo/references/jsonld-guide.md">JSON-LD 규칙</a> · <a href="upload/profile-geo/references/crawlers-and-tools.md">크롤러와 도구</a> · <a href="upload/profile-geo/references/ai-visibility-test.md">AI 노출 점검</a> · <a href="upload/profile-geo/references/profile.example.json">설정 예시</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Antigravity·PC 작업 폴더 (starter)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/AGENTS.md">AGENTS.md</a></th><td>항상 적용 규칙(본문에 있는 사실만, profile.json이 원본, 바꾸면 굽고 점검, 커밋은 사용자)</td></tr>
+      <tr><th><a href="starter/.agents/rules/profile-geo.md">.agents/rules/profile-geo.md</a></th><td>프로필 검색 노출·구조화 데이터 작업 규칙(model_decision)</td></tr>
+      <tr><th><a href="starter/.agents/skills/profile-geo/SKILL.md">.agents/skills/profile-geo/</a></th><td>profile-geo 스킬과 references 4종</td></tr>
+      <tr><th><a href="starter/seo/profile.example.json">seo/profile.example.json</a></th><td>작성자 프로필에 실제로 쓴 인물 사실표</td></tr>
+      <tr><th><a href="starter/tools/build_profile.py">tools/build_profile.py</a></th><td>README → 정적 본문 · 머리말 · JSON-LD · sitemap.xml 굽기, --check</td></tr>
+      <tr><th><a href="starter/tools/profile_audit.py">tools/profile_audit.py</a></th><td>자바스크립트 없이 HTML만 읽는 SEO·GEO 점검(✅⚠️❌ 보고서)</td></tr>
+      <tr><th><a href="starter/tools/build_upload.py">tools/build_upload.py</a></th><td>스킬 점검과 업로드 묶음 3종</td></tr>
+      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 24개</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>시범 자료 (sample) — 작성자 프로필 sonovman/CS_profile 적용</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="sample/00-README.md">00-README.md</a></th><td>시범 안내(모두 도구의 실제 출력)</td></tr>
+      <tr><th><a href="sample/01-audit-before.md">01</a> → <a href="sample/02-audit-after.md">02</a></th><td>점검 전(❌ 5) · 점검 후(❌ 0)</td></tr>
+      <tr><th><a href="sample/03-jsonld-ko.json">03-jsonld-ko.json</a></th><td>국문 페이지에 들어간 JSON-LD</td></tr>
+      <tr><th><a href="sample/04-sitemap.xml">04-sitemap.xml</a></th><td>언어 대체를 넣은 사이트맵</td></tr>
+      <tr><th><a href="sample/05-crawler-view.md">05-crawler-view.md</a></th><td>자바스크립트 없이 보이는 글: 73자 → 7,702자</td></tr>
+      <tr><th><a href="sample/06-nojs-screenshot.png">06-nojs-screenshot.png</a></th><td>자바스크립트를 끈 브라우저 화면</td></tr>
+      <tr><th><a href="sample/07-changed-files.txt">07-changed-files.txt</a></th><td>프로필 저장소에서 바뀐 파일</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</body>
+</html>

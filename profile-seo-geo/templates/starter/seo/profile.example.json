@@ -1,0 +1,134 @@
+{
+  "_안내": "검색엔진·AI 검색용 인물 정보의 원본입니다. 고친 뒤 python tools/build_profile.py 를 실행하세요. README에 없는 사실은 넣지 않습니다.",
+  "site": "https://sonovman.github.io/CS_profile/",
+  "dateCreated": "2026-12-04",
+  "dateModified": "2026-12-10",
+  "x_default": "en",
+  "sitemap": "sitemap.xml",
+  "verification": {
+    "google": "",
+    "bing": "",
+    "naver": ""
+  },
+  "pages": [
+    {
+      "lang": "ko",
+      "locale": "ko_KR",
+      "file": "index.html",
+      "source": "README.md",
+      "url": "https://sonovman.github.io/CS_profile/",
+      "title": "이진수 · ChinSu Lee | 변리사 · 휴롬그룹 지식재산본부장",
+      "description": "대한민국 변리사 이진수(ChinSu Lee)의 프로필. 휴롬그룹 지식재산본부장(경영임원). 특허·법무 23년, 글로벌 특허 전략, 다국적 특허 소송, 라이선싱, 특허 수익화, AI 기반 특허 분석.",
+      "og_title": "이진수 · ChinSu Lee",
+      "og_description": "대한민국 변리사 · 휴롬그룹 지식재산본부장(경영임원)",
+      "link_map": {"README.en.md": "en.html", "README.md": "./"}
+    },
+    {
+      "lang": "en",
+      "locale": "en_US",
+      "file": "en.html",
+      "source": "README.en.md",
+      "url": "https://sonovman.github.io/CS_profile/en.html",
+      "title": "ChinSu Lee | Korean Patent Attorney · Head of IP, Hurom Group",
+      "description": "ChinSu Lee, Korean patent attorney and Head of IP at Hurom Group: patent strategy, cross-border litigation, licensing, monetization, AI patent analytics.",
+      "og_title": "ChinSu Lee",
+      "og_description": "Korean Patent Attorney · Head of IP Division, Hurom Group",
+      "link_map": {"README.md": "./", "README.en.md": "en.html"}
+    }
+  ],
+  "person": {
+    "common": {
+      "url": "https://sonovman.github.io/CS_profile/",
+      "sameAs": [
+        "https://github.com/sonovman"
+      ],
+      "knowsLanguage": ["ko", "en"]
+    },
+    "ko": {
+      "name": "이진수",
+      "alternateName": ["ChinSu Lee", "Chinsu Lee", "Lee ChinSu"],
+      "description": "대한민국 변리사. 휴롬그룹 지식재산본부장(경영임원)이자 사내 AX 실행 리더. 삼성전자·서울반도체·휴롬그룹에서 특허 포트폴리오, 다국적 특허 소송, 라이선싱, 특허 수익화를 이끌었다.",
+      "jobTitle": ["변리사", "지식재산본부장(경영임원)"],
+      "worksFor": {"@type": "Organization", "name": "휴롬그룹 (㈜휴롬, ㈜휴롬엘에스)"},
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "name": "대한민국 변리사 (제39회 변리사시험 합격, 2003년 3월 등록)",
+        "credentialCategory": "license"
+      },
+      "alumniOf": [
+        {"@type": "CollegeOrUniversity", "name": "숭실대학교 (기계공학 공학사)"},
+        {"@type": "CollegeOrUniversity", "name": "한국방송통신대학교 (법학사, 정보과학 이학석사)"}
+      ],
+      "memberOf": [
+        {"@type": "Organization", "name": "한국특허법학회"},
+        {"@type": "Organization", "name": "아시아도메인이름분쟁조정센터(ADNDRC)"},
+        {"@type": "Organization", "name": "인터넷주소분쟁조정위원회"},
+        {"@type": "Organization", "name": "한국공학한림원 지식재산전략포럼"}
+      ],
+      "award": [
+        "부총리 겸 과학기술정보통신부장관 표창, 인터넷 발전 기여 공로 (2026.12.03)",
+        "한국지식재산연구원(KIIP) 지식재산법 분야 최우수논문상 (2026.12)"
+      ],
+      "knowsAbout": ["특허 전략", "특허 침해 소송", "특허 라이선싱", "특허 수익화", "AI 기반 특허 분석", "진보성", "반도체 공정 특허", "도메인 이름 분쟁"]
+    },
+    "en": {
+      "name": "ChinSu Lee",
+      "alternateName": ["이진수", "Chinsu Lee", "Lee ChinSu"],
+      "description": "Registered Korean patent attorney. Head of the IP Division (Executive Officer) and AI Transformation Lead at Hurom Group. Led patent portfolios, multijurisdictional litigation, licensing, and patent monetization at Samsung Electronics, Seoul Semiconductor, and Hurom Group.",
+      "jobTitle": ["Patent Attorney", "Head of IP Division (Executive Officer)"],
+      "worksFor": {"@type": "Organization", "name": "Hurom Group (Hurom Co., Hurom LS)"},
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "name": "Registered Patent Attorney, Republic of Korea (39th Patent Attorney Examination; registered March 2003)",
+        "credentialCategory": "license"
+      },
+      "alumniOf": [
+        {"@type": "CollegeOrUniversity", "name": "Soongsil University (B.S., Mechanical Engineering)"},
+        {"@type": "CollegeOrUniversity", "name": "Korea National Open University (LL.B.; M.S., Computer Information Science)"}
+      ],
+      "memberOf": [
+        {"@type": "Organization", "name": "Korean Association of Patent Law"},
+        {"@type": "Organization", "name": "Asian Domain Name Dispute Resolution Centre (ADNDRC)"},
+        {"@type": "Organization", "name": "Korea Internet Address Dispute Resolution Committee"},
+        {"@type": "Organization", "name": "National Academy of Engineering of Korea, IP Strategy Forum"}
+      ],
+      "award": [
+        "Commendation of the Deputy Prime Minister and Minister of Science and ICT, for contributions to the development of the Internet (December 3, 2026)",
+        "Best Paper Award, Intellectual Property Law, Korea Institute of Intellectual Property (KIIP) (December 2026)"
+      ],
+      "knowsAbout": ["Patent strategy", "Patent infringement litigation", "Patent licensing", "Patent monetization", "AI-driven patent analytics", "Inventive step", "Semiconductor process patents", "Domain name disputes"]
+    }
+  },
+  "works": [
+    {
+      "name": "진보성 판단에서 '합리적인 성공 기대' 요건의 비교법적 고찰과 한국 특허법상 수용방향에 대한 연구",
+      "alternateName": "Comparative Analysis of the Reasonable Expectation of Success Requirement in the Assessment of Inventive Step and Implications for Korean Patent Law",
+      "datePublished": "2026",
+      "isPartOf": {"@type": "Periodical", "name": "지식재산연구 (Journal of Intellectual Property)"},
+      "author": ["@self"]
+    },
+    {
+      "name": "기술탈취 대응을 위한 발명자판단기준 개선 방안 연구",
+      "alternateName": "A Proposal to Protect the Right to Be Patented by Implementing a Standard to Decide the Inventor",
+      "datePublished": "2021",
+      "isPartOf": {"@type": "Periodical", "name": "선진상사법률연구 (Advanced Commercial Law Review)"},
+      "author": ["최성재", "@self"]
+    },
+    {
+      "name": "헌법 제22조와 발명자권: 특허법 개정에 대한 연구",
+      "alternateName": "A Study of the Amendment of Patent Law for the Protection of Inventor Rights under Article 22 of the Korean Constitution",
+      "datePublished": "2021",
+      "isPartOf": {"@type": "Periodical", "name": "지식재산연구 (Journal of Intellectual Property)"},
+      "author": ["최성재", "@self"]
+    },
+    {
+      "name": "인용발명을 특정하는 과정에서 사후고찰의 편견을 피하기 위한 판단 절차와 기준에 대한 개선안: MPEP 및 판례와 비교하여",
+      "alternateName": "A Study on the Improvement of Procedures and Standards to Avoid Hindsight Bias in Determining the Scope of Disclosure of a Cited Prior Art Reference",
+      "datePublished": "2020",
+      "isPartOf": {"@type": "Periodical", "name": "지식재산연구 (Journal of Intellectual Property)"},
+      "url": "https://doi.org/10.34122/jip.2020.15.2.1",
+      "identifier": "doi:10.34122/jip.2020.15.2.1",
+      "author": ["@self", "최성재"]
+    }
+  ]
+}
