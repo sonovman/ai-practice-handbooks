@@ -890,5 +890,23 @@ window.CATALOG = [
       { label: "템플릿 내려받기", href: "profile-seo-geo/templates/" },
       { label: "키트 ZIP", href: "profile-seo-geo/downloads/profile-seo-geo-kit.zip" }
     ]
+  },
+  {
+    id: "inventorship",
+    no: "52",
+    category: "IP 실무",
+    title: "진정한 발명자 가려내기 — 발명신고 단계부터 공동발명자·디자인 공동창작자 판별까지",
+    subtitle: "청구항 전에는 본질 요소로, 청구항 뒤에는 구성요소로 — 한국 대법원·미국 CAFC 판례로 본 인정·불인정 사례, 질문으로 기여자를 추적하는 스킬과 기여 장부 도구, 4개 앱 설정과 Antigravity 구축까지",
+    summary: "발명자는 “얼마나 일했나”가 아니라 “무엇을 처음 구체적으로 냈나”로 정합니다. 특허·실용신안·디자인의 성립 요건을 현행 법조문으로, 판별 기준을 대법원 판결 8건(2026년 디자인 공동창작 판결 포함)과 CAFC 판결 17건, USPTO 2025 AI 지침으로 정리하고, 청구항이 없는 발명신고 단계의 개발자 5분 자가 진단, 발명신고서를 받아 요소마다 착상자를 묻는 inventorship-interview 스킬, 신고서를 질문지로 바꾸고 기여 장부로 잠정 판별하는 도구와 시험 30개, 가상 발명 시범, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 설정과 Google Antigravity 구축법을 담았습니다.",
+    reader: "발명신고서를 쓰는 개발자·디자이너와 프로젝트 리더, 발명자 기재를 검토하는 지식재산 부서 담당자와 변리사",
+    version: "1.0",
+    date: "2026-12-10",
+    length: "읽기 약 30분",
+    status: "published",
+    links: [
+      { label: "화면으로 읽기", href: "inventorship/", primary: true },
+      { label: "템플릿 내려받기", href: "inventorship/templates/" },
+      { label: "키트 ZIP", href: "inventorship/downloads/inventorship-kit.zip" }
+    ]
   }
 ];

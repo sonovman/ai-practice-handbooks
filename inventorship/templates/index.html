@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발명자 판별 템플릿</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../../">AI 실무 핸드북</a>
+  <div class="links"><a href="../">← 본문으로</a></div>
+</div></div>
+<div class="wrap">
+  <div class="eyebrow">핸드북 52 · 자료</div>
+  <h1>템플릿 내려받기</h1>
+  <p class="lead"><code>starter</code>에는 점(.)으로 시작하는 <code>.agents</code> 폴더가 있어 <a href="../downloads/inventorship-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 스킬 없이 쓰려면 아래 프롬프트를 열어 복사하세요. 시범의 발명·회사·인물은 모두 가상입니다.</p>
+
+  <h2>바로 붙여 넣는 프롬프트 (starter/prompts)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/prompts/01-마스터-프롬프트.md">01-마스터-프롬프트.md</a></th><td>발명신고서로 기여자를 묻고 발명자·공동발명자를 잠정 판별하는 인터뷰</td></tr>
+      <tr><th><a href="starter/prompts/02-개발자-5분-자가진단.md">02-개발자-5분-자가진단.md</a></th><td>개발자가 스스로 발명자 여부를 점검하는 5문항</td></tr>
+      <tr><th><a href="starter/prompts/03-청구항-단계-재판별.md">03-청구항-단계-재판별.md</a></th><td>청구항 초안이 나온 뒤 구성요소 기준으로 다시 판별</td></tr>
+      <tr><th><a href="starter/prompts/04-디자인-창작자-판별.md">04-디자인-창작자-판별.md</a></th><td>디자인 도면의 미감 요소별 창작자·공동창작자 판별</td></tr>
+      <tr><th><a href="starter/prompts/05-앱별-지침.md">05-앱별-지침.md</a></th><td>프로젝트·맞춤형 GPT·Copilot 에이전트 지침과 시작 문구</td></tr>
+      <tr><th><a href="starter/prompts/06-Antigravity-구축-요청.md">06-Antigravity-구축-요청.md</a></th><td>빈 폴더에서 AI에게 판별 작업장을 만들게 하는 요청</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>웹 앱 업로드용 스킬 (upload)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>스킬</th><th>Claude · ChatGPT</th><th>Microsoft 365 Copilot</th><th>Gemini · 내용 보기</th></tr></thead>
+    <tbody>
+      <tr><th>inventorship-interview</th><td><a href="upload/inventorship-interview.zip" download>inventorship-interview.zip</a></td><td><a href="upload/inventorship-interview-flat.zip" download>inventorship-interview-flat.zip</a></td><td><a href="upload/inventorship-interview/SKILL.md">SKILL.md</a> · <a href="upload/inventorship-interview/references/legal-basis.md">판단 기준과 근거</a> · <a href="upload/inventorship-interview/references/case-cards.md">사례 카드</a> · <a href="upload/inventorship-interview/references/question-bank.md">질문 은행</a> · <a href="upload/inventorship-interview/references/output-format.md">장부·결과 형식</a> · <a href="upload/inventorship-interview/references/disclosure-template.md">신고서 양식</a> · <a href="upload/inventorship-interview/references/ledger-template.csv">장부 양식</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Antigravity·PC 작업 폴더 (starter)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="starter/AGENTS.md">AGENTS.md</a></th><td>항상 적용 규칙(인터뷰어 역할, 잠정 결론, 한 번에 한 질문, AI는 발명자 아님, 기밀)</td></tr>
+      <tr><th><a href="starter/.agents/rules/inventorship-interview.md">.agents/rules/inventorship-interview.md</a></th><td>발명자 판단·기여자 질문 상황 규칙(model_decision)</td></tr>
+      <tr><th><a href="starter/.agents/skills/inventorship-interview/SKILL.md">.agents/skills/inventorship-interview/</a></th><td>스킬과 references 4종</td></tr>
+      <tr><th><a href="starter/notes/disclosure-template.md">notes/disclosure-template.md</a></th><td>발명신고서 양식(과제·해결 수단·디자인 요소·참여자·AI 사용 기록)</td></tr>
+      <tr><th><a href="starter/notes/ledger-template.csv">notes/ledger-template.csv</a></th><td>기여 장부 양식(엑셀로 열림)</td></tr>
+      <tr><th><a href="starter/tools/disclosure_interview.py">tools/disclosure_interview.py</a></th><td>신고서 → 인터뷰 질문지 + 빈 장부</td></tr>
+      <tr><th><a href="starter/tools/inventorship_ledger.py">tools/inventorship_ledger.py</a></th><td>장부 → 권리별 잠정 판별과 확인할 것</td></tr>
+      <tr><th><a href="starter/tools/build_upload.py">tools/build_upload.py</a></th><td>스킬 점검과 업로드 묶음 3종</td></tr>
+      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 30개</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>시범 자료 (sample) — 가상 발명 「블렌더 용기 자동 세척 구조」</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><th><a href="sample/00-README.md">00-README.md</a></th><td>시범 안내(무엇이 도구 출력이고 무엇이 작성한 것인지)</td></tr>
+      <tr><th><a href="sample/disclosure-blender.md">disclosure-blender.md</a> → <a href="sample/01-interview-sheet.md">01</a></th><td>가상 신고서와 인터뷰 질문지</td></tr>
+      <tr><th><a href="sample/02-ledger-blank.csv">02</a> → <a href="sample/03-report-blank.md">03</a></th><td>빈 장부와 결과(착상자 없음)</td></tr>
+      <tr><th><a href="sample/04-ledger-first-draft.csv">04</a> → <a href="sample/05-report-first-draft.md">05</a></th><td>관례대로 적은 처음 장부와 결과(경고)</td></tr>
+      <tr><th><a href="sample/08-interview-log.md">08-interview-log.md</a></th><td>인터뷰 대화 앞부분</td></tr>
+      <tr><th><a href="sample/06-ledger-final.csv">06</a> → <a href="sample/07-report-final.md">07</a> · <a href="sample/07-report-final.json">.json</a></th><td>인터뷰 뒤 장부와 잠정 결론</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</body>
+</html>

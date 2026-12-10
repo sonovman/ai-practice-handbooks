@@ -56,6 +56,7 @@
 | 49 | AI에 넣기 전에 Markdown으로 — MarkItDown 설치부터 스캔 PDF·Claude Code MCP·스킬까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/markdown-for-llm/) | [템플릿](markdown-for-llm/templates/) · [키트](markdown-for-llm/downloads/markdown-for-llm-kit.zip) |
 | 50 | 파인만 학습법 마스터 가이드 — AI를 설명하는 선생님이 아니라 질문하는 코치로 | [화면](https://sonovman.github.io/ai-practice-handbooks/feynman-learning/) | [템플릿](feynman-learning/templates/) · [키트](feynman-learning/downloads/feynman-learning-kit.zip) |
 | 51 | 프로필 SEO·GEO — 검색엔진과 AI 검색이 믿고 인용하는 인물 페이지 만들기 | [화면](https://sonovman.github.io/ai-practice-handbooks/profile-seo-geo/) | [템플릿](profile-seo-geo/templates/) · [키트](profile-seo-geo/downloads/profile-seo-geo-kit.zip) |
+| 52 | 진정한 발명자 가려내기 — 발명신고 단계부터 공동발명자·디자인 공동창작자 판별까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/inventorship/) | [템플릿](inventorship/templates/) · [키트](inventorship/downloads/inventorship-kit.zip) |
 
 ## 폴더 구성
 
@@ -117,6 +118,7 @@ ai-practice-handbooks/
 ├── markdown-for-llm/ 49편 (templates/ starter AGENTS.md·문서 반출 규칙·md-convert 스킬(references 4종·scripts)·.mcp.json·md_batch·md_check·mcp_smoke·build_upload 도구와 시험 23개·로컬 OCR 예제·프롬프트 4종, sample/ 가상 문서 변환·점검·OCR 연결 시범, upload/ 스킬 묶음 3종, downloads/ ZIP)
 ├── feynman-learning/ 50편 (templates/ starter AGENTS.md·학습 코치 규칙·feynman-coach 스킬(references 3종)·8칸 파인만 노트 양식·jargon_check·note_check·review_plan·build_upload 도구와 시험 28개·프롬프트 7종, sample/ 「LLM의 토큰」 점검·노트·복습 일정 시범, upload/ 스킬 묶음 3종, downloads/ ZIP)
 ├── profile-seo-geo/ 51편 (templates/ starter AGENTS.md·검색 노출 규칙·profile-geo 스킬(references 4종)·인물 사실표 예시·build_profile·profile_audit·build_upload 도구와 시험 24개·프롬프트 5종, sample/ 작성자 프로필 적용 전후 점검·JSON-LD·사이트맵·크롤러 시야, upload/ 스킬 묶음 3종, downloads/ ZIP)
+├── inventorship/ 52편 (templates/ starter AGENTS.md·발명자 판별 규칙·inventorship-interview 스킬(references 4종: 판단 기준과 근거·사례 카드·질문 은행·장부 형식)·신고서·장부 양식·disclosure_interview·inventorship_ledger·build_upload 도구와 시험 30개·프롬프트 6종, sample/ 가상 발명 「블렌더 용기 자동 세척 구조」 질문지·장부 3단계·판별 결과·인터뷰 기록, upload/ 스킬 묶음 3종, downloads/ ZIP)
 └── data/               공용 자료
 ```
 
