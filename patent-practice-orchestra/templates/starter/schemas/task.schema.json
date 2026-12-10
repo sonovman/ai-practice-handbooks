@@ -80,8 +80,9 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"
-      }
+        "pattern": "^[A-Z0-9_]+(-[A-Z0-9_]+)*$"
+      },
+      "$comment": "승인 ID(APR-…) 또는 승인 종류(BASIS_APPROVAL 등). 종류를 적으면 그 종류의 유효한 최신 승인을 찾는다."
     },
     "assignment": {
       "type": "object",

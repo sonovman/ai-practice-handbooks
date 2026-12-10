@@ -8,5 +8,9 @@ python tools/run_demo.py --out dist/sample  # 합성 사건 세 시나리오 시
 python tools/build_upload.py               # 웹 앱용 스킬 묶음
 python tools/deid_scan.py .                # 배포 전 비식별화 점검
 ```
-실제 사건은 이 폴더 밖 독립 폴더에서: examples/DEMO-MATTER-001의 폴더 구조를 복사하고 case/matter.json·config/roles.json을 새로 채운 뒤 workspace_preflight.py부터.
+실제 사건은 이 폴더 밖 독립 폴더에 만듭니다(풀기만 해서는 생기지 않습니다):
+```
+python tools/new_matter.py D:\Work\ip-cases\M-2027-001 --matter-id M-2027-001 --public-root D:\Work\ip-public
+```
+그 폴더에서 Claude Code·Codex·Antigravity(또는 Orca)를 열고 prompts/02부터 차례로. 단계표는 prompts/ 파일 이름 순서입니다.
 모든 예시(DEMO-*)는 합성 데이터입니다.

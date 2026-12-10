@@ -77,6 +77,8 @@ def check(ws, roles_path=None):
         matter = read_json(mp)
         errs = validate(matter, load_schema("matter.schema.json"))
         res.append((FAIL, "matter.json", "; ".join(errs)) if errs else (PASS, "matter.json", "스키마 통과"))
+        if "<채우기" in mp.read_text(encoding="utf-8-sig"):
+            res.append((WARN, "matter.json", "아직 채우지 않은 칸(<채우기…>)이 있음 — 프롬프트 02로 채우기"))
     policy = matter.get("policy_profile", {})
     # 2 폴더
     missing = [d for d in DIRS if not (ws / d).is_dir()]
@@ -126,7 +128,9 @@ def check(ws, roles_path=None):
             res.append((WARN, "기한 출처", "출처 없는 기한: " + ", ".join(nosrc)))
         if noconf:
             res.append((WARN, "기한 이행", "확인자 없이 완료 처리: " + ", ".join(noconf)))
-        if not nosrc and not noconf:
+        if not rows:
+            res.append((WARN, "기한", "기한이 하나도 없음 — 접수(prompts/02)에서 출처와 함께 채우기"))
+        elif not nosrc and not noconf:
             res.append((PASS, "기한", "{}건 출처·확인자 있음".format(len(rows))))
     else:
         res.append((UNVERIFIED, "기한", "case/deadlines.csv 없음"))

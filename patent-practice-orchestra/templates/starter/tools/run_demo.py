@@ -7,6 +7,7 @@
 - '사람'의 승인과 'AI 워커'의 산출물은 이 스크립트가 대신 만든 합성 입력이다. AI 실행 결과가 아니다.
 - 기록에는 임시 경로 대신 <사건 작업장>·<공개 작업장>·<템플릿 저장소>를 적는다.
 시나리오
+  0 사건 작업장 만들기(설치) → 접수 → S1 → 기준 승인 → S2 호출
   A 기술 이해 → 엔지니어 확인 → 요지서 → 대리인 서면 검수 (질문지 승인 보류, 승인 뒤 수정, 기준 청구항 변경)
   B 심판 전문 모듈 호출 → 공격 검토 → 주장 선택 → 구술심리 준비 (승인 없음, 해시 위조, 반대 의견 누락, 자료 부족, 중복 실행, Orca 명령안)
   C 선행조사 → 공개 조사 승인 → 조사·대응표 → 상위 쟁점 반영 (내부 문장 반출, 승인 뒤 범위 확대, 출처 누락, 구성 변경)
@@ -27,6 +28,9 @@ sys.path.insert(0, str(HERE))
 import approval_check  # noqa: E402
 import contract_check  # noqa: E402
 import deid_scan  # noqa: E402
+import new_matter  # noqa: E402
+import new_task  # noqa: E402
+import apply_draft  # noqa: E402
 import result_check  # noqa: E402
 import run_adapter  # noqa: E402
 import snapshot  # noqa: E402
@@ -36,7 +40,8 @@ from common import read_json, sha256_file, utf8, write_json  # noqa: E402
 
 TOOLS = {"workspace_preflight": workspace_preflight, "contract_check": contract_check, "result_check": result_check,
          "approval_check": approval_check, "transfer_gate": transfer_gate, "run_adapter": run_adapter,
-         "snapshot": snapshot, "deid_scan": deid_scan}
+         "snapshot": snapshot, "deid_scan": deid_scan, "new_matter": new_matter, "new_task": new_task,
+         "apply_draft": apply_draft}
 SNAP_FILES = ["case/claims.csv", "case/elements.csv", "case/issues.csv", "case/facts.csv",
               "record/originals/DEMO-EV-001.txt", "record/originals/DEMO-EV-002.txt",
               "record/originals/DEMO-EV-003.txt", "record/originals/DEMO-EV-004.txt"]
@@ -378,6 +383,62 @@ def scenario_c(tmp, out):
     shutil.copy(ws / "public-transfer" / "outbox" / "search-request.md", out / "C-public-request-v1.md")
 
 
+# ── 시나리오 0: 설치와 첫 단계 ─────────────────────────────────
+def scenario_setup(tmp, out):
+    cases, pub = Path(tmp) / "cases", Path(tmp) / "public"
+    ws = cases / "M-DEMO-002"
+    L = Log("시나리오 0 — 사건 작업장 만들기(설치) → 접수 → S1 기술 이해 → 기준 승인 → S2 호출",
+            [(str(ws), "<사건 작업장>"), (str(pub), "<공개 작업장>"), (str(PKG), "<패키지>"), (str(tmp), "<임시>")])
+    L.h("0-1 패키지 폴더에서 사건 작업장 만들기 — 풀기만 해서는 생기지 않음")
+    L.run("new_matter", [ws, "--matter-id", "M-DEMO-002", "--public-root", pub])
+    tree = sorted(p.relative_to(ws).as_posix() for p in ws.iterdir())
+    L.say("만들어진 맨 위 항목: " + " · ".join(tree))
+    L.h("0-2 기록 넣기와 접수 전 점검 — <채우기> 칸·허용 서비스가 비어 있음")
+    shutil.copy(PKG / "examples/DEMO-MATTER-001/record/originals/DEMO-EV-001.txt", ws / "record/originals/DEMO-EV-001.txt")
+    L.run("workspace_preflight", [ws, "--roles", ws / "config/roles.json"],
+          "→ prompts/02로 코디네이터가 사람에게 물어 matter.json을 채웁니다(접수 단계만 case/ 직접 기록).")
+    m = read_json(ws / "case/matter.json")
+    m.update(jurisdiction="KR(가상 절차)", objective="합성 시범 — 실제 사건 아님",
+             party_roles=[{"party": "가상회사 A", "role": "피청구인"}, {"party": "가상회사 B", "role": "청구인"}],
+             confidential_terms=["지연 닫힘 내부 설정값"])
+    m["policy_profile"].update(allowed_services=["approved-internal-1", "approved-internal-2"], public_services=["public-search-sandbox"])
+    write_json(ws / "case/matter.json", m)
+    (ws / "case/claims.csv").write_text((ws / "case/claims.csv").read_text(encoding="utf-8") +
+                                         "CLAIM-001,v1,DEMO-EV-001#claim-1,proposed,\n", encoding="utf-8")
+    (ws / "case/deadlines.csv").write_text((ws / "case/deadlines.csv").read_text(encoding="utf-8") +
+                                            "DL-001,엔지니어 질문 회신,D0+7,Asia/Seoul,내부 일정 메모(가상),open,\n", encoding="utf-8")
+    L.say("(접수 내용을 채움 — 합성 값: 사건 정보·청구항 1·기한 1건)")
+    L.run("workspace_preflight", [ws, "--roles", ws / "config/roles.json"])
+    L.h("0-3 S1 호출서 — 스냅샷 자동, 승인 필요 없음")
+    L.run("new_task", [ws, "understand"])
+    L.run("contract_check", [ws, "tasks/T-UND-001.json", "--roles", ws / "config/roles.json"])
+    L.run("run_adapter", ["dispatch", ws, "tasks/T-UND-001.json", "--mode", "two-cli", "--roles", ws / "config/roles.json"],
+          "→ tasks/cards/T-UND-001-attempt-001.md 를 작성 워커 창(claude)에 붙여 넣음(prompts/12).")
+    shutil.copy(ws / "tasks/cards/T-UND-001-attempt-001.md", out / "0-handoff-card-understand.md")
+    b = ws / "work/T-UND-001/attempt-001"
+    b.mkdir(parents=True)
+    (b / "understanding.md").write_text("[합성 — 워커 산출물 자리] 구성 5개 이해표\n", encoding="utf-8")
+    shutil.copy(PKG / "examples/DEMO-MATTER-001/case/elements.csv", b / "elements-draft.csv")
+    result_json(ws, "T-UND-001", "attempt-001", "ready_for_review", ["understanding.md", "elements-draft.csv"],
+                [("문단·도면 대응 형식", "pass"), ("원본 시각 확인", "unverified")])
+    r = read_json(b / "result.json")
+    r["input_snapshot"] = "SNAP-T-UND-001-A1"
+    write_json(b / "result.json", r)
+    L.run("run_adapter", ["event", ws, "--event-id", "EV-0001", "--type", "done", "--task", "T-UND-001", "--attempt", "attempt-001"])
+    L.run("result_check", [ws, "tasks/T-UND-001.json"])
+    L.run("new_task", [ws, "understand-check", "--depends", "T-UND-001"], "→ 대조 워커는 다른 모델 계열(CHECKER_B)이 자동 배정됩니다.")
+    L.h("0-4 사람: 초안 반영과 BASIS_APPROVAL → S2 호출 가능")
+    L.run("apply_draft", [ws, "work/T-UND-001/attempt-001/elements-draft.csv", "case/elements.csv", "--actor", "HUMAN-01"],
+          "→ 사람이 분해 초안을 확인한 뒤 사건 데이터에 반영(변경 전 파일은 audit/backup/).")
+    L.run("new_task", [ws, "questions"])
+    L.run("contract_check", [ws, "tasks/T-QST-001.json", "--roles", ws / "config/roles.json"], "→ 기준 승인 전이라 시작하지 않음.")
+    L.run("approval_check", ["record", ws, "--type", "BASIS_APPROVAL", "--decision", "approved", "--actor", "HUMAN-01",
+                             "--artifact", "case/claims.csv", "--artifact", "case/elements.csv", "--snapshot", "SNAP-T-UND-001-A1"])
+    L.run("contract_check", [ws, "tasks/T-QST-001.json", "--roles", ws / "config/roles.json"],
+          "→ 호출서에는 승인 '종류'가 적혀 있고, 시작할 때 유효한 최신 승인을 찾습니다.")
+    L.save(out / "0-setup-log.md")
+
+
 def deid_section(tmp, out):
     L = Log("비식별화 점검 — 배포 전 관문", [(str(tmp), "<임시>"), (str(PKG), "<starter>")])
     L.h("키트(starter) 전체")
@@ -406,6 +467,8 @@ def main(argv=None):
         (tmp / "b").mkdir()
         (tmp / "c").mkdir()
         (tmp / "d").mkdir()
+        (tmp / "s").mkdir()
+        scenario_setup(tmp / "s", out)
         scenario_a(tmp / "a", out)
         scenario_b(tmp / "b", out, PKG / "config" / "orca-help-samples")
         scenario_c(tmp / "c", out)

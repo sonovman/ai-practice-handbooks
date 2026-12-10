@@ -16,7 +16,10 @@ HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 sys.path.insert(0, str(HERE))
 
+import apply_draft  # noqa: E402
 import approval_check as ac  # noqa: E402
+import new_matter  # noqa: E402
+import new_task  # noqa: E402
 import build_upload  # noqa: E402
 import common  # noqa: E402
 import contract_check as cc  # noqa: E402
@@ -474,6 +477,115 @@ class CliTests(unittest.TestCase):
             self.assertEqual(wp.main([str(ws)]), 0)
             self.assertEqual(cc.main([str(ws), "tasks/DEMO-TASK-TR-001.json"]), 1)
         self.assertIn("합계", buf.getvalue())
+
+
+class SetupTests(unittest.TestCase):
+    """new_matter → 기록 넣기 → new_task → 점검 → 반영 → 승인 → 다음 단계 (처음 따라하기 흐름)."""
+
+    def make_ws(self, **kw):
+        root = Path(tempfile.mkdtemp())
+        ws = new_matter.create(root / "cases" / "M-TEST-001", "M-TEST-001", public_root=root / "public", **kw)
+        (ws / "record/originals/DEMO-EV-001.txt").write_text("[합성] 청구항 1 … [0011] …\n", encoding="utf-8")
+        m = read_json(ws / "case/matter.json")
+        m["policy_profile"]["allowed_services"] = ["approved-internal-1", "approved-internal-2"]
+        m["policy_profile"]["public_services"] = ["public-search-sandbox"]
+        write_json(ws / "case/matter.json", m)
+        return root, ws
+
+    def test_creates_installed_workspace(self):
+        root, ws = self.make_ws()
+        for rel in ("AGENTS.md", "CLAUDE.md", ".agents/skills/patent-practice-orchestra/SKILL.md",
+                    ".claude/skills/tribunal-rebuttal/SKILL.md", "tools/new_task.py", "schemas/task.schema.json",
+                    "config/roles.json", "case/issues.csv", "public-transfer/outbox"):
+            self.assertTrue((ws / rel).exists(), rel)
+        self.assertTrue((root / "public/AGENTS.md").is_file())
+        self.assertFalse((ws / "tools/test_tools.py").exists())
+        res = wp.check(ws, ws / "config/roles.json")
+        self.assertNotEqual(worst(res), FAIL, res)
+        self.assertIn("matter.json", kinds(res, WARN))
+
+    def test_refuses_nonempty_and_inside_package(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "x").write_text("x", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            new_matter.create(d, "M-1")
+        with self.assertRaises(SystemExit):
+            new_matter.create(PKG / "dist" / "case-x", "M-1")
+
+    @unittest.skipUnless(shutil.which("git"), "git 없음")
+    def test_refuses_inside_git_repo(self):
+        d = Path(tempfile.mkdtemp())
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        with self.assertRaises(SystemExit):
+            new_matter.create(d / "cases" / "M-1", "M-1")
+
+    def test_local_only_gitignore_installed(self):
+        _, ws = self.make_ws(git="local-only")
+        self.assertIn("record/", (ws / ".gitignore").read_text(encoding="utf-8"))
+        self.assertEqual(read_json(ws / "case/matter.json")["policy_profile"]["git_policy"], "local-only")
+
+    def test_stage_flow_understand_to_questions(self):
+        _, ws = self.make_ws()
+        roles = ws / "config/roles.json"
+        tp, t = new_task.make(ws, "understand")
+        self.assertEqual(t["task_id"], "T-UND-001")
+        res, _ = cc.check(ws, tp, roles)
+        self.assertNotEqual(worst(res), FAIL, res)
+        self.assertTrue(ra.dispatch(ws, tp, "two-cli", roles)[0])
+        base = ws / t["write_scope"][0]
+        base.mkdir(parents=True)
+        (base / "understanding.md").write_text("[합성] 이해표\n", encoding="utf-8")
+        (base / "elements-draft.csv").write_text("element_id,claim_version_ref,text_span,description_ref,figure_ref\nE-01,CLAIM-001@v1,a,[0011],도1\n", encoding="utf-8")
+        write_json(base / "result.json", {"task_id": t["task_id"], "attempt_id": "attempt-001", "input_snapshot": t["input_snapshot"],
+                   "status": "ready_for_review", "checks": [{"check": "형식", "result": "pass"}], "unresolved_items": [], "requested_decisions": [],
+                   "artifacts": [{"path": t["write_scope"][0] + "/" + f, "sha256": sha256_file(base / f)} for f in ("understanding.md", "elements-draft.csv")]})
+        self.assertNotEqual(worst(rc.check(ws, tp)[0]), FAIL)
+        chk, ct = new_task.make(ws, "understand-check", depends="T-UND-001")
+        self.assertNotEqual(ct["assignment"]["agent_profile"], t["assignment"]["agent_profile"])
+        self.assertIn(t["write_scope"][0], ct["read_scope"])
+        apply_draft.apply(ws, t["write_scope"][0] + "/elements-draft.csv", "case/elements.csv", "HUMAN-01")
+        self.assertTrue((ws / "audit/data-changes.jsonl").is_file())
+        qp, qt = new_task.make(ws, "questions")
+        self.assertIn("선행 승인", kinds(cc.check(ws, qp)[0], FAIL))
+        ac.record(ws, "BASIS_APPROVAL", "approved", "HUMAN-01", ["case/claims.csv", "case/elements.csv"], qt["input_snapshot"])
+        self.assertNotEqual(worst(cc.check(ws, qp, roles)[0]), FAIL)
+
+    def test_type_resolves_to_latest_valid_approval(self):
+        _, ws = self.make_ws()
+        ac.record(ws, "BASIS_APPROVAL", "approved", "H", ["case/elements.csv"], "S")
+        p = ws / "case/elements.csv"
+        p.write_text(p.read_text(encoding="utf-8") + "E-01,C@v1,a,b,c\n", encoding="utf-8")
+        ac.record(ws, "BASIS_APPROVAL", "approved", "H", ["case/elements.csv"], "S", supersedes=["APR-BASIS-APPROVAL-001"])
+        aid, a = common.resolve_approval(ws, "BASIS_APPROVAL")
+        self.assertEqual(aid, "APR-BASIS-APPROVAL-002")
+
+    def test_retry_bumps_attempt(self):
+        _, ws = self.make_ws()
+        new_task.make(ws, "understand")
+        _, t = new_task.make(ws, "", retry="T-UND-001")
+        self.assertEqual((t["attempt_id"], t["retry_of"]), ("attempt-002", "attempt-001"))
+
+    def test_presets_need_arguments(self):
+        _, ws = self.make_ws()
+        for st in ("rebuttal", "attack", "research"):
+            with self.assertRaises(SystemExit):
+                new_task.make(ws, st)
+
+    def test_research_task_passes_after_public_release(self):
+        _, ws = self.make_ws()
+        ac.record(ws, "BASIS_APPROVAL", "approved", "H", ["case/elements.csv"], "S")
+        (ws / "public-transfer/outbox/req.md").write_text("자동급수 장치 수위 감지 공개 문헌\n", encoding="utf-8")
+        ac.record(ws, "PUBLIC_SCOPE_RELEASE", "approved", "H", ["public-transfer/outbox/req.md"], "S")
+        tp, t = new_task.make(ws, "research", outbox="public-transfer/outbox/req.md")
+        self.assertTrue(t["external_search"])
+        self.assertNotEqual(worst(cc.check(ws, tp, ws / "config/roles.json")[0]), FAIL)
+
+    def test_apply_draft_guards(self):
+        _, ws = self.make_ws()
+        with self.assertRaises(SystemExit):
+            apply_draft.apply(ws, "record/originals/DEMO-EV-001.txt", "case/elements.csv", "H")
+        with self.assertRaises(SystemExit):
+            apply_draft.apply(ws, "work/x.csv", "record/originals/x.csv", "H")
 
 
 if __name__ == "__main__":

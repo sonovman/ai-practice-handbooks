@@ -159,6 +159,20 @@ def approvals(ws):
     return out
 
 
+def resolve_approval(ws, ref):
+    """승인 ID 또는 승인 종류 → (승인 ID, 기록). 종류면 대체되지 않은 유효한 최신 승인."""
+    allap = approvals(ws)
+    if ref not in APPROVAL_TYPES:
+        return ref, allap.get(ref)
+    superseded = {s for a in allap.values() for s in a.get("supersedes", [])}
+    cands = [(k, a) for k, a in sorted(allap.items())
+             if a.get("approval_type") == ref and k not in superseded]
+    valid = [(k, a) for k, a in cands if approval_state(ws, a)[0] == "valid"]
+    if valid:
+        return valid[-1]
+    return (cands[-1] if cands else (ref, None))
+
+
 def approval_state(ws, a):
     """승인 기록이 지금 파일에 그대로 적용되는가: valid / stale / missing / not_approved / broken."""
     if a.get("_broken"):

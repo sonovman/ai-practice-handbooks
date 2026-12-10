@@ -21,5 +21,10 @@
 11. 판례·조문은 원문 확인 상태가 기록된 것만 인용합니다. `DEMO-CASELAW-*`는 합성 데이터이며 법적 근거로 쓰지 않습니다.
 12. 이 저장소(배포본·예시·시험 데이터·로그)에는 실제 사건 식별정보를 넣지 않습니다. 배포 전 `python tools/deid_scan.py`.
 
-## 도구 순서(요약)
-`workspace_preflight` → `snapshot` → (사람) `approval_check record` → `contract_check` → `run_adapter dispatch` → 워커 → `run_adapter event` → `result_check` → (사람) 승인 → `approval_check status`
+## 이 폴더(패키지)에서 하는 일
+- 시험·시범: `python tools/test_tools.py` · `python tools/run_demo.py --out dist/sample`
+- 사건 작업장 만들기: `python tools/new_matter.py <저장소 밖 새 폴더> --matter-id <ID> [--public-root <공개 조사 루트>]`
+  → 그 폴더에 작업장용 AGENTS.md·스킬(.agents·.claude)·도구가 설치됩니다. 사건 일은 그 폴더에서 합니다.
+
+## 사건 작업장의 도구 순서(요약)
+`workspace_preflight` → `new_task`(스냅샷 자동) → `contract_check` → `run_adapter dispatch` → 워커 → `run_adapter event` → `result_check` → (사람) `apply_draft`·`approval_check record` → 다음 단계 · 바뀌면 `approval_check status --changed`

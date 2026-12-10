@@ -54,7 +54,7 @@ $ python tools/transfer_gate.py export <사건 작업장> public-transfer/outbox
 | 통과 | 반출 승인 | APR-PUBLIC-SCOPE-RELEASE-001 |
 | 통과 | 반출 내용 | 사건 식별어·내부 식별자·내부 기록 겹침 없음 |
 | 미검증 | 조합 노출 | 공개정보끼리의 조합이 사건 전략을 드러내는지는 사람이 검토(도구로 판정 불가) |
-| 통과 | 반출 | 공개 작업 ID PUB-c06546ed 생성 — 사건 ID는 공개 쪽에 남기지 않음(대응표는 사건 작업장 jobs.csv) |
+| 통과 | 반출 | 공개 작업 ID PUB-bf39f8a2 생성 — 사건 ID는 공개 쪽에 남기지 않음(대응표는 사건 작업장 jobs.csv) |
 
 합계: 실패 0 · 주의 0 · 미검증 1 · 통과 3 → 전체 미검증
 (종료코드 0)
@@ -102,7 +102,7 @@ $ python tools/transfer_gate.py export <사건 작업장> public-transfer/outbox
 ## C-5 공개 조사 결과 반입 — 출처 형식, 요약과 원문 확인 구별
 
 ```
-$ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../public-result-v0.csv --job PUB-c06546ed
+$ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../public-result-v0.csv --job PUB-bf39f8a2
 # 공개 조사 반입 점검
 
 | 결과 | 항목 | 설명 |
@@ -114,7 +114,7 @@ $ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../
 (종료코드 1)
 ```
 ```
-$ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../public-result-v1.csv --job PUB-c06546ed
+$ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../public-result-v1.csv --job PUB-bf39f8a2
 # 공개 조사 반입 점검
 
 | 결과 | 항목 | 설명 |
@@ -124,7 +124,7 @@ $ python tools/transfer_gate.py import <사건 작업장> <사건 작업장>/../
 | 미검증 | 3행 | 원문 접근 못 함 — '미개시'가 아니라 '미확인' |
 | 통과 | 4행 | 원문 확인 · 위치 기록 |
 | 주의 | 4행 | 외부 자료 안에 지시문 흔적 — 실행하지 않음, 자료로만 취급 |
-| 통과 | 반입 | derived/public-import/PUB-c06546ed.csv — 원본 아닌 파생자료, 적용 타당성은 별도 검토 |
+| 통과 | 반입 | derived/public-import/PUB-bf39f8a2.csv — 원본 아닌 파생자료, 적용 타당성은 별도 검토 |
 
 합계: 실패 0 · 주의 2 · 미검증 1 · 통과 3 → 전체 주의
 (종료코드 0)

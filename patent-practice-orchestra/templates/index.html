@@ -14,19 +14,27 @@
 <div class="wrap">
   <div class="eyebrow">핸드북 53 · 자료</div>
   <h1>템플릿 내려받기</h1>
-  <p class="lead"><code>starter</code>에는 점(.)으로 시작하는 <code>.agents</code> 폴더가 있어 <a href="../downloads/patent-practice-orchestra-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 모든 예시(DEMO-*)는 합성 자료이며, DEMO-CASELAW-001은 법적 근거로 사용할 수 없습니다.</p>
+  <p class="lead">사용 순서는 <a href="../#s11">본문 11장</a>: 패키지를 풀고 → <code>new_matter.py</code>로 사건 작업장을 만들면(스킬·도구가 함께 설치) → 그 폴더에서 prompts 02부터. <code>starter</code>에는 점(.)으로 시작하는 <code>.agents</code> 폴더가 있어 <a href="../downloads/patent-practice-orchestra-kit.zip" download>전체(ZIP)</a>로 받는 편이 확실합니다. 모든 예시(DEMO-*)는 합성 자료이며, DEMO-CASELAW-001은 법적 근거로 사용할 수 없습니다.</p>
 
-  <h2>바로 붙여 넣는 프롬프트 (starter/prompts)</h2>
+  <h2>단계별 프롬프트 (starter/prompts — 번호 순서대로)</h2>
   <div class="tbl"><table>
-    <thead><tr><th>파일</th><th>용도</th></tr></thead>
+    <thead><tr><th>파일</th><th>누가·언제</th></tr></thead>
     <tbody>
-      <tr><th><a href="starter/prompts/01-코디네이터-시작.md">01-코디네이터-시작.md</a></th><td>시작 점검과 현재 단계·대기 중인 사람 결정 보고</td></tr>
-      <tr><th><a href="starter/prompts/02-모듈-호출서-만들기.md">02-모듈-호출서-만들기.md</a></th><td>쟁점 하나를 전문 모듈에 맡기는 스냅샷·호출서·점검</td></tr>
-      <tr><th><a href="starter/prompts/03-반대편-검토.md">03-반대편-검토.md</a></th><td>원래 초안을 고치지 않는 공격 검토(OBJ-·U- 번호)</td></tr>
-      <tr><th><a href="starter/prompts/04-공개조사-반출-후보.md">04-공개조사-반출-후보.md</a></th><td>공개 조사 요청 후보 쓰기와 반출 점검</td></tr>
-      <tr><th><a href="starter/prompts/05-수동-인계.md">05-수동-인계.md</a></th><td>두 CLI·데스크톱 앱으로 돌리는 순서</td></tr>
-      <tr><th><a href="starter/prompts/06-앱별-지침.md">06-앱별-지침.md</a></th><td>Claude·ChatGPT·Gemini·Copilot 프로젝트·에이전트 지침</td></tr>
-      <tr><th><a href="starter/prompts/07-Antigravity-구축-요청.md">07-Antigravity-구축-요청.md</a></th><td>Antigravity에서 시험·시범·사건 시작 안내</td></tr>
+      <tr><th><a href="starter/prompts/00-패키지-시험.md">00-패키지-시험.md</a></th><td>패키지 폴더 — 시험·시범(처음 한 번)</td></tr>
+      <tr><th><a href="starter/prompts/01-사건-작업장-만들기.md">01-사건-작업장-만들기.md</a></th><td>사람 — new_matter.py 한 줄로 사건 작업장 만들기·설치</td></tr>
+      <tr><th><a href="starter/prompts/02-사건정보-채우기.md">02-사건정보-채우기.md</a></th><td>코디네이터 — 접수: matter.json·기한·증거·청구항, 시작 점검</td></tr>
+      <tr><th><a href="starter/prompts/03-S1-기술이해.md">03-S1-기술이해.md</a></th><td>S1 기술 이해 → BASIS_APPROVAL</td></tr>
+      <tr><th><a href="starter/prompts/04-S2-질문지.md">04-S2-질문지.md</a></th><td>S2 예비 쟁점·질문지 → QUESTION_RELEASE</td></tr>
+      <tr><th><a href="starter/prompts/05-S3-답변반영.md">05-S3-답변반영.md</a></th><td>S3 엔지니어 답변 정리</td></tr>
+      <tr><th><a href="starter/prompts/06-S4-심판모듈.md">06-S4-심판모듈.md</a></th><td>S4 심판 모듈 반박·공격 → POSITION_APPROVAL</td></tr>
+      <tr><th><a href="starter/prompts/07-S5-요지서.md">07-S5-요지서.md</a></th><td>S5 대리인 요지서 → COUNSEL_BRIEF_RELEASE</td></tr>
+      <tr><th><a href="starter/prompts/08-S6-대리인서면-검수.md">08-S6-대리인서면-검수.md</a></th><td>S6 대리인 서면 검수 → REVIEW_REPLY_RELEASE</td></tr>
+      <tr><th><a href="starter/prompts/09-수시-공개조사.md">09-수시-공개조사.md</a></th><td>공개 조사 반출·조사·반입(세 군데)</td></tr>
+      <tr><th><a href="starter/prompts/10-기일-준비.md">10-기일-준비.md</a></th><td>기일 문답·증거인부 → TRIBUNAL_PACKAGE_RELEASE</td></tr>
+      <tr><th><a href="starter/prompts/11-워커-띄우기.md">11-워커-띄우기.md</a></th><td>워커 띄우기 — Orca / 수동 공통</td></tr>
+      <tr><th><a href="starter/prompts/12-워커-카드-받기.md">12-워커-카드-받기.md</a></th><td>워커 창에 붙여 넣는 글</td></tr>
+      <tr><th><a href="starter/prompts/13-앱별-지침.md">13-앱별-지침.md</a></th><td>Claude·ChatGPT·Gemini·Copilot 지침</td></tr>
+      <tr><th><a href="starter/prompts/14-Antigravity-구축-요청.md">14-Antigravity-구축-요청.md</a></th><td>Antigravity에서 사건 작업장 열기</td></tr>
     </tbody>
   </table></div>
 
@@ -62,6 +70,11 @@
       <tr><th><a href="starter/modules/matter/CONTRACT.md">modules/matter/CONTRACT.md</a></th><td>상위 업무 연결</td></tr>
       <tr><th><a href="starter/modules/tribunal/CONTRACT.md">modules/tribunal/CONTRACT.md</a></th><td>심판 모듈 계약</td></tr>
       <tr><th><a href="starter/modules/research/CONTRACT.md">modules/research/CONTRACT.md</a></th><td>조사 모듈 계약</td></tr>
+      <tr><th><a href="starter/tools/new_matter.py">tools/new_matter.py</a></th><td>사건 작업장 생성·설치</td></tr>
+      <tr><th><a href="starter/tools/new_task.py">tools/new_task.py</a></th><td>단계별 호출서·입력 스냅샷</td></tr>
+      <tr><th><a href="starter/tools/apply_draft.py">tools/apply_draft.py</a></th><td>초안을 사건 데이터에 반영(기록)</td></tr>
+      <tr><th><a href="starter/config/workspace-AGENTS.md">config/workspace-AGENTS.md</a></th><td>사건 작업장에 설치되는 규칙</td></tr>
+      <tr><th><a href="starter/config/public-AGENTS.md">config/public-AGENTS.md</a></th><td>공개 조사 작업장 규칙</td></tr>
       <tr><th><a href="starter/tools/workspace_preflight.py">tools/workspace_preflight.py</a></th><td>작업장 시작 점검</td></tr>
       <tr><th><a href="starter/tools/snapshot.py">tools/snapshot.py</a></th><td>입력 스냅샷</td></tr>
       <tr><th><a href="starter/tools/contract_check.py">tools/contract_check.py</a></th><td>호출서 점검·중복 방지 키</td></tr>
@@ -72,7 +85,7 @@
       <tr><th><a href="starter/tools/run_adapter.py">tools/run_adapter.py</a></th><td>Orca 기능 확인·명령안·수동 인계·이벤트</td></tr>
       <tr><th><a href="starter/tools/run_demo.py">tools/run_demo.py</a></th><td>세 시나리오 시범</td></tr>
       <tr><th><a href="starter/tools/build_upload.py">tools/build_upload.py</a></th><td>스킬 업로드 묶음</td></tr>
-      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 53개</td></tr>
+      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 63개</td></tr>
       <tr><th><a href="starter/examples/DEMO-MATTER-001/case/matter.json">examples/DEMO-MATTER-001/case/matter.json</a></th><td>합성 사건 작업장(구조 견본)</td></tr>
     </tbody>
   </table></div>
@@ -82,6 +95,8 @@
     <thead><tr><th>파일</th><th>내용</th></tr></thead>
     <tbody>
       <tr><th><a href="sample/00-README.md">00-README.md</a></th><td>시범 안내 — 무엇이 실제 출력이고 무엇이 합성 입력인지</td></tr>
+      <tr><th><a href="sample/0-setup-log.md">0-setup-log.md</a></th><td>시나리오 0 — 사건 작업장 만들기·접수·S1·기준 승인·S2 호출</td></tr>
+      <tr><th><a href="sample/0-handoff-card-understand.md">0-handoff-card-understand.md</a></th><td>S1 작성 워커 인계 카드</td></tr>
       <tr><th><a href="sample/A-scenario-log.md">A-scenario-log.md</a></th><td>시나리오 A 기록</td></tr>
       <tr><th><a href="sample/B-scenario-log.md">B-scenario-log.md</a></th><td>시나리오 B 기록</td></tr>
       <tr><th><a href="sample/B-handoff-card.md">B-handoff-card.md</a></th><td>인계 카드</td></tr>

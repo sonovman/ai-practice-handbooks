@@ -3,6 +3,7 @@
 업무 계층은 개념만 부릅니다: probe_capabilities · create_run · register_task · dispatch_task · receive_events · send_followup · collect_result · mirror_gate · cancel_task · resume_task.
 
 ## Orca
+0. 사건 작업장을 Orca에 **폴더로** 등록하고(Git 없음: `orca repo add --path <작업장> --kind folder`), 저장소 옆 `+`(새 작업 트리)를 누르지 않습니다. orca 명령은 Orca 안의 터미널에서 칩니다.
 1. 설치본 안내를 파일로 받기: `orca skills get orchestration --full > work/orca-help.txt`
 2. 기능 확인: `python tools/run_adapter.py probe work/orca-help.txt --out work/orca-caps.json`
    - task-then-worker: `task-create --spec` 뒤 `worker-start --task` (2026. 12. 10. orca.dev 공식 문서 형식)

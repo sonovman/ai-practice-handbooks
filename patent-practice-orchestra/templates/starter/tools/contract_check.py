@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (FAIL, PASS, UNVERIFIED, WARN, approval_state, approvals, inside, load_schema,
+from common import (FAIL, PASS, UNVERIFIED, WARN, approval_state, inside, load_schema, resolve_approval,
                     read_csv, read_json, report, sha256_file, task_file, utf8, validate, worst)
 
 NEEDS = {  # 모듈·프로필별로 반드시 앞서 있어야 할 승인 종류
@@ -76,12 +76,11 @@ def check(ws, task_path, roles_path=None):
     else:
         res.append((PASS, "입력 스냅샷", "기록된 해시와 같음"))
     # 승인
-    allap = approvals(ws)
     have_types = set()
-    for aid in t["requires_approvals"]:
-        a = allap.get(aid)
+    for ref in t["requires_approvals"]:
+        aid, a = resolve_approval(ws, ref)
         if not a:
-            res.append((FAIL, "선행 승인", "{} 없음 — 사람 결정 전에는 시작하지 않음".format(aid)))
+            res.append((FAIL, "선행 승인", "{} 없음 — 사람 결정 전에는 시작하지 않음".format(ref)))
             continue
         st, why = approval_state(ws, a)
         if st == "valid":

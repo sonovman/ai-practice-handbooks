@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>특허 실무 통합 오케스트라 — 사건 관리·심판 반박·선행조사를 작업 계약과 승인으로 잇기</title>
-<meta name="description" content="patent-matter-orchestra(사건 관리)·tribunal-rebuttal(심판 반박)·patent-orchestra(선행조사·대응표)·Orca(실행)를 네 계층으로 나누고, 작업 계약·공통 사건 데이터·의미 기반 승인으로 잇는 설계와 최소 구현. 도구 9종과 시험 53개, 합성 사건 DEMO-MATTER-001 세 시나리오 시범.">
+<meta name="description" content="patent-matter-orchestra(사건 관리)·tribunal-rebuttal(심판 반박)·patent-orchestra(선행조사·대응표)·Orca(실행)를 네 계층으로 나누고, 작업 계약·공통 사건 데이터·의미 기반 승인으로 잇는 설계와 최소 구현. 설치부터 단계별 프롬프트까지 처음 따라하기, 도구 12종과 시험 63개, 합성 사건 DEMO-MATTER-001 설치·세 시나리오 시범.">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
       <li><a href="#s8">8. 의미 기반 승인</a></li>
       <li><a href="#s9">9. 기밀자료와 공개 조사</a></li>
       <li><a href="#s10">10. Orca·수동 실행 어댑터</a></li>
-      <li><a href="#s11">11. 키트 따라 하기</a></li>
+      <li><a href="#s11">11. 설치부터 사용까지</a></li>
       <li><a href="#s12">12. 세 시나리오 시범</a></li>
       <li><a href="#s13">13. 앱·Antigravity에서</a></li>
       <li><a href="#s14">14. 검증 항목과 인수 기준</a></li>
@@ -48,17 +48,17 @@
   <p class="lead">특허 분쟁 사내 대응(<a href="../patent-matter-orchestra/">48편</a>), Orca 특허분석 오케스트라(<a href="../orca-agents/">38편</a>), 그리고 작성자가 실제 심판 대응에 쓰던 비공개 반박 키트. 셋 다 쓸 만하지만 따로 놀았습니다. 관문 번호(G1~G4)는 키트마다 뜻이 다르고, 진행 판정은 “파일이 있나”였으며, 사건 폴더가 상위 저장소 안에 들어가도 알아채지 못했습니다. 이 편은 세 키트를 <strong>한 폴더로 합치지 않고</strong>, 상위 업무가 전문 모듈을 <strong>작업 계약</strong>으로 부르고, 결과를 <strong>공통 사건 데이터</strong>와 <strong>의미 기반 승인</strong>에 묶는 통합 패키지 <code>patent-practice-orchestra</code>를 설계하고 최소 구현까지 만듭니다.</p>
   <div class="meta">
     <b>독자</b><span>심사·심판·소송을 AI 에이전트와 함께 대응하는 사내 변리사·사내 변호사, 48편·38편 키트를 이미 쓰는 분, 특허 업무용 에이전트 체계를 설계하는 담당자</span>
-    <b>분량</b><span>읽기 약 35분 · 시범 실행 약 5분 · 템플릿(스킬 2개 · 규칙 2개 · 정책 3종 · 스키마 4종 · 도구 9종과 시험 53개 · 프롬프트 7종 · 합성 사건 1건 · 세 시나리오 시범 기록)</span>
-    <b>판</b><span>1.0 · 2026. 12. 10.</span>
+    <b>분량</b><span>읽기 약 40분 · 설치 약 15분 · 템플릿(스킬 2개 · 규칙 2개 · 정책 3종 · 스키마 4종 · 도구 12종과 시험 63개 · 단계별 프롬프트 15종 · 합성 사건 1건 · 설치와 세 시나리오 시범 기록)</span>
+    <b>판</b><span>1.1 · 2026. 12. 10. (1.0 같은 날 — 1.1에서 11장 처음 따라하기와 설치 도구 3종 추가)</span>
   </div>
 
   <section id="s0">
     <div class="key">
       <div class="eyebrow">한 줄 결론</div>
       <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">상위 업무가 사건 상태·사람 승인·최종 책임을 쥐고, 심판·조사 모듈은 “이 쟁점, 이 입력, 여기에만 써라”라는 작업 계약으로 불려 와서 근거·반대 의견·미확인 사항을 반환만 하게 하세요. 채택은 사람이 의미별 승인으로 하고, 입력이 바뀌면 그 승인이 기대던 산출물을 도구가 찾아 다시 열게 합니다.</p>
-      <p style="opacity:.75;font-size:15px">Orca는 실행 수단일 뿐 판단·승인 권한이 없습니다. Orca가 없어도 같은 계약과 인계 카드로 두 CLI·데스크톱 앱·한 에이전트 순차 작업으로 돌릴 수 있고, 그 경우 “자동 상태 수신 없음”이라고 기록합니다. 실행이 성공했다는 사실과 업무 검증을 마쳤다는 사실은 다른 값입니다.</p>
+      <p style="opacity:.75;font-size:15px">처음이면 <a href="#s11">11장</a>부터: 패키지를 풀고 → <code>new_matter.py</code>로 사건 작업장을 만들면 스킬·도구가 함께 설치되고 → 그 폴더에서 코디네이터에게 <code>prompts/02</code>부터 차례로 붙여 넣습니다. Orca는 실행 수단일 뿐 판단·승인 권한이 없습니다. Orca가 없어도 같은 계약과 인계 카드로 두 CLI·데스크톱 앱·한 에이전트 순차 작업으로 돌릴 수 있고, 그 경우 “자동 상태 수신 없음”이라고 기록합니다. 실행이 성공했다는 사실과 업무 검증을 마쳤다는 사실은 다른 값입니다.</p>
     </div>
-    <div class="note"><b>무엇을 확인했나</b> — 출발점은 작성자의 통합 설계서(이 편의 원고)입니다. 공개 자료(48편·38편의 웹 페이지·배포 ZIP·키트 파일)는 2026. 12. 10. 작성자 PC의 저장소 클론에서 직접 다시 읽고 시험 함수 수, <code>.gitignore</code> 활성 여부, 시작 점검의 Git 검사 범위, 진행 판정 방식, 스킬 사본 일치 여부를 대조했습니다. Orca 오케스트레이션 명령은 같은 날 <a href="https://orca.dev/docs/cli/orchestration">orca.dev 공식 문서</a>로 확인했습니다. <b>비공개 심판 키트는 이번에 직접 열람하지 않았고</b>, 그 키트에 관한 내용은 설계서의 조사 결과를 따르되 구조와 규칙만 일반화했습니다. 패키지 도구 9종은 시험 53개를 통과했고, <a href="templates/sample/">시범 기록</a>은 도구가 실제로 출력한 그대로입니다. Orca와 데스크톱 앱은 작성 환경(리눅스 서버)에서 실행하지 못했습니다. 유튜브 링크는 제공되지 않았습니다.</div>
+    <div class="note"><b>무엇을 확인했나</b> — 출발점은 작성자의 통합 설계서(이 편의 원고)입니다. 공개 자료(48편·38편의 웹 페이지·배포 ZIP·키트 파일)는 2026. 12. 10. 작성자 PC의 저장소 클론에서 직접 다시 읽고 시험 함수 수, <code>.gitignore</code> 활성 여부, 시작 점검의 Git 검사 범위, 진행 판정 방식, 스킬 사본 일치 여부를 대조했습니다. Orca 오케스트레이션 명령은 같은 날 <a href="https://orca.dev/docs/cli/orchestration">orca.dev 공식 문서</a>로 확인했습니다. <b>비공개 심판 키트는 이번에 직접 열람하지 않았고</b>, 그 키트에 관한 내용은 설계서의 조사 결과를 따르되 구조와 규칙만 일반화했습니다. 패키지 도구 12종은 시험 63개를 통과했고, <a href="templates/sample/">시범 기록</a>은 도구가 실제로 출력한 그대로입니다. Orca와 데스크톱 앱은 작성 환경(리눅스 서버)에서 실행하지 못했습니다. 유튜브 링크는 제공되지 않았습니다. <b>1.1판</b>은 “풀고 나서 어떻게 만들고 설치하고 쓰는가”라는 질문에 답하려고 사건 작업장 생성·설치 도구, 단계별 호출서 도구, 초안 반영 도구와 단계 번호를 붙인 프롬프트를 더하고 <a href="#s11">11장</a>을 처음 따라하기로 새로 썼습니다.</div>
     <div class="note"><b>합성 예시 안내</b> — 이 편의 사건(DEMO-MATTER-001, 가상의 특허 권리범위확인심판), 당사자(가상회사 A·B), 대리인(가상 대리인 조직 C), 제품(가상 자동급수장치 DEMO-P01), 특허(DEMO-PATENT-001), 관련 사건(DEMO-RELATED-001), 구성요소 E-01~E-05, 쟁점 I-001~I-004, 질문 Q-, 증거 DEMO-EV-, 일정 D0·D0+7일·D0+14일·D0+30일은 모두 구조를 설명하려고 만든 합성 자료입니다. DEMO-CASELAW-001은 판례 확인 절차를 보이기 위한 시험 ID이며 <b>법적 근거로 사용할 수 없습니다.</b> 이 편은 일반 안내이며 개별 사건의 법률 의견이 아닙니다.</div>
   </section>
 
@@ -92,6 +92,7 @@
     <div class="note"><b>⑤ Orca 명령을 지침에 고정 → 설치본 기능을 확인하고 명령안만 만드는 어댑터</b> — 예전 키트 문서의 <code>worker-start --spec-file</code>과 <code>reply</code>는 2026. 12. 10. 공식 문서에 없고, 공식 문서는 <code>task-create --spec</code> 뒤 <code>worker-start --task</code>를 씁니다. 어댑터는 설치본 안내 출력에서 찾은 명령만으로 명령안을 만들고, 찾지 못하면 추측하지 않고 수동 모드로 돌립니다. 명령을 직접 실행하지도 않습니다.</div>
     <div class="note"><b>⑥ 같은 폴더에 다시 쓰기 → 작업·시도별 폴더와 중복 실행 방지 키</b> — 재실행은 <code>work/&lt;작업&gt;/&lt;시도&gt;/</code>에 새로 쓰고, 이전 결과는 미채택으로 남깁니다. 같은 입력의 실행이 진행 중이거나 시작 여부가 불명하면 새 워커를 띄우지 않습니다.</div>
     <div class="note"><b>⑦ 검색어만 조심 → 승인된 바이트만 반출, 걸린 내용은 다시 적지 않기</b> — 반출 후보 파일의 해시를 승인에 묶어, 승인 뒤 한 단어라도 넓히면 반출이 막힙니다. 점검 보고에는 몇째 줄에 어떤 유형이 걸렸는지만 적고 문구를 되풀이하지 않습니다. 공개정보끼리의 조합 노출은 도구로 판정할 수 없어 사람 검토 항목으로 남겼습니다.</div>
+    <div class="note"><b>⑨ 풀면 바로 쓸 수 있다고 본 1.0 → 작업장을 만들어 주는 도구와 단계 번호 프롬프트(1.1)</b> — 1.0판은 “예시 폴더 구조를 복사해 채우라”고만 해서, 무엇을 어디에 만들고 스킬을 어떻게 깔고 Orca에서 무엇을 누르는지 따라가기 어려웠습니다. <code>new_matter.py</code>가 저장소 밖에 사건 작업장을 만들면서 Claude Code·Codex·Antigravity가 읽는 위치에 스킬과 규칙을 설치하고, <code>new_task.py</code>가 단계 이름만으로 호출서와 입력 스냅샷을 만들며, 프롬프트는 단계 순서대로 00~14 번호를 붙였습니다. 호출서에는 승인 ID 대신 승인 종류를 적고 시작할 때 유효한 최신 승인을 찾게 바꿔, 재승인 뒤 호출서를 고칠 필요가 없게 했습니다.</div>
     <div class="note"><b>⑧ 설계서의 시나리오 점검(문서상) → 도구로 돌린 세 시나리오</b> — 설계서는 세 시나리오를 문서로 연결해 보았습니다. 이 편은 합성 사건으로 정상 흐름과 자료 누락·승인 보류·기준 청구항 변경을 실제 도구로 돌려 출력 그대로 실었습니다. 다만 ‘사람’의 결정과 ‘AI 워커’의 산출물은 시범 스크립트가 만든 합성 입력입니다.</div>
   </section>
 
@@ -415,55 +416,179 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
 
   <!-- 11 -->
   <section id="s11">
-    <h2><span class="no">11</span>키트 따라 하기</h2>
-    <p>파이썬 3.9 이상만 있으면 됩니다(추가 설치 없음). <a href="downloads/patent-practice-orchestra-kit.zip" download>키트 ZIP</a>을 풀고 <code>starter</code> 폴더에서 명령을 칩니다. 파이썬이 처음이면 <a href="../antigravity-handson/">43편</a>의 설치 안내를 먼저 보세요.</p>
+    <h2><span class="no">11</span>설치부터 사용까지 — 처음 따라하기</h2>
+    <p>1.0판의 이 장은 명령만 나열해서 “풀고 나서 무엇을 어디에 만들고, 스킬은 어떻게 깔고, Orca에서는 무엇을 누르는지”가 보이지 않았습니다. 1.1판은 사건 작업장을 만들어 주는 도구(<code>new_matter.py</code>), 단계별 호출서를 만들어 주는 도구(<code>new_task.py</code>), 초안을 사건 데이터에 반영하는 도구(<code>apply_draft.py</code>)와 단계 순서대로 번호를 붙인 프롬프트 15종을 더했습니다. 아래 순서를 그대로 따라 하면 됩니다. 경로는 예시입니다.</p>
+
+    <div class="grid2">
+      <div class="box"><span class="tag">자주 묻는 것 ①</span><h4>ZIP을 풀면 워크트리 폴더가 생기나요?</h4><p>아니요. ZIP에는 <code>starter</code>(패키지: 도구·스킬·규칙·합성 예시)와 <code>sample</code>(시범 기록)만 있습니다. Git 워크트리는 Orca에서 저장소 옆 <b>+</b>를 누르거나 <code>git worktree add</code>를 할 때 생기는 것이고, 이 패키지는 사건 작업에 워크트리를 쓰지 않습니다. 모든 워커가 사건 폴더 하나에서 일하고 쓰는 곳만 <code>work/&lt;작업&gt;/&lt;시도&gt;/</code>로 나눕니다.</p></div>
+      <div class="box"><span class="tag">자주 묻는 것 ②</span><h4>그럼 폴더를 만들고 복사하나요?</h4><p>손으로 복사하지 않습니다. 패키지 폴더에서 <code>new_matter.py</code> 한 줄을 치면 저장소 밖에 사건 작업장이 생기고, 그 안에 작업장용 규칙(AGENTS.md)·스킬(<code>.agents/skills</code>·<code>.claude/skills</code>)·도구·스키마·프롬프트가 설치됩니다. <code>examples/DEMO-MATTER-001</code>은 연습용 견본이라 그대로 쓰면 시작 점검이 막습니다.</p></div>
+    </div>
+
+    <div class="code">
+      <div class="head"><span>내 PC에 생기는 세 폴더</span><button class="copy">복사</button></div>
+<pre><code>D:\AI-Kits\patent-practice-orchestra\   ← ① 패키지(ZIP의 starter). 시험·시범·사건 작업장 만들기만. 사건 자료 금지
+D:\Work\ip-cases\M-2027-001\              ← ② 사건 작업장(new_matter.py가 만들고 설치). 사건 일은 전부 여기서
+    AGENTS.md · CLAUDE.md · .agents\ · .claude\skills\ · tools\ · prompts\ · case\ · record\ · work\ · approvals\ …
+D:\Work\ip-public\                         ← ③ 공개 조사 작업장 루트(사건 ID 없음). 반출 승인된 요청서만 들어옴
+    AGENTS.md · PUB-xxxxxxxx\ (input · sources · work · result)</code></pre>
+    </div>
+    <p>세 폴더 모두 OneDrive·Synology 같은 동기화 폴더, 홈 폴더 바로 아래, Git 저장소(이 핸드북 저장소 포함) 안을 피합니다. 사건 작업장은 원격 저장소 없이 씁니다.</p>
+
+    <h3>1단계 — 준비물 (한 번만)</h3>
     <ol class="steps">
-      <li><b>시험</b><code>python tools/test_tools.py</code> — 53개가 OK로 끝나면 준비 완료.</li>
-      <li><b>시범</b><code>python tools/run_demo.py --out dist/sample</code> — 합성 사건을 임시 폴더로 복사해 세 시나리오를 돌리고 기록을 씁니다. 키트 안의 예시는 바뀌지 않습니다.</li>
-      <li><b>실제 사건 작업장 만들기</b>템플릿 저장소 <b>밖</b>(동기화 폴더·홈 바로 아래·공개 저장소가 아닌 곳)에 새 폴더를 만들고 <code>examples/DEMO-MATTER-001</code>의 폴더 구조만 복사합니다. 합성 파일은 지우고 <code>case/matter.json</code>(정책 포함)과 <code>config/roles.json</code>을 새로 채웁니다.</li>
-      <li><b>시작 점검</b><code>python tools/workspace_preflight.py &lt;작업장&gt; --roles &lt;작업장&gt;/config/roles.json</code></li>
-      <li><b>기준 확정</b><code>python tools/snapshot.py &lt;작업장&gt; --id S-001 case/claims.csv case/elements.csv …</code> → 사람이 <code>python tools/approval_check.py record &lt;작업장&gt; --type BASIS_APPROVAL --decision approved --actor &lt;사람 ID&gt; --artifact case/claims.csv --artifact case/elements.csv --snapshot S-001</code></li>
-      <li><b>모듈 호출</b>호출서(tasks/*.json)를 쓰고 <code>python tools/contract_check.py &lt;작업장&gt; tasks/&lt;작업&gt;.json --roles &lt;작업장&gt;/config/roles.json</code> → <code>python tools/run_adapter.py dispatch … --mode two-cli</code></li>
-      <li><b>반환 점검</b><code>python tools/run_adapter.py event … --type done</code> → <code>python tools/result_check.py &lt;작업장&gt; tasks/&lt;작업&gt;.json [--review … --summary …]</code></li>
-      <li><b>결정과 영향</b>사람이 POSITION_APPROVAL 등을 기록 → 기준이 바뀌면 <code>python tools/approval_check.py status &lt;작업장&gt; --changed &lt;ID&gt;</code></li>
+      <li><b>파이썬 3.9 이상</b><code>python --version</code>. 처음이면 <a href="../antigravity-handson/">43편</a>의 설치 안내. 키트 도구는 표준 라이브러리만 써서 추가 설치가 없습니다.</li>
+      <li><b>CLI 에이전트</b>작성용 Claude Code, 대조·공격용 Codex. 이미 있으면 건너뜁니다(<a href="../patent-matter-orchestra/#s5">48편 5장</a>). 각 CLI를 켜고 <code>/status</code>로 <strong>회사 업무용 계정</strong>인지 확인합니다. 어느 계정으로 로그인했는지가 곧 사건 기록이 어느 계정으로 가는지를 정합니다.</li>
+      <li><b>(선택) Orca</b>워커를 자동으로 띄우려면 설치합니다(<a href="../orca-agents/">38편</a>, <a href="../patent-matter-orchestra/#s9o">48편 9장</a>). 없어도 됩니다 — 7단계.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>PowerShell — CLI 설치·확인 (없을 때만)</span><button class="copy">복사</button></div>
+<pre><code>npm install -g @anthropic-ai/claude-code
+npm install -g @openai/codex
+claude --version
+codex --version
+python --version</code></pre>
+</div>
+
+    <h3>2단계 — 패키지 풀고 시험하기 (한 번만)</h3>
+    <ol class="steps">
+      <li><b>풀기</b><a href="downloads/patent-practice-orchestra-kit.zip" download>키트 ZIP</a>을 받아 풀고, 안의 <code>starter</code> 폴더를 <code>D:\AI-Kits\patent-practice-orchestra</code>로 옮깁니다(이름은 자유).</li>
+      <li><b>시험·시범</b>그 폴더에서 아래를 칩니다. 시험 63개가 OK, 시범 기록이 <code>dist\sample</code>에 생기면 준비 끝. 에이전트에게 맡기려면 <a href="templates/starter/prompts/00-패키지-시험.md">prompts/00</a>.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>PowerShell — 패키지 폴더에서</span><button class="copy">복사</button></div>
+<pre><code>cd D:\AI-Kits\patent-practice-orchestra
+python tools\test_tools.py
+python tools\run_demo.py --out dist\sample</code></pre>
+</div>
+
+    <h3>3단계 — 사건 작업장 만들기 (사건마다)</h3>
+<div class="code">
+  <div class="head"><span>PowerShell — 패키지 폴더에서 한 줄</span><button class="copy">복사</button></div>
+<pre><code>python tools\new_matter.py D:\Work\ip-cases\M-2027-001 --matter-id M-2027-001 --procedure scope_confirmation_trial --public-root D:\Work\ip-public
+# --procedure : examination · scope_confirmation_trial · invalidation_trial · infringement_litigation · appeal · other
+# 저장소 안·비어 있지 않은 폴더·패키지 폴더 안이면 만들지 않고 멈춥니다.</code></pre>
+</div>
+    <ol class="steps">
+      <li><b>기록 넣기</b>원본(공보·심판 서면·시험 기록·대리인 서면)은 <code>record\originals\</code>, 사내 메모는 <code>record\internal\</code>(반출 금지)에 복사합니다. 원본은 이후 아무도 고치지 않습니다.</li>
+      <li><b>역할과 서비스 맞추기</b><code>config\roles.json</code>의 프로필(WRITER_A=claude, CHECKER_B=codex, RESEARCH_P=공개 조사용)과 서비스 이름을 회사가 허용한 것으로 고칩니다. 같은 이름을 다음 단계에서 <code>case\matter.json</code>의 <code>allowed_services</code>·<code>public_services</code>에 적습니다.</li>
+      <li><b>접수</b>사건 작업장에서 Claude Code를 켜고(<code>cd D:\Work\ip-cases\M-2027-001</code> → <code>claude</code>, 또는 4~6단계의 Orca 코디네이터) <a href="templates/starter/prompts/02-사건정보-채우기.md">prompts/02</a>를 붙여 넣습니다. 코디네이터가 <code>&lt;채우기&gt;</code> 칸·기한과 그 출처·증거 목록·기준 청구항을 묻고 채운 뒤 시작 점검이 실패 0이 될 때까지 안내합니다.</li>
+    </ol>
+
+    <h3>4단계 — 모델별 스킬 설치</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>도구</th><th>스킬이 들어가는 곳과 할 일</th></tr></thead>
+      <tbody>
+        <tr><th>Claude Code</th><td><b>할 일 없음.</b> new_matter.py가 사건 작업장의 <code>.claude/skills/</code>에 두 스킬(patent-practice-orchestra · tribunal-rebuttal)을 넣고, 규칙은 <code>CLAUDE.md</code>가 <code>@AGENTS.md</code>로 불러옵니다. 작업장에서 <code>claude</code>를 켜고 “쓸 수 있는 스킬을 알려 줘”로 확인.</td></tr>
+        <tr><th>Codex</th><td><b>할 일 없음.</b> <code>AGENTS.md</code>와 <code>.agents/skills/</code>를 읽습니다. 같은 방식으로 확인.</td></tr>
+        <tr><th>Google Antigravity</th><td><b>할 일 없음.</b> <code>AGENTS.md</code>·<code>.agents/rules/</code>(model_decision 규칙 2개)·<code>.agents/skills/</code>를 읽습니다. 사건 작업장 폴더를 열고 <a href="templates/starter/prompts/14-Antigravity-구축-요청.md">prompts/14</a>.</td></tr>
+        <tr><th>Orca</th><td>Orca 자체 스킬(orca-cli · orchestration)을 각 CLI에 설치 — 5단계의 Orca 터미널 명령.</td></tr>
+        <tr><th>Claude · ChatGPT · Gemini · Copilot 앱</th><td>업로드 묶음을 각 앱의 스킬 화면에 올립니다(<a href="#s13">13장</a>). 앱은 사건 작업장 파일을 직접 보지 못하므로 인계 카드로 씁니다.</td></tr>
+      </tbody>
+    </table></div>
+    <p>스킬은 사건 작업장마다 설치되므로 사건별로 판이 고정됩니다. 패키지를 새 판으로 바꿔도 진행 중인 사건의 <code>tools\</code>·<code>.agents\</code>·<code>.claude\</code>는 그대로이며, 바꾸려면 사건 책임자가 판단해 복사합니다. 위치 규칙(Claude Code는 <code>.claude/skills</code>, Codex는 <code>AGENTS.md</code>와 <code>.agents/skills</code>)은 48편에서 2026. 12. 3. 공식 문서로 확인한 것입니다.</p>
+
+    <h3>5단계 — Orca에서 프로젝트 등록하고 코디네이터 켜기</h3>
+    <ol class="steps">
+      <li><b>오케스트레이션 켜기</b>Orca <strong>Settings → Experimental</strong>에서 오케스트레이션을 켭니다(실험 기능).</li>
+      <li><b>연결 확인</b>Orca 안에서 터미널(PowerShell)을 열고 <code>orca status --json</code>. orca 명령은 Orca가 관리하는 터미널에서만 잡히는 경우가 있어 바깥 PowerShell 창에서는 “찾을 수 없음”이 나올 수 있습니다. 4단계의 Orca 스킬도 여기서 확인합니다.</li>
+      <li><b>사건 작업장을 폴더로 등록</b>Git을 쓰지 않는 기본값이므로 폴더로 등록합니다: <code>orca repo add --path D:\Work\ip-cases\M-2027-001 --kind folder</code>. 공개 조사 루트 <code>D:\Work\ip-public</code>도 따로 등록합니다. 회사가 로컬 Git을 요구하면 작업장을 <code>--git local-only</code>로 만들고 <code>git init</code>(원격 연결 금지) 뒤 사이드바 <strong>Add Repo</strong>로 등록할 수 있습니다.</li>
+      <li><b>+를 누르지 않기</b>저장소 이름 옆 <strong>+</strong>는 새 작업 트리를 만드는 버튼입니다. 등록한 원래 폴더의 작업 공간에서 터미널을 열고, 에이전트 선택 상자에서 <strong>Claude Code</strong>를 고릅니다. 이 터미널이 <strong>코디네이터</strong>입니다.</li>
+      <li><b>첫 프롬프트</b>접수를 아직 안 했으면 <a href="templates/starter/prompts/02-사건정보-채우기.md">prompts/02</a>, 했으면 <a href="templates/starter/prompts/03-S1-기술이해.md">prompts/03</a>. 코디네이터는 워커를 <a href="templates/starter/prompts/11-워커-띄우기.md">prompts/11</a>의 Orca 방법으로 띄웁니다: 설치본 안내를 읽어 기능 확인(<code>run_adapter.py probe</code>) → 명령안(<code>plan</code>) → <code>task-create --spec …</code> → <code>worker-start --task … --worktree current --agent claude|codex</code>.</li>
+      <li><b>사람이 할 일</b>워커의 권한 확인 창은 사람이 직접 허락·거절합니다(웹 검색·업로드·<code>git push</code>·<code>record/</code>·<code>case/</code>·<code>approvals/</code> 수정은 거절). 코디네이터가 멈추고 보고하면, <strong>같은 폴더의 별도 PowerShell 창</strong>에서 반영(<code>apply_draft.py</code>)과 승인(<code>approval_check.py record</code>)을 직접 칩니다. Orca 화면의 관문(gate)을 써도 기준 기록은 <code>approvals\</code>입니다.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>Orca 안 터미널 — 한 번만</span><button class="copy">복사</button></div>
+<pre><code>orca status --json
+orca skills list
+orca skills install --skill orca-cli --skill orchestration --agent claude,codex
+orca repo add --path D:\Work\ip-cases\M-2027-001 --kind folder
+orca repo add --path D:\Work\ip-public --kind folder</code></pre>
+</div>
+
+    <h3>6단계 — 단계별 프롬프트와 명령</h3>
+    <p>코디네이터 창에 붙여 넣는 프롬프트는 <code>prompts\</code>의 번호 순서와 같습니다. 각 프롬프트 안에 코디네이터가 칠 명령과 사람이 칠 명령이 나뉘어 적혀 있습니다. <b>다음 단계 호출서는 앞 단계의 반영·승인을 마친 뒤에 만듭니다</b> — 먼저 만들면 입력 스냅샷이 반영 전 파일을 잡아 “입력 변경됨”으로 막힙니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>프롬프트(코디네이터)</th><th>코디네이터가 만드는 호출서</th><th>사람이 칠 명령 · 승인</th></tr></thead>
+      <tbody>
+        <tr><th>접수</th><td><a href="templates/starter/prompts/02-사건정보-채우기.md">02</a></td><td>—(case/ 직접 기록은 이 단계만)</td><td>시작 점검 실패 0 확인</td></tr>
+        <tr><th>S1 기술 이해</th><td><a href="templates/starter/prompts/03-S1-기술이해.md">03</a></td><td><code>new_task.py . understand</code> → <code>understand-check --depends T-UND-001</code></td><td><code>apply_draft.py</code>로 elements 반영 → <b>BASIS_APPROVAL</b></td></tr>
+        <tr><th>S2 질문지</th><td><a href="templates/starter/prompts/04-S2-질문지.md">04</a></td><td><code>questions</code></td><td>questions·issues 반영 → <b>QUESTION_RELEASE</b> → 사람이 발송</td></tr>
+        <tr><th>S3 답변 반영</th><td><a href="templates/starter/prompts/05-S3-답변반영.md">05</a></td><td><code>answers</code></td><td>답변을 case/answers.csv에 넣고 시작 · facts 반영</td></tr>
+        <tr><th>S4 심판 모듈</th><td><a href="templates/starter/prompts/06-S4-심판모듈.md">06</a></td><td><code>rebuttal --issue I-002</code> → <code>attack --depends …</code></td><td><b>POSITION_APPROVAL</b>(주위적·예비적·보류)</td></tr>
+        <tr><th>S5 요지서</th><td><a href="templates/starter/prompts/07-S5-요지서.md">07</a></td><td><code>brief</code> → <code>brief-attack --depends …</code></td><td><b>COUNSEL_BRIEF_RELEASE</b> → 사람이 전달</td></tr>
+        <tr><th>S6 대리인 서면 검수</th><td><a href="templates/starter/prompts/08-S6-대리인서면-검수.md">08</a></td><td><code>counsel-review</code> → <code>counsel-check --depends …</code></td><td><b>REVIEW_REPLY_RELEASE</b> → 사람이 회신</td></tr>
+        <tr><th>수시 공개조사</th><td><a href="templates/starter/prompts/09-수시-공개조사.md">09</a>(세 군데로 나눔)</td><td>outbox 요청서 → (공개 작업장) → <code>research</code>·import</td><td><b>PUBLIC_SCOPE_RELEASE</b> → export · 나중에 <b>ANALYSIS_REPORT_RELEASE</b></td></tr>
+        <tr><th>기일 준비</th><td><a href="templates/starter/prompts/10-기일-준비.md">10</a></td><td><code>hearing</code></td><td><b>TRIBUNAL_PACKAGE_RELEASE</b> → 제출은 사람</td></tr>
+        <tr><th>공통</th><td><a href="templates/starter/prompts/11-워커-띄우기.md">11</a> · <a href="templates/starter/prompts/12-워커-카드-받기.md">12</a></td><td>워커 띄우기(Orca / 수동) · 워커 창에 붙여 넣는 글</td><td>다시 하려면 <code>new_task.py . --retry &lt;작업 ID&gt;</code></td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>S1을 예로 — 코디네이터와 사람이 실제로 치는 것(시범 0 기록과 같은 순서)</span><button class="copy">복사</button></div>
+<pre><code># 코디네이터(prompts/03을 받으면)
+python tools\new_task.py . understand                         # → tasks\T-UND-001.json, 입력 스냅샷 자동
+python tools\contract_check.py . tasks\T-UND-001.json --roles config\roles.json
+python tools\run_adapter.py dispatch . tasks\T-UND-001.json --mode orca --roles config\roles.json
+#   (Orca) task-create → worker-start --task &lt;taskId&gt; --worktree current --agent claude
+python tools\run_adapter.py event . --event-id &lt;dispatchId&gt; --type done --task T-UND-001 --attempt attempt-001
+python tools\result_check.py . tasks\T-UND-001.json
+python tools\new_task.py . understand-check --depends T-UND-001   # 대조는 다른 계열(codex) 자동 배정
+#   … 보고하고 멈춤
+
+# 사람(같은 폴더의 다른 PowerShell 창)
+python tools\apply_draft.py . work\T-UND-001\attempt-001\elements-draft.csv case\elements.csv --actor HUMAN-01
+python tools\approval_check.py record . --type BASIS_APPROVAL --decision approved --actor HUMAN-01 --artifact case\claims.csv --artifact case\elements.csv --snapshot SNAP-T-UND-001-A1
+# 그다음 코디네이터에게 prompts/04</code></pre>
+</div>
+
+    <h3>7단계 — Orca 없이 (두 CLI 창 또는 데스크톱 앱)</h3>
+    <ol class="steps">
+      <li><b>창 A — 코디네이터</b>사건 작업장에서 <code>claude</code>를 켜고 단계 프롬프트(02~10)를 붙여 넣습니다. 워커를 띄울 차례가 되면 코디네이터가 <code>run_adapter.py dispatch … --mode two-cli</code>로 인계 카드(<code>tasks\cards\&lt;작업&gt;-&lt;시도&gt;.md</code>)를 만들고 멈춥니다.</li>
+      <li><b>창 B — 워커</b>같은 폴더에서 작성 작업이면 새 <code>claude</code>, 대조·공격 작업이면 <code>codex</code>를 켜고 <a href="templates/starter/prompts/12-워커-카드-받기.md">prompts/12</a> 아래에 카드를 붙여 넣습니다.</li>
+      <li><b>잇기</b>워커가 “완료”라고 하면 창 A에 “끝났다”고 알립니다. 코디네이터가 완료 이벤트 기록 → 반환 점검 → 보고를 이어 갑니다. 이 방식은 “자동 상태 수신 없음”으로 기록됩니다.</li>
+      <li><b>데스크톱 앱</b>창 B 대신 Claude·ChatGPT 앱의 프로젝트(지침: <a href="templates/starter/prompts/13-앱별-지침.md">prompts/13</a>)에 카드를 붙여 넣고, 결과를 사람이 <code>work\&lt;작업&gt;\&lt;시도&gt;\</code>에 저장합니다(<code>--mode desktop-cards</code>).</li>
     </ol>
     <div class="code">
-      <div class="head"><span>패키지 디렉터리 구조</span><button class="copy">복사</button></div>
-<pre><code>&lt;패키지 저장소&gt;/patent-practice-orchestra/          ← 재사용 규칙·도구·합성 예시(배포 가능)
+      <div class="head"><span>패키지와 사건 작업장의 디렉터리 구조</span><button class="copy">복사</button></div>
+<pre><code>&lt;패키지&gt;/patent-practice-orchestra/          ← 재사용 규칙·도구·합성 예시(배포 가능, 사건 자료 금지)
 ├─ AGENTS.md · CLAUDE.md · README.md
 ├─ .agents/rules/        practice-orchestra.md · confidential-transfer.md   (model_decision)
 ├─ .agents/skills/       patent-practice-orchestra/ (references 5종) · tribunal-rebuttal/ (references 2종)
 ├─ policies/             confidentiality.md · deidentification.md · approval-policy.md
 ├─ schemas/              task · result · approval · matter (.schema.json)
-├─ config/               roles.example.json · legacy-gates.csv · case-workspace.gitignore
-│                        local-deny.example.txt · orca-help-samples/
+├─ config/               roles.example.json · legacy-gates.csv · case-workspace.gitignore · workspace-AGENTS.md
+│                        public-AGENTS.md · local-deny.example.txt · orca-help-samples/
 ├─ modules/              matter/ · tribunal/ · research/ (CONTRACT.md)
-├─ tools/                workspace_preflight · snapshot · contract_check · result_check
-│                        approval_check · transfer_gate · deid_scan · run_adapter · run_demo
-│                        build_upload · common · test_tools(53)
-├─ prompts/              01~07
-├─ examples/DEMO-MATTER-001/   합성 사건 작업장(구조 견본)
+├─ tools/                new_matter · new_task · apply_draft · workspace_preflight · snapshot · contract_check
+│                        result_check · approval_check · transfer_gate · deid_scan · run_adapter · run_demo
+│                        build_upload · common · test_tools(63)
+├─ prompts/              00~14 (단계 순서)
+├─ examples/DEMO-MATTER-001/   합성 사건(연습용 견본)
 └─ dist/                 시범·업로드 묶음 생성 위치(.gitignore)
 
-&lt;독립 사건 작업장&gt;/&lt;matter_id&gt;/                       ← 원격 없음 · 템플릿 저장소 밖
-├─ WORKSPACE.json   case/   config/roles.json
-├─ record/originals/ (원본, 읽기만)   record/internal/ (내부 메모, 반출 금지)
-├─ derived/   snapshots/   tasks/ (cards/)   work/&lt;task&gt;/&lt;attempt&gt;/
-├─ reviews/   approvals/   artifacts/   releases/   audit/ (events.jsonl)
+&lt;사건 작업장&gt;/&lt;matter_id&gt;/                     ← new_matter.py가 생성·설치 · 원격 없음 · 저장소 밖
+├─ AGENTS.md(작업장용) · CLAUDE.md · .agents/ · .claude/skills/ · tools/ · schemas/ · policies/ · prompts/
+├─ WORKSPACE.json · config/roles.json · config/legacy-gates.csv
+├─ case/ (matter.json · CSV 14종 · verifications.json · artifacts.json)
+├─ record/originals/ (원본, 읽기만) · record/internal/ (내부 메모, 반출 금지)
+├─ derived/ · snapshots/ · tasks/ (cards/) · work/&lt;task&gt;/&lt;attempt&gt;/
+├─ reviews/ · approvals/ · artifacts/ · releases/ · audit/ (events.jsonl · data-changes.jsonl · backup/)
 └─ public-transfer/ (outbox/ · jobs.csv)
 
-&lt;독립 공개 조사 작업장&gt;/&lt;PUB-무작위&gt;/                  ← 사건 ID 없음
-├─ input/   sources/   work/   result/</code></pre>
+&lt;공개 조사 작업장&gt;/                            ← 사건 ID 없음
+├─ AGENTS.md(공개 조사 규칙) · CLAUDE.md
+└─ PUB-무작위/ (input · sources · work · result)</code></pre>
     </div>
+    <div class="note"><b>막힐 때</b> — 시작 점검 “Git 경계” 실패: 작업장이 저장소 안에 있음 → 저장소 밖으로 다시 만들기. “허용 서비스” 실패: roles.json의 서비스 이름과 matter.json이 다름. 호출서 “입력 스냅샷” 실패: 호출서를 만든 뒤 입력이 바뀜 → 호출서를 새로 만들기. “선행 승인 없음”: 앞 단계의 사람 승인이 아직 없음. dispatch “보류”: 같은 작업이 진행 중이거나 상태 불명 → <code>run_adapter.py state .</code>로 확인. Orca의 <code>--spec-file</code> 오류: 설치본이 공식 문서 형식 → <code>task-create</code> → <code>worker-start --task</code>.</div>
   </section>
 
   <!-- 12 -->
   <section id="s12">
     <h2><span class="no">12</span>세 시나리오 시범 — 정상 흐름과 되돌아가는 길</h2>
-    <p><code>python tools/run_demo.py</code>를 실제로 돌린 결과입니다. 도구의 판정·종료코드·해시는 실제이고, ‘사람’의 결정(HUMAN-01)과 ‘AI 워커’의 산출물은 시범 스크립트가 만든 합성 입력입니다. 시범은 AI 모델을 실행하지 않았습니다.</p>
+    <p><code>python tools/run_demo.py</code>를 실제로 돌린 결과입니다(시나리오 0은 1.1판에서 추가). 도구의 판정·종료코드·해시는 실제이고, ‘사람’의 결정(HUMAN-01)과 ‘AI 워커’의 산출물은 시범 스크립트가 만든 합성 입력입니다. 시범은 AI 모델을 실행하지 않았습니다.</p>
     <div class="tbl"><table>
       <thead><tr><th>시나리오</th><th>정상 흐름</th><th>자료 누락 · 승인 보류 · 기준 변경 때 되돌아가는 곳(도구 판정)</th></tr></thead>
       <tbody>
+        <tr><th><a href="templates/sample/0-setup-log.md">0</a> 설치 → 접수 → S1 → 기준 승인 → S2 호출</th><td>new_matter.py로 작업장 생성·설치 → 기록 넣기 → 접수 → <code>new_task understand</code> → 인계 카드 → 반환 점검 → 대조 호출서(다른 계열 자동) → 반영·BASIS_APPROVAL → <code>questions</code> 호출서 통과</td><td>접수 전 시작 점검 → <code>&lt;채우기&gt;</code> <b>주의</b>·허용 서비스 <b>실패</b> · 기준 승인 전 S2 호출 <b>실패</b> → 승인 뒤 통과</td></tr>
         <tr><th><a href="templates/sample/A-scenario-log.md">A</a> 기술 이해 → 엔지니어 확인 → 요지서 → 대리인 서면 검수</th><td>스냅샷 → BASIS_APPROVAL → QUESTION_RELEASE → POSITION_APPROVAL · COUNSEL_BRIEF_RELEASE → REVIEW_REPLY_RELEASE</td><td>템플릿 저장소 안 작업장 → 시작 점검 <b>실패</b>(상위 Git) · 질문지 승인 <b>보류</b> → 발송 안 함, 고친 v2를 새 승인(이전 기록은 대체됨으로 보존) · 승인 뒤 요지서 한 줄 수정 → <b>stale</b>, 새 승인 · 기준 청구항 v2 → 영향 25개, 기대던 승인 5건 <b>재승인 판단 필요</b> → S1로</td></tr>
         <tr><th><a href="templates/sample/B-scenario-log.md">B</a> 심판 모듈 호출 → 공격 검토 → 주장 선택 → 구술심리 준비</th><td>호출서 점검 → 수동 실행(두 CLI) 인계 카드 → 반환 점검 → 다른 계열 공격 검토 → POSITION_APPROVAL → 기일 문답</td><td>기준 승인 전 호출 <b>실패</b> · 같은 작업 두 번 시작 <b>보류</b> · 같은 완료 이벤트 두 번 → 한 번만 · 해시를 미리 채움·원본 위치 없는 ‘확인된 사실’ → <b>실패</b>, 새 attempt · 같은 계열 검토 → <b>주의</b> · 요약에서 OBJ-002 누락 → <b>실패</b> · Orca 관문(no)과 승인 기록 불일치 → <b>보류</b> · 기일 자료 부족 → needs_input · 연결 끊김 → unknown, 재시도 보류</td></tr>
         <tr><th><a href="templates/sample/C-scenario-log.md">C</a> 선행조사 → 공개 조사 승인 → 조사·대응표 → 상위 쟁점 반영</th><td>반출 후보 → PUBLIC_SCOPE_RELEASE → 반출(PUB- ID) → 조사 호출서 → 반입 → ANALYSIS_REPORT_RELEASE</td><td>내부 문장·당사자·전략어·내부 ID가 섞인 후보 → 6건 <b>실패</b>(문구 재출력 없음) · 승인 없이 반출 → <b>실패</b> · 승인 뒤 검색어 확대 → <b>실패</b>, 새 승인 · 공개일·문단 누락 → <b>실패</b> · 요약만 → <b>주의</b>, 원문 접근 못 함 → <b>미검증</b>(미개시 아님) · 지시문 흔적 → <b>주의</b> · 구성 E-03 경계 변경 → 대응표 stale, 보고서 승인 재판단</td></tr>
@@ -496,25 +621,25 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
   <!-- 13 -->
   <section id="s13">
     <h2><span class="no">13</span>Claude · ChatGPT · Gemini · Microsoft 365 Copilot · Antigravity에서</h2>
-    <p>앱에서는 앱끼리 일을 넘기지 못하므로 <b>desktop-cards</b> 모드로 씁니다: 역할마다 독립 대화를 열고, 코디네이터(사람 또는 CLI)가 만든 인계 카드를 붙여 넣고, 결과를 사람이 사건 작업장으로 옮깁니다. 앱의 지침에는 <a href="templates/starter/prompts/06-앱별-지침.md">06 앱별 지침</a>을 넣습니다. 메뉴 이름은 <a href="../feynman-learning/#s6">50편 6장</a>에서 2026. 12. 7.~8. 공식 도움말로 확인한 것과 같으며 계정 종류·관리자 설정에 따라 다를 수 있습니다.</p>
+    <p>앱에서는 앱끼리 일을 넘기지 못하므로 <b>desktop-cards</b> 모드로 씁니다: 역할마다 독립 대화를 열고, 코디네이터(사람 또는 CLI)가 만든 인계 카드를 붙여 넣고, 결과를 사람이 사건 작업장으로 옮깁니다. 앱의 지침에는 <a href="templates/starter/prompts/13-앱별-지침.md">13 앱별 지침</a>을 넣습니다. 메뉴 이름은 <a href="../feynman-learning/#s6">50편 6장</a>에서 2026. 12. 7.~8. 공식 도움말로 확인한 것과 같으며 계정 종류·관리자 설정에 따라 다를 수 있습니다.</p>
     <div class="tbl"><table>
       <thead><tr><th>앱</th><th>늘 쓰기(지침)</th><th>스킬 설치</th></tr></thead>
       <tbody>
-        <tr><th>Claude</th><td><b>프로젝트 → 새 프로젝트</b> → 지침에 06, 파일에 스키마·인계 카드 양식</td><td>설정 → 기능에서 <b>코드 실행</b> 켜기 → <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra.zip" download>patent-practice-orchestra.zip</a> · <a href="templates/upload/tribunal-rebuttal.zip" download>tribunal-rebuttal.zip</a>(폴더가 ZIP 최상위). Claude Code는 스킬 폴더를 <code>.claude/skills/</code>에 복사</td></tr>
-        <tr><th>ChatGPT</th><td><b>프로젝트</b> 지침 또는 <b>GPT → 만들기 → 구성</b>의 지침에 06</td><td>Business·Enterprise·Edu 등 지원 요금제에서 관리자가 허용한 경우: 사이드바 <b>스킬 → 추가 → 컴퓨터에서 업로드</b>에 같은 ZIP</td></tr>
+        <tr><th>Claude</th><td><b>프로젝트 → 새 프로젝트</b> → 지침에 13, 파일에 스키마·인계 카드 양식</td><td>설정 → 기능에서 <b>코드 실행</b> 켜기 → <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra.zip" download>patent-practice-orchestra.zip</a> · <a href="templates/upload/tribunal-rebuttal.zip" download>tribunal-rebuttal.zip</a>(폴더가 ZIP 최상위). Claude Code는 스킬 폴더를 <code>.claude/skills/</code>에 복사</td></tr>
+        <tr><th>ChatGPT</th><td><b>프로젝트</b> 지침 또는 <b>GPT → 만들기 → 구성</b>의 지침에 13</td><td>Business·Enterprise·Edu 등 지원 요금제에서 관리자가 허용한 경우: 사이드바 <b>스킬 → 추가 → 컴퓨터에서 업로드</b>에 같은 ZIP</td></tr>
         <tr><th>Gemini</th><td>스킬로 쓰는 것을 권합니다(Gem은 스킬로 옮겨지는 중, <a href="../slow-think/#s8">19편 8장</a>)</td><td>웹에서 <b>설정 → 스킬 → 업로드</b>에 <a href="templates/upload/patent-practice-orchestra/">폴더</a>째. 파일을 고치면 스킬 전체를 다시 올림</td></tr>
-        <tr><th>Microsoft 365 Copilot</th><td><b>새 에이전트(Agent Builder) → 구성</b>: 이름(30자 안쪽) · 지침(8,000자 안쪽)에 06 · 웹 콘텐츠 끄기 · 공유는 나만</td><td>Copilot Chat <b>에이전트 → 더 보기 → 추가 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra-flat.zip" download>-flat.zip</a>(SKILL.md가 맨 위)</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td><b>새 에이전트(Agent Builder) → 구성</b>: 이름(30자 안쪽) · 지침(8,000자 안쪽)에 13 · 웹 콘텐츠 끄기 · 공유는 나만</td><td>Copilot Chat <b>에이전트 → 더 보기 → 추가 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra-flat.zip" download>-flat.zip</a>(SKILL.md가 맨 위)</td></tr>
       </tbody>
     </table></div>
     <div class="note"><b>앱에서 하면 달라지는 것</b> — 앱 대화는 사건 작업장 파일을 직접 해시할 수 없는 경우가 많습니다. 그때 결과의 해시·검사 칸은 “미검증”으로 두고, 사람이 사건 작업장에 옮긴 뒤 <code>result_check.py</code>를 돌립니다. 업무용 계정(회사 테넌트의 Copilot, Claude Team·Enterprise, ChatGPT Business·Enterprise)인지, 학습 사용이 꺼져 있는지, 회사가 허용했는지를 먼저 확인하고 <code>policy_profile.allowed_services</code>에 적습니다.</div>
     <h3>Google Antigravity에서 구축하기</h3>
-    <p>Antigravity는 <code>AGENTS.md</code>·<code>.agents/rules</code>·<code>.agents/skills</code> 구조를 읽으므로 키트의 <code>starter</code> 폴더를 그대로 열면 됩니다(<a href="../antigravity-handson/">43편</a>). 규칙 두 개는 <code>trigger: model_decision</code>이라 모듈 호출·외부 검색을 하려 할 때 에이전트가 스스로 불러옵니다. 패키지 폴더와 사건 작업장은 Antigravity에서도 다른 작업 공간으로 엽니다.</p>
+    <p>Antigravity는 <code>AGENTS.md</code>·<code>.agents/rules</code>·<code>.agents/skills</code> 구조를 읽으므로, 패키지 시험은 <code>starter</code> 폴더를 열어 prompts/00으로, 사건 일은 <code>new_matter.py</code>로 만든 사건 작업장을 열어 prompts/14로 시작합니다(<a href="../antigravity-handson/">43편</a>). 규칙 두 개는 <code>trigger: model_decision</code>이라 모듈 호출·외부 검색을 하려 할 때 에이전트가 스스로 불러옵니다. 패키지 폴더와 사건 작업장은 Antigravity에서도 다른 작업 공간으로 엽니다.</p>
     <div class="code">
-      <div class="head"><span>Antigravity 첫 요청 — prompts/07</span><button class="copy">복사</button></div>
-<pre><code>이 폴더는 patent-practice-orchestra 패키지다. AGENTS.md, .agents/rules, .agents/skills를 읽어라.
-1) python tools/test_tools.py를 돌려 결과를 보여 줘.
-2) python tools/run_demo.py --out dist/sample 로 세 시나리오 시범을 돌리고, 각 시나리오에서 실패·주의가 난 단계와 그 이유를 표로 정리해.
-3) 실제 사건을 시작하려면 무엇을 어디에 만들어야 하는지(템플릿 저장소 밖 독립 폴더, matter.json, roles.json) 순서대로 알려 줘. 실제 사건 자료는 이 폴더에 넣지 마.</code></pre>
+      <div class="head"><span>Antigravity 첫 요청 — 사건 작업장에서 prompts/14</span><button class="copy">복사</button></div>
+<pre><code>이 폴더는 new_matter.py로 만든 사건 작업장이다. AGENTS.md, .agents/rules, .agents/skills를 읽어라.
+1) python tools/workspace_preflight.py . --roles config/roles.json 결과를 표로.
+2) python tools/approval_check.py status . 로 지금 단계와 기다리는 사람 결정을 알려 줘.
+3) 다음 단계에 맞는 prompts/ 파일 이름을 알려 주고 멈춰라. 웹 검색·업로드는 하지 마라.</code></pre>
     </div>
   </section>
 
@@ -563,6 +688,9 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
         <tr><th>비공개 자료가 공개 조사 후보에 · 공개 작업장이 사건 작업장 안</th><td>반출 차단(값 재출력 없음)</td><td>통과</td></tr>
         <tr><th>반입 결과의 출처 누락 · 요약만 · 접근 불가 · 지시문 흔적</th><td>실패 · 주의 · 미검증 · 주의</td><td>통과</td></tr>
         <tr><th>배포본에 식별정보 후보</th><td>실패, 값은 보고에 다시 적지 않음</td><td>통과</td></tr>
+        <tr><th>저장소 안·비어 있지 않은 폴더·패키지 안에 사건 작업장 생성</th><td>만들지 않음</td><td>통과</td></tr>
+        <tr><th>초안을 work/ 밖에서 가져오거나 case/ 밖에 반영</th><td>거부 · 반영은 audit/에 전후 해시 기록</td><td>통과</td></tr>
+        <tr><th>재승인 뒤 같은 호출서로 시작</th><td>승인 종류로 유효한 최신 승인을 찾음</td><td>통과</td></tr>
         <tr><th>합성 판례가 실재 근거로 표시됨</th><td>예시 검수 실패</td><td><b>미구현</b> — 사람 검토</td></tr>
         <tr><th>스캔 PDF 추출 실패</th><td>미검증 · OCR 또는 원본 확인</td><td><b>미구현</b> — 48편 extract_text 이식 때</td></tr>
         <tr><th>설치 Orca 버전 불일치</th><td>명령안 거부·수동 전환</td><td>발췌 텍스트로만 시험 — 설치본 미시험</td></tr>
@@ -597,6 +725,8 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
       <thead><tr><th>상황</th><th>주의할 점과 바로잡는 방법</th></tr></thead>
       <tbody>
         <tr><th>사건 폴더 위치</th><td>템플릿 저장소·동기화 폴더·홈 바로 아래에 두지 않습니다. 예시 폴더를 저장소 안에서 그대로 쓰면 시작 점검이 막습니다. 저장소 밖 독립 폴더로.</td></tr>
+        <tr><th>예시 폴더를 사건에 그대로</th><td><code>examples/DEMO-MATTER-001</code>은 연습용 견본입니다. 사건은 <code>new_matter.py</code>로 저장소 밖에 새로 만듭니다.</td></tr>
+        <tr><th>호출서를 너무 일찍</th><td>반영·승인 전에 다음 단계 호출서를 만들면 입력 스냅샷이 옛 파일을 잡습니다. 반영·승인 뒤에 만듭니다.</td></tr>
         <tr><th>도구 ‘통과’</th><td>형식·해시·참조가 맞다는 뜻입니다. 해석이 옳다는 뜻이 아닙니다. ‘미검증’은 통과로 세지 않습니다.</td></tr>
         <tr><th>실행 완료</th><td>워커가 끝났다는 것과 결과를 써도 된다는 것은 다릅니다. 반환 점검과 사람 결정을 거칩니다.</td></tr>
         <tr><th>승인 뒤 수정</th><td>한 줄도 해시가 바뀝니다. “서식만”이라도 변경 확인을 거치고, 실질 변경은 새 승인.</td></tr>
@@ -625,14 +755,17 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
       <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
       <tbody>
         <tr><th><code>python tools/workspace_preflight.py &lt;작업장&gt; [--roles r.json] [--report r.md]</code></th><td>작업장 표지·matter 스키마·필수 폴더·상위 Git·원격·활성 제외 규칙·경로 탈출·기한 출처·허용 서비스</td></tr>
-        <tr><th><code>python tools/snapshot.py &lt;작업장&gt; --id S파일…</code></th><td>입력 파일 해시 목록 고정(덮어쓰기 금지)</td></tr>
+        <tr><th><code>python tools/new_matter.py &lt;새 폴더&gt; --matter-id ID [--procedure …] [--public-root …] [--git none|local-only]</code></th><td>사건 작업장 생성 + 규칙·스킬(.agents·.claude)·도구·스키마·프롬프트 설치 · 공개 조사 루트</td></tr>
+        <tr><th><code>python tools/new_task.py . &lt;단계&gt; [--issue] [--depends] [--outbox] [--retry 작업ID]</code></th><td>단계 프리셋 12종으로 호출서와 입력 스냅샷 생성</td></tr>
+        <tr><th><code>python tools/apply_draft.py . work/…/초안 case/… --actor ID</code></th><td>사람이 확인한 초안을 사건 데이터에 반영(백업·변경 기록)</td></tr>
+        <tr><th><code>python tools/snapshot.py &lt;작업장&gt; --id S파일…</code></th><td>입력 파일 해시 목록 고정(덮어쓰기 금지, new_task가 자동 호출)</td></tr>
         <tr><th><code>python tools/contract_check.py &lt;작업장&gt; &lt;tasks/작업.json&gt; [--roles]</code></th><td>호출서 형식·쟁점·스냅샷·선행 승인·범위·재실행·동시 수정·외부 검색·독립성, 중복 방지 키</td></tr>
         <tr><th><code>python tools/result_check.py &lt;작업장&gt; &lt;tasks/작업.json&gt; [--review a.md --summary s.md]</code></th><td>반환 계약·상태별 산출물·해시 재계산·검사 결과·진술 성격·반대 의견 보존</td></tr>
         <tr><th><code>python tools/approval_check.py record|status …</code></th><td>사람 승인 기록(사람만) · 승인 유효성·대체·영향 추적(<code>--changed</code>)·Orca 관문 대조(<code>--orca-gates</code>)</td></tr>
         <tr><th><code>python tools/transfer_gate.py export|import …</code></th><td>승인된 공개 묶음 반출(무작위 PUB- ID) · 출처 형식 점검 후 반입</td></tr>
         <tr><th><code>python tools/run_adapter.py probe|plan|dispatch|event|state …</code></th><td>Orca 기능 확인·명령안(실행 안 함) · 수동 인계 카드·이벤트 기록·중복 방지</td></tr>
         <tr><th><code>python tools/deid_scan.py &lt;폴더나 ZIP&gt; [--deny 금지어.txt]</code></th><td>식별정보 후보(값은 재출력 안 함)</td></tr>
-        <tr><th><code>python tools/run_demo.py [--out 폴더]</code> · <code>build_upload.py</code> · <code>test_tools.py</code></th><td>세 시나리오 시범 · 스킬 묶음 6종 · 시험 53개</td></tr>
+        <tr><th><code>python tools/run_demo.py [--out 폴더]</code> · <code>build_upload.py</code> · <code>test_tools.py</code></th><td>설치·세 시나리오 시범 · 스킬 묶음 6종 · 시험 63개</td></tr>
       </tbody>
     </table></div>
     <p>출처 — 모두 2026. 12. 10. 확인.</p>
@@ -647,7 +780,7 @@ python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</
 
   <footer>
     작성: 이진수 (변리사) · 2026. 12. 10. · CC BY-NC 4.0<br>
-    작성자의 통합 설계서를 바탕으로 생성형 AI의 도움을 받아 공개 키트와 Orca 공식 문서로 사실을 다시 확인하고, 도구 9종을 만들어 시험 53개로 검증했으며, 사람이 검토했습니다. 시범의 사건·회사·제품·특허·증거·문헌·판례 ID는 모두 지어낸 합성 자료이고, 사람의 결정과 AI 워커의 산출물은 시범 스크립트가 만든 입력입니다(AI 실행 결과 아님). Orca와 데스크톱 앱은 작성 환경에서 실행하지 않았습니다. 이 편은 일반 안내이며 개별 사건의 법률 의견이 아닙니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+    작성자의 통합 설계서를 바탕으로 생성형 AI의 도움을 받아 공개 키트와 Orca 공식 문서로 사실을 다시 확인하고, 도구 12종을 만들어 시험 63개로 검증했으며, 사람이 검토했습니다. 시범의 사건·회사·제품·특허·증거·문헌·판례 ID는 모두 지어낸 합성 자료이고, 사람의 결정과 AI 워커의 산출물은 시범 스크립트가 만든 입력입니다(AI 실행 결과 아님). Orca와 데스크톱 앱은 작성 환경에서 실행하지 않았습니다. 이 편은 일반 안내이며 개별 사건의 법률 의견이 아닙니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
   </footer>
 </main>
 </div>
