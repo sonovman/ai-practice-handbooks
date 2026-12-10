@@ -1,0 +1,12 @@
+# patent-practice-orchestra 패키지 (핸드북 53)
+
+상위 업무(patent-matter-orchestra) · 심판 전문(tribunal-rebuttal) · 조사·대응표(patent-orchestra) · 실행(Orca·수동)을 **작업 계약 · 공통 사건 데이터 · 의미 기반 승인**으로 잇는 최소 구현입니다. Python 3.9 이상, 표준 라이브러리만.
+
+```
+python tools/test_tools.py                 # 시험
+python tools/run_demo.py --out dist/sample  # 합성 사건 세 시나리오 시범
+python tools/build_upload.py               # 웹 앱용 스킬 묶음
+python tools/deid_scan.py .                # 배포 전 비식별화 점검
+```
+실제 사건은 이 폴더 밖 독립 폴더에서: examples/DEMO-MATTER-001의 폴더 구조를 복사하고 case/matter.json·config/roles.json을 새로 채운 뒤 workspace_preflight.py부터.
+모든 예시(DEMO-*)는 합성 데이터입니다.

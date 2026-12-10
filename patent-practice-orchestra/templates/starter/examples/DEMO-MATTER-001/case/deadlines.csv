@@ -1,0 +1,4 @@
+deadline_id,action,due_at,timezone,source_ref,completion_status,confirmed_by
+DL-001,엔지니어 질문 회신,D0+7,Asia/Seoul,내부 일정 메모(가상),open,
+DL-002,대리인 전달 요지서 검토,D0+14,Asia/Seoul,가상 대리인 조직 C와 합의 메모(가상),open,
+DL-003,가상 심리기일,D0+30,Asia/Seoul,가상 기일 통지(DEMO-EV-005),open,

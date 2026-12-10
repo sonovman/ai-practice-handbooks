@@ -1,0 +1,3 @@
+citation_id,document_id,locator,quote_ref,verification_ref
+CIT-001,DEMO-EV-001,pdf_page_index=2;printed_page_label=3;paragraph=[0015],derived/quotes/CIT-001.txt,V-001;V-002
+CIT-002,DEMO-CASELAW-001,-,,V-003

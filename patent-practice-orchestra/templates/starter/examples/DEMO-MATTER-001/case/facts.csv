@@ -1,0 +1,3 @@
+fact_id,subject_id,property,value,unit,conditions,statement_type,source
+F-001,DEMO-P01,밸브 닫힘 지연,3,초,가상 시험·실온·공급 압력 기록,engineer_estimate,ANS-001 · DEMO-EV-003 2쪽
+F-002,DEMO-PATENT-001,실시예 지연 시간,2~5,초,명세서 실시예,confirmed_fact,DEMO-EV-001 [0015]

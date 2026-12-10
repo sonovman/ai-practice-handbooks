@@ -1,0 +1,10 @@
+# 사건 작업장에서 git_policy=local-only 를 쓸 때만 복사해 .gitignore로 둡니다(원격 금지).
+# 아래 줄은 주석이 아니어야 합니다 — workspace_preflight.py가 활성 여부를 검사합니다.
+record/
+work/
+derived/
+public-transfer/
+audit/
+case/answers.csv
+releases/
+__pycache__/

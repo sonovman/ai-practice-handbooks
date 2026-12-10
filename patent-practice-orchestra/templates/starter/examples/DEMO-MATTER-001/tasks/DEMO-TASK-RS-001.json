@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "matter_id": "DEMO-MATTER-001",
+  "input_snapshot": "DEMO-SNAPSHOT-001",
+  "module_version": "0.1.0",
+  "task_id": "DEMO-TASK-RS-001",
+  "attempt_id": "attempt-001",
+  "module": "patent-orchestra",
+  "profile": "prior_art",
+  "purpose": "E-02 감지 방식에 관한 공개 문헌 탐색(승인된 공개 입력만)",
+  "issue_ids": [
+    "I-001"
+  ],
+  "requires_approvals": [
+    "APR-BASIS-APPROVAL-001",
+    "APR-PUBLIC-SCOPE-RELEASE-001"
+  ],
+  "assignment": {
+    "role": "public_researcher",
+    "agent_profile": "RESEARCH_P",
+    "execution_mode": "two-cli"
+  },
+  "depends_on": [],
+  "read_scope": [
+    "public-transfer/outbox/search-request.md"
+  ],
+  "write_scope": [
+    "work/DEMO-TASK-RS-001/attempt-001"
+  ],
+  "required_outputs": [
+    "search-log.csv",
+    "result.json"
+  ],
+  "network_policy": "public_only",
+  "external_search": true,
+  "return_to": "matter.evidence_review"
+}

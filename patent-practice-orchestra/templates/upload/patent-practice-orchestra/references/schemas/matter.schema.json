@@ -1,0 +1,88 @@
+{
+  "$comment": "사건 기본 정보. 실제 값은 사건 작업장에만 둔다.",
+  "type": "object",
+  "required": [
+    "matter_id",
+    "procedure",
+    "jurisdiction",
+    "objective",
+    "party_roles",
+    "related_matter_ids",
+    "policy_profile"
+  ],
+  "properties": {
+    "matter_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "procedure": {
+      "type": "string",
+      "enum": [
+        "examination",
+        "scope_confirmation_trial",
+        "invalidation_trial",
+        "infringement_litigation",
+        "appeal",
+        "other"
+      ]
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "party_roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "party",
+          "role"
+        ]
+      }
+    },
+    "related_matter_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "policy_profile": {
+      "type": "object",
+      "required": [
+        "git_policy",
+        "allowed_services",
+        "external_search_default"
+      ],
+      "properties": {
+        "git_policy": {
+          "type": "string",
+          "enum": [
+            "none",
+            "local-only"
+          ]
+        },
+        "allowed_services": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "external_search_default": {
+          "type": "boolean"
+        },
+        "data_classes": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

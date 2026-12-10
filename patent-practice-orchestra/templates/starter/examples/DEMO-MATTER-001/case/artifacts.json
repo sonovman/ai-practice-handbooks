@@ -1,0 +1,62 @@
+[
+  {
+    "artifact_id": "ART-ELEMENTS",
+    "path": "case/elements.csv",
+    "inputs": [
+      "CLAIM-001@v1"
+    ]
+  },
+  {
+    "artifact_id": "ART-QUESTIONS",
+    "path": "case/questions.csv",
+    "inputs": [
+      "Q-001",
+      "Q-002",
+      "Q-003"
+    ]
+  },
+  {
+    "artifact_id": "ART-ASSERTIONS",
+    "path": "case/assertions.csv",
+    "inputs": [
+      "A-001",
+      "A-002",
+      "A-003",
+      "A-004"
+    ]
+  },
+  {
+    "artifact_id": "ART-BRIEF",
+    "path": "artifacts/brief-v1.md",
+    "inputs": [
+      "A-001",
+      "A-004",
+      "I-001",
+      "I-002"
+    ]
+  },
+  {
+    "artifact_id": "ART-TR-ARG",
+    "path": "work/DEMO-TASK-TR-001/attempt-002/argument.md",
+    "inputs": [
+      "I-002",
+      "A-001",
+      "DEMO-EV-003"
+    ]
+  },
+  {
+    "artifact_id": "ART-RESEARCH-MAP",
+    "path": "artifacts/research-map-v1.md",
+    "inputs": [
+      "E-02",
+      "E-03"
+    ]
+  },
+  {
+    "artifact_id": "ART-REVIEW",
+    "path": "artifacts/review-v1.md",
+    "inputs": [
+      "ART-BRIEF"
+    ]
+  }
+]

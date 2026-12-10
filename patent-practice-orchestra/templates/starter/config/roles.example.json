@@ -1,0 +1,19 @@
+{
+  "_note": "역할과 모델 배정을 나눕니다. 작업 계약에는 agent_profile 이름만 쓰고, 실제 모델·계정·CLI는 이 파일에서만 바꿉니다. family는 '같은 모델 계열인가'를 판정하는 데만 씁니다. 모든 값은 예시입니다.",
+  "profiles": {
+    "WRITER_A":   { "family": "family-A", "service": "approved-internal-1", "cli": "claude" },
+    "CHECKER_B":  { "family": "family-B", "service": "approved-internal-2", "cli": "codex" },
+    "WRITER_A2":  { "family": "family-A", "service": "approved-internal-1", "cli": "claude" },
+    "RESEARCH_P": { "family": "family-B", "service": "public-search-sandbox", "cli": "codex" },
+    "HUMAN":      { "family": "human", "service": "none", "cli": "none" }
+  },
+  "roles": {
+    "coordinator":       ["WRITER_A"],
+    "argument_author":   ["WRITER_A", "WRITER_A2"],
+    "evidence_checker":  ["CHECKER_B", "WRITER_A2"],
+    "opposing_reviewer": ["CHECKER_B", "WRITER_A2"],
+    "public_researcher": ["RESEARCH_P"],
+    "data_steward":      ["HUMAN"]
+  },
+  "public_only_services": ["public-search-sandbox"]
+}

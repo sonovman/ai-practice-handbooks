@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "matter_id": "DEMO-MATTER-001",
+  "input_snapshot": "DEMO-SNAPSHOT-001",
+  "module_version": "0.1.0",
+  "task_id": "DEMO-TASK-TR-001",
+  "attempt_id": "attempt-001",
+  "module": "tribunal-rebuttal",
+  "profile": "scope-confirmation",
+  "purpose": "I-002 구성 대비 반박안과 근거 연결",
+  "issue_ids": [
+    "I-002"
+  ],
+  "requires_approvals": [
+    "APR-BASIS-APPROVAL-001"
+  ],
+  "assignment": {
+    "role": "argument_author",
+    "agent_profile": "WRITER_A",
+    "execution_mode": "two-cli"
+  },
+  "depends_on": [],
+  "read_scope": [
+    "snapshots/DEMO-SNAPSHOT-001",
+    "case/elements.csv",
+    "case/issues.csv",
+    "case/facts.csv",
+    "record/originals/DEMO-EV-002.txt",
+    "record/originals/DEMO-EV-003.txt"
+  ],
+  "write_scope": [
+    "work/DEMO-TASK-TR-001/attempt-001"
+  ],
+  "required_outputs": [
+    "argument.md",
+    "evidence-links.csv",
+    "risks.md",
+    "result.json"
+  ],
+  "network_policy": "approved_internal_analysis_only",
+  "external_search": false,
+  "return_to": "matter.position_review"
+}

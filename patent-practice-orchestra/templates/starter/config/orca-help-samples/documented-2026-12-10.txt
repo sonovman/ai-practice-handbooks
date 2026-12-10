@@ -1,0 +1,13 @@
+# 시험용 발췌 — 2026-12-10 orca.dev/docs/cli/orchestration에 문서화된 명령 이름만 옮김(옵션 설명은 생략)
+orca orchestration run-create --objective
+orca orchestration task-create --spec --task-title
+orca orchestration task-list
+orca orchestration task-update --id --status --result
+orca orchestration worker-start --task --worktree current --agent
+orca orchestration worker-read --dispatch --limit
+orca orchestration worker-stop --dispatch
+orca orchestration send --to --subject --body --type worker_done
+orca orchestration check --run --wait --peek --ack
+orca orchestration ask --question --options
+orca orchestration gate-create --task --question --options
+orca orchestration gate-resolve --id --resolution

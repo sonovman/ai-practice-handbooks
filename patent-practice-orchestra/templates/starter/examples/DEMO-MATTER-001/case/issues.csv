@@ -1,0 +1,5 @@
+issue_id,type,question,status,owner,element_ids
+I-001,interpretation,"E-02 수위 감지부가 부력식에 한정되는가, 전극식도 포함하는가",open,HUMAN-01,E-02
+I-002,correspondence,DEMO-P01의 제어부가 설정 수위 도달 뒤 지연 시간을 두고 밸브를 닫는가,open,HUMAN-01,E-04
+I-003,prior_statement,DEMO-RELATED-001에서 한 E-05 관련 진술과 이번 주장이 어긋나지 않는가,open,HUMAN-01,E-05
+I-004,equivalence,DEMO-P01의 체크 구조가 E-05와 같거나 균등한가,open,HUMAN-01,E-05

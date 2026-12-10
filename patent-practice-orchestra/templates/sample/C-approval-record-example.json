@@ -1,0 +1,30 @@
+{
+  "approval_id": "APR-BASIS-APPROVAL-001",
+  "approval_type": "BASIS_APPROVAL",
+  "decision": "approved_with_conditions",
+  "actor_id": "HUMAN-01",
+  "recorded_at": "D0T09:00:00(가상)",
+  "artifact_refs": [
+    {
+      "path": "case/claims.csv",
+      "sha256": "da9f81d3176c9530ecb0af14683236dbba28a8b9334e432e6fd2834e7e6332a1"
+    },
+    {
+      "path": "case/elements.csv",
+      "sha256": "7ef2e209c6b81e1d06d2aa22a8aa5bb90a827fec37fe1ed047293deb0ea632a5"
+    },
+    {
+      "path": "case/issues.csv",
+      "sha256": "67d64a601d45cd1731cfe62856b4154cfed6ed39bb6fd7c52bbfa738e825010c"
+    }
+  ],
+  "input_snapshot_ref": "DEMO-SNAPSHOT-001",
+  "conditions": [
+    "I-001 해석은 잠정 — 공개 조사 뒤 재검토"
+  ],
+  "unresolved_items": [
+    "I-001 감지 방식 범위"
+  ],
+  "supersedes": [],
+  "entry_method": "manual_file_confirmed"
+}

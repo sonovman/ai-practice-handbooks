@@ -1,0 +1,47 @@
+{
+  "matter_id": "DEMO-MATTER-001",
+  "synthetic": true,
+  "procedure": "scope_confirmation_trial",
+  "jurisdiction": "KR(가상 절차)",
+  "objective": "가상회사 B의 소극적 권리범위확인심판 청구에 대응해, 가상 자동급수장치 DEMO-P01이 DEMO-PATENT-001 청구항 1의 권리범위에 속한다는 결론을 구한다(가상).",
+  "party_roles": [
+    {
+      "party": "가상회사 A",
+      "role": "피청구인·특허권자(우리 측)"
+    },
+    {
+      "party": "가상회사 B",
+      "role": "청구인·DEMO-P01 실시자"
+    },
+    {
+      "party": "가상 대리인 조직 C",
+      "role": "우리 측 대리인"
+    }
+  ],
+  "patent_id": "DEMO-PATENT-001",
+  "product_id": "DEMO-P01",
+  "related_matter_ids": [
+    "DEMO-RELATED-001"
+  ],
+  "confidential_terms": [
+    "지연 닫힘 내부 설정값",
+    "DEMO-P01 분해 사진"
+  ],
+  "schedule_basis": "D0는 가상 기준일입니다. 실제 날짜·기한이 아닙니다.",
+  "policy_profile": {
+    "git_policy": "none",
+    "allowed_services": [
+      "approved-internal-1",
+      "approved-internal-2"
+    ],
+    "public_services": [
+      "public-search-sandbox"
+    ],
+    "external_search_default": false,
+    "data_classes": {
+      "record/originals": "confidential",
+      "record/internal": "restricted",
+      "public-transfer/outbox": "public-candidate"
+    }
+  }
+}

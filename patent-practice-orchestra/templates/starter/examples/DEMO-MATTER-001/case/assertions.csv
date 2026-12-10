@@ -1,0 +1,5 @@
+assertion_id,issue_id,statement,statement_type,proposed_position
+A-001,I-002,DEMO-P01도 설정 수위에 이른 뒤 잠시 급수를 이어가다 밸브를 닫는다,analysis_opinion,primary_candidate
+A-002,I-002,DEMO-P01은 설정 수위에 이르는 즉시 밸브를 닫는다,party_assertion,opponent
+A-003,I-004,DEMO-P01의 체크 구조는 E-05와 작용효과가 같아 균등하다,analysis_opinion,alternative_candidate
+A-004,I-001,수위 감지부는 감지 방식을 한정하지 않는다,analysis_opinion,primary_candidate

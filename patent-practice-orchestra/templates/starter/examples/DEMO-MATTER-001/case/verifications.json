@@ -1,0 +1,38 @@
+[
+  {
+    "verification_id": "V-001",
+    "subject_id": "CIT-001",
+    "check_type": "exists",
+    "result": "pass",
+    "checked_by": "HUMAN-01",
+    "input_version": "v1",
+    "source_locator": "DEMO-EV-001 printed_page_label=3"
+  },
+  {
+    "verification_id": "V-002",
+    "subject_id": "CIT-001",
+    "check_type": "extract_match",
+    "result": "pass",
+    "checked_by": "CHECKER_B",
+    "input_version": "v1",
+    "source_locator": "DEMO-EV-001 [0015]"
+  },
+  {
+    "verification_id": "V-003",
+    "subject_id": "DEMO-CASELAW-001",
+    "check_type": "exists",
+    "result": "fail",
+    "checked_by": "HUMAN-01",
+    "input_version": "-",
+    "source_locator": "합성 데이터·법적 근거로 사용 불가"
+  },
+  {
+    "verification_id": "V-004",
+    "subject_id": "F-001",
+    "check_type": "original_visual",
+    "result": "unverified",
+    "checked_by": "",
+    "input_version": "v1",
+    "source_locator": "DEMO-EV-003 2쪽"
+  }
+]

@@ -1,0 +1,4 @@
+question_id,issue_id,question,recipient_role,requested_evidence,status,version
+Q-001,I-002,DEMO-P01 실물에서 설정 수위 도달 뒤 밸브가 닫힐 때까지 걸리는 시간과 측정 조건,engineer,측정 기록·영상,draft,v1
+Q-002,I-001,전극식 수위 센서를 같은 탱크 구조에 쓰는 것이 흔한지와 그 근거 자료,engineer,공개 카탈로그·교재,draft,v1
+Q-003,I-004,DEMO-P01 체크 구조가 역류를 막는 원리,engineer,분해 사진·도면,draft,v1

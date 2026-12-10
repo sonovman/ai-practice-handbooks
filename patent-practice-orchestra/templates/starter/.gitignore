@@ -1,0 +1,6 @@
+# 패키지(템플릿) 저장소용 — 사건 작업장용 규칙은 config/case-workspace.gitignore
+dist/
+__pycache__/
+*.pyc
+# 실제 사건명·회사명 등 금지어 목록은 배포하지 않는다(deid_scan.py --deny 로만 사용)
+local-deny*.txt

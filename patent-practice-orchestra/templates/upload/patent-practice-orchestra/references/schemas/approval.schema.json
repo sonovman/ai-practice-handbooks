@@ -1,0 +1,106 @@
+{
+  "$comment": "사람 승인 기록. 해시는 내용 변경을 알아채는 데만 쓰며 승인자 신원을 증명하지 않는다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "approval_id",
+    "approval_type",
+    "decision",
+    "actor_id",
+    "recorded_at",
+    "artifact_refs",
+    "input_snapshot_ref",
+    "conditions",
+    "unresolved_items",
+    "supersedes",
+    "entry_method"
+  ],
+  "properties": {
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "approval_type": {
+      "type": "string",
+      "enum": [
+        "BASIS_APPROVAL",
+        "QUESTION_RELEASE",
+        "PUBLIC_SCOPE_RELEASE",
+        "POSITION_APPROVAL",
+        "COUNSEL_BRIEF_RELEASE",
+        "TRIBUNAL_PACKAGE_RELEASE",
+        "REVIEW_REPLY_RELEASE",
+        "ANALYSIS_REPORT_RELEASE"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "approved_with_conditions",
+        "rework",
+        "hold",
+        "rejected"
+      ]
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recorded_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifact_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "input_snapshot_ref": {
+      "type": "string"
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unresolved_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scope": {
+      "type": "object"
+    },
+    "entry_method": {
+      "type": "string",
+      "enum": [
+        "approval_ui",
+        "manual_file_confirmed"
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+framework,legacy_gate,meaning,approval_types,note
+patent-matter-orchestra(48편),G1,구성요소·용어·예비 쟁점 확정,BASIS_APPROVAL,예비 쟁점 확정은 쟁점표 버전으로 함께 기록
+patent-matter-orchestra(48편),G2,엔지니어 질문지 발송,QUESTION_RELEASE,수신자 범위를 scope에 기록
+patent-matter-orchestra(48편),G3,대리인 전달 요지서,POSITION_APPROVAL+COUNSEL_BRIEF_RELEASE,주장 선택과 문서 전달을 두 기록으로 나눔
+patent-matter-orchestra(48편),G4,대리인 서면 검수 의견 확정·회신,REVIEW_REPLY_RELEASE,실제 회신 발송은 별도 지시
+patent-orchestra(38편),G1,분석 보고서 작성 진행,ANALYSIS_REPORT_RELEASE,보고서 확정 전 보완 결정 포함
+(48편 T9 public-room 절차),—,공개 조사 검색어·범위 반출,PUBLIC_SCOPE_RELEASE,기존에는 관문 번호 없이 규칙으로만 관리
+비공개 심판 키트,첫 관문,기준 청구항·구성·쟁점표 확정,BASIS_APPROVAL,번호가 아니라 의미로 대응
+비공개 심판 키트,주장 선택 관문,주위적·예비적·보류 주장 선택,POSITION_APPROVAL,보류·폐기 주장도 기록
+비공개 심판 키트,최종 전달 관문,심판서면·증거인부서·기일 문답 전달본,TRIBUNAL_PACKAGE_RELEASE,제출은 별도 지시

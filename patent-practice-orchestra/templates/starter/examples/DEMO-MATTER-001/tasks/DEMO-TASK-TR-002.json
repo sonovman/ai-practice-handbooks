@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "matter_id": "DEMO-MATTER-001",
+  "input_snapshot": "DEMO-SNAPSHOT-001",
+  "module_version": "0.1.0",
+  "task_id": "DEMO-TASK-TR-002",
+  "attempt_id": "attempt-001",
+  "module": "tribunal-rebuttal",
+  "profile": "scope-confirmation",
+  "purpose": "DEMO-TASK-TR-001 반박안에 대한 반대편 공격 검토(원래 초안은 고치지 않음)",
+  "issue_ids": [
+    "I-002"
+  ],
+  "requires_approvals": [
+    "APR-BASIS-APPROVAL-001"
+  ],
+  "assignment": {
+    "role": "opposing_reviewer",
+    "agent_profile": "CHECKER_B",
+    "execution_mode": "two-cli"
+  },
+  "depends_on": [
+    "DEMO-TASK-TR-001"
+  ],
+  "read_scope": [
+    "work/DEMO-TASK-TR-001",
+    "record/originals/DEMO-EV-002.txt",
+    "record/originals/DEMO-EV-003.txt"
+  ],
+  "write_scope": [
+    "work/DEMO-TASK-TR-002/attempt-001"
+  ],
+  "required_outputs": [
+    "attack.md",
+    "result.json"
+  ],
+  "network_policy": "approved_internal_analysis_only",
+  "external_search": false,
+  "return_to": "matter.position_review"
+}

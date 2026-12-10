@@ -1,0 +1,5 @@
+# 시험용 가상 발췌 — 예전 키트 문서에 적혀 있던 형식(설치본에서 다시 확인해야 함)
+orca orchestration run-create --environment local --objective
+orca orchestration worker-start --environment local --spec-file --task-title --worktree current --agent
+orca orchestration gate-create
+orca orchestration gate-resolve

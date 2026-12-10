@@ -1,0 +1,5 @@
+evidence_id,title,original_ref,access_class,version
+DEMO-EV-001,가상 특허공보(합성 텍스트),record/originals/DEMO-EV-001.txt,confidential,v1
+DEMO-EV-002,청구인 측 확인대상발명 설명서(합성),record/originals/DEMO-EV-002.txt,confidential,v1
+DEMO-EV-003,가상 작동 시험 기록(합성),record/originals/DEMO-EV-003.txt,restricted,v1
+DEMO-EV-004,DEMO-RELATED-001 종전 서면 발췌(합성),record/originals/DEMO-EV-004.txt,confidential,v1

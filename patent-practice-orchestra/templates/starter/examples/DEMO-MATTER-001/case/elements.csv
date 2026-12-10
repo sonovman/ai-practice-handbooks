@@ -1,0 +1,6 @@
+element_id,claim_version_ref,text_span,description_ref,figure_ref
+E-01,CLAIM-001@v1,물을 담는 저수 탱크,DEMO-EV-001 [0011],도1 · 10
+E-02,CLAIM-001@v1,탱크 안의 수위를 감지하는 수위 감지부,DEMO-EV-001 [0012],도2 · 20
+E-03,CLAIM-001@v1,감지 신호에 따라 급수관을 여닫는 급수 밸브,DEMO-EV-001 [0013],도2 · 30
+E-04,CLAIM-001@v1,설정 수위에 이르면 지연 시간 뒤 급수 밸브를 닫는 제어부,DEMO-EV-001 [0015],도3
+E-05,CLAIM-001@v1,급수관으로 물이 되돌아가지 않게 하는 역류 방지부,DEMO-EV-001 [0017],도2 · 50

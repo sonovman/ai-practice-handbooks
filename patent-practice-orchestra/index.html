@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>특허 실무 통합 오케스트라 — 사건 관리·심판 반박·선행조사를 작업 계약과 승인으로 잇기</title>
+<meta name="description" content="patent-matter-orchestra(사건 관리)·tribunal-rebuttal(심판 반박)·patent-orchestra(선행조사·대응표)·Orca(실행)를 네 계층으로 나누고, 작업 계약·공통 사건 데이터·의미 기반 승인으로 잇는 설계와 최소 구현. 도구 9종과 시험 53개, 합성 사건 DEMO-MATTER-001 세 시나리오 시범.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <a class="brand" href="../">AI 실무 핸드북</a>
+  <div class="links">
+    <a href="templates/">템플릿</a>
+    <a href="https://github.com/sonovman/ai-practice-handbooks">GitHub ↗</a>
+  </div>
+</div></div>
+
+<div class="doc">
+  <aside class="side">
+    <div class="label">차례</div>
+    <ol>
+      <li><a href="#s0">한 줄 결론</a></li>
+      <li><a href="#s1">1. 네 계층</a></li>
+      <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
+      <li><a href="#s3">3. 조사 근거 네 갈래</a></li>
+      <li><a href="#s4">4. 재사용·수정·분리</a></li>
+      <li><a href="#s5">5. 모듈 호출·반환 계약</a></li>
+      <li><a href="#s6">6. 공통 데이터와 근거 추적</a></li>
+      <li><a href="#s7">7. 역할·권한·작업 공간</a></li>
+      <li><a href="#s8">8. 의미 기반 승인</a></li>
+      <li><a href="#s9">9. 기밀자료와 공개 조사</a></li>
+      <li><a href="#s10">10. Orca·수동 실행 어댑터</a></li>
+      <li><a href="#s11">11. 키트 따라 하기</a></li>
+      <li><a href="#s12">12. 세 시나리오 시범</a></li>
+      <li><a href="#s13">13. 앱·Antigravity에서</a></li>
+      <li><a href="#s14">14. 검증 항목과 인수 기준</a></li>
+      <li><a href="#s15">15. 이행 계획과 남은 결정</a></li>
+      <li><a href="#s16">16. 주의할 점</a></li>
+      <li><a href="#s17">부록 · 출처</a></li>
+    </ol>
+  </aside>
+
+<main>
+  <div class="eyebrow">핸드북 53 · IP 실무</div>
+  <h1>특허 실무 통합 오케스트라 — 사건 관리·심판 반박·선행조사를 작업 계약과 승인으로 잇기</h1>
+  <p class="lead">특허 분쟁 사내 대응(<a href="../patent-matter-orchestra/">48편</a>), Orca 특허분석 오케스트라(<a href="../orca-agents/">38편</a>), 그리고 작성자가 실제 심판 대응에 쓰던 비공개 반박 키트. 셋 다 쓸 만하지만 따로 놀았습니다. 관문 번호(G1~G4)는 키트마다 뜻이 다르고, 진행 판정은 “파일이 있나”였으며, 사건 폴더가 상위 저장소 안에 들어가도 알아채지 못했습니다. 이 편은 세 키트를 <strong>한 폴더로 합치지 않고</strong>, 상위 업무가 전문 모듈을 <strong>작업 계약</strong>으로 부르고, 결과를 <strong>공통 사건 데이터</strong>와 <strong>의미 기반 승인</strong>에 묶는 통합 패키지 <code>patent-practice-orchestra</code>를 설계하고 최소 구현까지 만듭니다.</p>
+  <div class="meta">
+    <b>독자</b><span>심사·심판·소송을 AI 에이전트와 함께 대응하는 사내 변리사·사내 변호사, 48편·38편 키트를 이미 쓰는 분, 특허 업무용 에이전트 체계를 설계하는 담당자</span>
+    <b>분량</b><span>읽기 약 35분 · 시범 실행 약 5분 · 템플릿(스킬 2개 · 규칙 2개 · 정책 3종 · 스키마 4종 · 도구 9종과 시험 53개 · 프롬프트 7종 · 합성 사건 1건 · 세 시나리오 시범 기록)</span>
+    <b>판</b><span>1.0 · 2026. 12. 10.</span>
+  </div>
+
+  <section id="s0">
+    <div class="key">
+      <div class="eyebrow">한 줄 결론</div>
+      <p style="font-size:19px;font-weight:600;line-height:1.6;margin:8px 0 10px">상위 업무가 사건 상태·사람 승인·최종 책임을 쥐고, 심판·조사 모듈은 “이 쟁점, 이 입력, 여기에만 써라”라는 작업 계약으로 불려 와서 근거·반대 의견·미확인 사항을 반환만 하게 하세요. 채택은 사람이 의미별 승인으로 하고, 입력이 바뀌면 그 승인이 기대던 산출물을 도구가 찾아 다시 열게 합니다.</p>
+      <p style="opacity:.75;font-size:15px">Orca는 실행 수단일 뿐 판단·승인 권한이 없습니다. Orca가 없어도 같은 계약과 인계 카드로 두 CLI·데스크톱 앱·한 에이전트 순차 작업으로 돌릴 수 있고, 그 경우 “자동 상태 수신 없음”이라고 기록합니다. 실행이 성공했다는 사실과 업무 검증을 마쳤다는 사실은 다른 값입니다.</p>
+    </div>
+    <div class="note"><b>무엇을 확인했나</b> — 출발점은 작성자의 통합 설계서(이 편의 원고)입니다. 공개 자료(48편·38편의 웹 페이지·배포 ZIP·키트 파일)는 2026. 12. 10. 작성자 PC의 저장소 클론에서 직접 다시 읽고 시험 함수 수, <code>.gitignore</code> 활성 여부, 시작 점검의 Git 검사 범위, 진행 판정 방식, 스킬 사본 일치 여부를 대조했습니다. Orca 오케스트레이션 명령은 같은 날 <a href="https://orca.dev/docs/cli/orchestration">orca.dev 공식 문서</a>로 확인했습니다. <b>비공개 심판 키트는 이번에 직접 열람하지 않았고</b>, 그 키트에 관한 내용은 설계서의 조사 결과를 따르되 구조와 규칙만 일반화했습니다. 패키지 도구 9종은 시험 53개를 통과했고, <a href="templates/sample/">시범 기록</a>은 도구가 실제로 출력한 그대로입니다. Orca와 데스크톱 앱은 작성 환경(리눅스 서버)에서 실행하지 못했습니다. 유튜브 링크는 제공되지 않았습니다.</div>
+    <div class="note"><b>합성 예시 안내</b> — 이 편의 사건(DEMO-MATTER-001, 가상의 특허 권리범위확인심판), 당사자(가상회사 A·B), 대리인(가상 대리인 조직 C), 제품(가상 자동급수장치 DEMO-P01), 특허(DEMO-PATENT-001), 관련 사건(DEMO-RELATED-001), 구성요소 E-01~E-05, 쟁점 I-001~I-004, 질문 Q-, 증거 DEMO-EV-, 일정 D0·D0+7일·D0+14일·D0+30일은 모두 구조를 설명하려고 만든 합성 자료입니다. DEMO-CASELAW-001은 판례 확인 절차를 보이기 위한 시험 ID이며 <b>법적 근거로 사용할 수 없습니다.</b> 이 편은 일반 안내이며 개별 사건의 법률 의견이 아닙니다.</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="no">01</span>네 계층 — 누가 무엇을 책임지나</h2>
+    <div class="graph">
+      <div class="node end"><span class="id">사람</span><b>사건 담당 변리사·사내 변호사</b><p>기준 확정 · 질문지 발송 · 공개 조사 범위 · 주장 선택 · 전달본 · 회신 — 의미별 승인 8종</p></div>
+      <div class="edge"><span>승인 기록(approvals/)이 기준</span></div>
+      <div class="node dark"><span class="id">가 상위 업무</span><b>patent-matter-orchestra — 사건 전체의 상태와 책임</b><p>접수 → 기술 이해 → 질문·답변 → 쟁점 갱신 → 요지서 → 대리인 서면 검수 · 공통 사건 데이터(case/) · 반환물 검수</p></div>
+      <div class="edge"><span>작업 계약(tasks/*.json)으로 호출</span></div>
+      <div class="node"><span class="id">나 심판 전문</span><b>tribunal-rebuttal — 쟁점 하나를 깊게</b><p>원본 대조 · 구성요소별 반박 · 종전 진술 정합성 · 반대편 공격 · 주위적·예비적 후보 · 증거인부·기일 문답 · 프로필: 권리범위확인 / 무효</p></div>
+      <div class="node"><span class="id">다 조사·대응표</span><b>patent-orchestra — 문헌과 대응표</b><p>조사 목적·기준일 · 승인된 공개 입력만 · 문헌번호·공개일·문단·검색식 · prior_art / scope_comparison · “미개시”와 “미확인” 구별</p></div>
+      <div class="edge"><span>result.json으로 반환 — 자동 채택 없음</span></div>
+      <div class="node"><span class="id">라 실행</span><b>Orca 어댑터 · 수동 어댑터(두 CLI · 데스크톱 카드 · 순차)</b><p>Run·Task·Worker·메시지·관문 표시 · 중복 실행 방지 · 법률 판단·주장 채택·외부 전달 승인 권한 없음</p></div>
+      <div class="loop"><b>되돌아가는 길</b> — 기준 청구항이 바뀌면 S1 기술 이해로, 핵심 증거가 바뀌면 그 증거에 기댄 사실·주장으로, 답변이 추정이면 추가 질문으로, 강한 반대 논리가 남으면 주장 보강·축소·보류로, 승인 뒤 실질 수정이면 그 승인을 다시.</div>
+    </div>
+    <p>상위 흐름은 <b>접수 → 기술 이해 → BASIS_APPROVAL → 질문지 → QUESTION_RELEASE → 답변·근거 → 쟁점 갱신 → (필요할 때만) 전문 모듈 → 주장 검토 → POSITION_APPROVAL → 요지서 → COUNSEL_BRIEF_RELEASE → 대리인 서면 검수 → REVIEW_REPLY_RELEASE</b>입니다. 전문 모듈은 모든 사건에 강제하지 않고, 상위 업무가 “이 쟁점은 더 깊게 봐야 한다”고 판단할 때만 부릅니다.</p>
+    <div class="note"><b>이름은 그대로 둡니다</b> — 통합 패키지 이름은 가칭 <code>patent-practice-orchestra</code>로 두되, 세 모듈은 기존 이름(patent-matter-orchestra · tribunal-rebuttal · patent-orchestra)을 그대로 씁니다. 이미 설치한 스킬·프롬프트·습관을 깨지 않기 위해서입니다. 대안으로 상위 업무 이름을 패키지 이름으로 쓰는 방법도 있지만, 그러면 “사건 관리 스킬”과 “패키지 전체”가 같은 이름이 되어 문서에서 둘을 구별하기 어렵습니다.</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="no">02</span>처음 접근과 바뀐 점</h2>
+    <p>설계서는 세 체계를 조사해 네 계층·계약·승인·기밀 경계를 정했습니다. 그 골격은 그대로 따랐습니다. 이 편은 설계서를 <b>최소 구현으로 옮기고 도구로 시험하면서</b> 아래를 바꾸거나 구체화했습니다.</p>
+
+    <div class="note"><b>① 세 키트를 한 폴더에 합치기 → 계약·데이터·승인을 먼저 정의하고 기존 키트를 연결</b> — 파일을 모으면 관문 번호·폴더 이름·금지 규칙이 서로 충돌합니다. 공통 스키마 4종(작업·반환·승인·사건)을 먼저 만들고, 기존 스킬은 그 형식으로 입력을 받고 결과를 돌려주게 했습니다. 48편·38편 키트는 고치지 않고 그대로 둡니다.</div>
+    <div class="note"><b>② G1~G4 번호 병합 → 의미 기반 승인 ID 8종</b> — 48편의 G1(구성요소 확정)과 38편의 G1(보고서 작성 진행)은 이름만 같습니다. 번호를 버리고 승인 대상과 행위로 이름을 붙였습니다(<a href="#s8">8장</a>). 한 화면에서 여러 결정을 해도 기록은 나눕니다.</div>
+    <div class="note"><b>③ “파일이 있으면 완료” → 해시·입력 버전·승인 대상으로 판정</b> — 48편의 진행 현황 도구는 산출물 파일의 존재와 관문 파일의 체크 표시로 단계를 판정합니다. 승인 뒤 한 줄만 고쳐도 알 수 없습니다. 승인 기록에 대상 파일의 해시를 남기고, 지금 파일과 다르면 그 승인으로 전달할 수 없게 했습니다(<code>approval_check.py</code>).</div>
+    <div class="note"><b>④ “작업장 루트에 .git이 있으면 원격 검사” → 상위 저장소·활성 제외 규칙·허용 서비스까지</b> — 48편·비공개 키트의 시작 점검은 작업장 바로 아래 <code>.git</code>만 봅니다. 사건 폴더가 템플릿 저장소 안에 들어가면 놓칩니다. 상위 폴더까지 올라가며 저장소를 찾고, 로컬 Git을 허용한 경우에도 <code>.gitignore</code>의 제외 규칙이 주석이 아닌지, 역할 설정이 사건 정책의 허용 서비스를 벗어나지 않는지 봅니다(<code>workspace_preflight.py</code>).</div>
+    <div class="note"><b>⑤ Orca 명령을 지침에 고정 → 설치본 기능을 확인하고 명령안만 만드는 어댑터</b> — 예전 키트 문서의 <code>worker-start --spec-file</code>과 <code>reply</code>는 2026. 12. 10. 공식 문서에 없고, 공식 문서는 <code>task-create --spec</code> 뒤 <code>worker-start --task</code>를 씁니다. 어댑터는 설치본 안내 출력에서 찾은 명령만으로 명령안을 만들고, 찾지 못하면 추측하지 않고 수동 모드로 돌립니다. 명령을 직접 실행하지도 않습니다.</div>
+    <div class="note"><b>⑥ 같은 폴더에 다시 쓰기 → 작업·시도별 폴더와 중복 실행 방지 키</b> — 재실행은 <code>work/&lt;작업&gt;/&lt;시도&gt;/</code>에 새로 쓰고, 이전 결과는 미채택으로 남깁니다. 같은 입력의 실행이 진행 중이거나 시작 여부가 불명하면 새 워커를 띄우지 않습니다.</div>
+    <div class="note"><b>⑦ 검색어만 조심 → 승인된 바이트만 반출, 걸린 내용은 다시 적지 않기</b> — 반출 후보 파일의 해시를 승인에 묶어, 승인 뒤 한 단어라도 넓히면 반출이 막힙니다. 점검 보고에는 몇째 줄에 어떤 유형이 걸렸는지만 적고 문구를 되풀이하지 않습니다. 공개정보끼리의 조합 노출은 도구로 판정할 수 없어 사람 검토 항목으로 남겼습니다.</div>
+    <div class="note"><b>⑧ 설계서의 시나리오 점검(문서상) → 도구로 돌린 세 시나리오</b> — 설계서는 세 시나리오를 문서로 연결해 보았습니다. 이 편은 합성 사건으로 정상 흐름과 자료 누락·승인 보류·기준 청구항 변경을 실제 도구로 돌려 출력 그대로 실었습니다. 다만 ‘사람’의 결정과 ‘AI 워커’의 산출물은 시범 스크립트가 만든 합성 입력입니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="no">03</span>조사 근거 네 갈래 — 문서 · 구현 · 시험 기록 · 이번 확인</h2>
+    <p>같은 사실이라도 어디서 확인했는지에 따라 무게가 다릅니다. 표의 기호: <b>①</b> 문서에 설명된 설계 · <b>②</b> 실제 파일·코드에 구현된 기능 · <b>③</b> 작성자가 남긴 시험·시범 기록 · <b>④</b> 이번 조사에서 직접 확인한 사실.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>항목</th><th>확인 내용</th><th>근거</th><th>설계 반영</th></tr></thead>
+      <tbody>
+        <tr><th>48편 시험</th><td>시험 함수 20개(<code>test_tools.py</code>), 가상 사건 처음부터 끝까지 시범 기록</td><td>② 코드 · ③ <a href="../patent-matter-orchestra/templates/sample/demo-log.txt">demo-log.txt</a> · ④ 함수 수 재계산</td><td>도구는 재사용하되 판정 기준 보완</td></tr>
+        <tr><th>38편 시험</th><td>시험 함수 17개</td><td>② · ④ 재계산</td><td>조사 모듈의 기초</td></tr>
+        <tr><th>비공개 심판 키트 시험</th><td>설계서에 시험 33개 통과 기록</td><td>③ 설계서가 인용한 기록 — 이번에 재실행·열람하지 않음</td><td>통과 사실을 이 편의 근거로 쓰지 않음</td></tr>
+        <tr><th>48편 <code>.gitignore</code></th><td>기록·작업물·답변 제외 세 줄이 주석 상태. “사건 폴더에서 git을 쓰면 #을 지우라”는 안내가 함께 있음. 배포 ZIP과 저장소 파일 내용이 같음(줄바꿈만 다름)</td><td>② · ④ 대조</td><td>사람이 #을 지우는 단계를 잊어도 잡도록 활성 여부를 도구가 검사</td></tr>
+        <tr><th>48편 웹 안내 vs 배포본</th><td>1.1판 웹 페이지(2026. 12. 10.)는 로컬 git(원격 없음)으로 Add Repo 등록을 권하고, 같은 페이지 8장과 1.0판 배포 ZIP(파일 날짜 2026. 12. 3.)의 흐름은 폴더 등록(<code>--kind folder</code>) 기준</td><td>① 웹 · ② ZIP · ④ 대조</td><td>업무 절차를 등록 방식과 분리. 사건 작업장 기본값은 Git 없음(git_policy=none)</td></tr>
+        <tr><th>시작 점검의 Git 범위</th><td>48편 <code>matter_preflight.py</code>는 작업장 루트의 <code>.git</code>이 있을 때만 원격 검사. 비공개 키트도 같은 방식(설계서)</td><td>② · ④(48편) · 설계서(비공개)</td><td>상위 저장소 편입 탐지 추가</td></tr>
+        <tr><th>진행 판정</th><td>48편 <code>matter_status.py</code>는 산출물 파일 존재와 관문 파일의 <code>[x] 진행</code> 표시로 판정</td><td>② · ④</td><td>해시·입력 스냅샷·승인 대상 판정으로 교체</td></tr>
+        <tr><th>스킬 사본 일치</th><td>38편 <code>.agents/skills</code>와 <code>.claude/skills</code>의 SKILL.md 바이트 동일. 48편은 사본 1개</td><td>④ 해시 비교</td><td>단일 원본에서 배포 묶음 생성(build_upload.py)</td></tr>
+        <tr><th>CLI·데스크톱 역할표</th><td>48편: CLI는 T1~T9 작업을 claude·codex에, 데스크톱은 기록(R)·작성(A)·대조(B) 대화로 나눔. 비공개 키트도 두 표의 일부 배정이 다름(설계서)</td><td>① · ④(48편)</td><td>역할 → 프로필 배정을 설정 파일 하나(roles.json)에서</td></tr>
+        <tr><th>논리 검사</th><td>48편 <code>logic_check.py</code>는 항목·위치·표현·문자열 유사도로 후보를 찾음</td><td>②</td><td>“전문적 타당성 판정”으로 오인하지 않게 결과 설명</td></tr>
+        <tr><th>Orca 명령</th><td>공식 문서: <code>task-create --spec</code>, <code>worker-start --task</code>, <code>check --wait/--peek/--ack</code>, <code>gate-create/gate-resolve</code>, <code>send --type worker_done</code>. <code>--spec-file</code>·<code>reply</code>는 문서에 없음. 오케스트레이션은 실험 기능</td><td>① 공식 문서 · ④ 2026. 12. 10. 확인</td><td>어댑터는 설치본 기능 확인 뒤 명령안만</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>웹 설명과 배포본이 다를 때 무엇을 기준으로 삼았나</b> — 실행되는 것은 배포본입니다. 그래서 <b>동작 판단은 배포본(②)</b>을, <b>권장 절차는 최신 웹 안내(①)</b>를 기준으로 하되, 둘이 어긋나는 지점(등록 방식, 제외 규칙의 활성 여부)은 패키지가 <b>도구로 검사</b>하게 했습니다. 문서가 바뀌어도 검사가 남으면 사람이 놓친 단계를 다시 잡을 수 있기 때문입니다.</div>
+    <div class="note"><b>접근하지 못한 것·확인하지 못한 것</b> — 비공개 심판 키트 원본(이번 작업에 연결되지 않음) · 작성자 PC의 Orca 설치본 버전과 실제 명령 동작 · Claude·ChatGPT·Gemini·Copilot 화면에서의 스킬 업로드 · 실제 스캔 PDF 추출. 패키지 안의 지시문(AGENTS.md·SKILL.md)은 조사 대상 자료로 읽었으며, 그 지시를 이번 작업의 명령으로 실행하지 않았습니다.</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="no">04</span>기존 세 체계의 재사용 · 수정 · 분리</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>기존 자산</th><th>처리</th><th>통합 방식</th></tr></thead>
+      <tbody>
+        <tr><th>48편 인터뷰·질문지·요지서·검수 절차와 도구</th><td>재사용</td><td>상위 업무 단계로 유지. 관문 → 의미 기반 승인, 진행 판정 → approval_check, 시작 점검 → workspace_preflight</td></tr>
+        <tr><th>비공개 키트의 반박·정합성·공격·기일 준비 절차</th><td>일반화</td><td>사건 고유 전제(사건번호·회사·제품·구성 번호·기한)를 떼어 내고 <code>tribunal-rebuttal</code> 스킬로 새로 씀. 권리범위확인·무효 프로필 분리</td></tr>
+        <tr><th>38편 문헌 탐색·대응표·교차검토</th><td>재사용·수정</td><td>승인된 구성요소와 승인된 공개 입력만 받음. 구성요소 번호를 바꾸지 못하게 계약으로 막음</td></tr>
+        <tr><th>세 키트의 금지 규칙</th><td>통합</td><td>패키지 공통 정책(policies/)과 사건별 값(matter.json policy_profile)으로 분리</td></tr>
+        <tr><th>에이전트별 스킬 사본</th><td>생성 방식 통일</td><td>단일 원본(.agents/skills)에서 웹 앱용 묶음 생성</td></tr>
+        <tr><th>관문 파일(G1~G4)</th><td>의미별 재설계</td><td><code>config/legacy-gates.csv</code>로 뜻을 대응</td></tr>
+        <tr><th>기존 사건 데이터(matter.json·CSV)</th><td>필드만 참고</td><td>공통 스키마로 필드 수준 이행(<a href="#s6">6장</a>). 실제 값은 배포·예시에 넣지 않음</td></tr>
+        <tr><th>기존 시범 데이터·로그</th><td>분리·대체</td><td>원래 사건과 무관한 합성 사건 DEMO-MATTER-001로 새로 만듦</td></tr>
+        <tr><th>Orca 명령 예제</th><td>어댑터로 이동</td><td>업무 지침에서 명령 문자열을 빼고 <code>run_adapter.py</code>가 설치본 기능에 맞춰 명령안 생성</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="no">05</span>모듈 호출·반환 계약</h2>
+    <p>모든 호출서(<code>tasks/&lt;task_id&gt;.json</code>)에는 같은 항목이 들어갑니다: <code>task_id · attempt_id · matter_id · module · profile · purpose · issue_ids · input_snapshot · requires_approvals · assignment(role, agent_profile, execution_mode) · depends_on · read_scope · write_scope · required_outputs · network_policy · external_search · return_to · module_version</code>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>계약 항목</th><th>심판 전문 tribunal-rebuttal</th><th>조사·대응표 patent-orchestra</th></tr></thead>
+      <tbody>
+        <tr><th>호출 목적·조건</th><td>특정 쟁점의 구성 대비·종전 진술 정합성·공격 검토·증거인부·기일 문답이 부족할 때</td><td>선행기술 조사(prior_art) 또는 구성 대비표(scope_comparison)가 필요할 때</td></tr>
+        <tr><th>필수 입력</th><td>BASIS_APPROVAL로 승인된 기준 청구항·구성요소, 쟁점 ID, 입력 스냅샷</td><td>조사 목적·기준일·승인된 구성요소. prior_art는 PUBLIC_SCOPE_RELEASE로 승인된 공개 묶음</td></tr>
+        <tr><th>선택 입력</th><td>기존 주장 초안, 관련 사건 진술표, 추가 시험 요청</td><td>기존 검색식, 이미 아는 문헌</td></tr>
+        <tr><th>시작 전 조건</th><td colspan="2"><code>contract_check.py</code> 실패 0 — 형식 · 쟁점 존재 · 스냅샷 해시 일치 · 선행 승인 유효 · 쓰기 범위 한 곳 · 다른 작업과 경로 겹침 없음 · 외부 검색 조건</td></tr>
+        <tr><th>읽기 / 쓰기</th><td>read_scope의 스냅샷·원본 / <code>work/&lt;작업&gt;/&lt;시도&gt;/</code>만</td><td>prior_art: 공개 작업장 input/만, scope_comparison: 사건 작업장(외부 검색 금지) / 같은 규칙</td></tr>
+        <tr><th>필수 산출물</th><td>argument.md · evidence-links.csv · risks.md · (공격) attack.md · (기일) hearing-qa.md · evidence-admission.md · result.json</td><td>search-log.csv · 후보 문헌표 · 대응표 · 교차검토 · result.json</td></tr>
+        <tr><th>완료 기준</th><td>주장마다 진술 성격·원본 위치·불리한 자료·반대 의견·미확인 사항</td><td>문헌마다 문헌번호·공개일·문단·URL·확인일·확인 수준, 검색 한계</td></tr>
+        <tr><th>사람 결정</th><td>POSITION_APPROVAL · TRIBUNAL_PACKAGE_RELEASE</td><td>PUBLIC_SCOPE_RELEASE · ANALYSIS_REPORT_RELEASE</td></tr>
+        <tr><th>반환 위치</th><td>matter.position_review</td><td>matter.evidence_review</td></tr>
+        <tr><th>재실행</th><td colspan="2">새 attempt_id + retry_of. 이전 결과는 미채택으로 보존. 검색어 확대는 새 반출 승인</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>반환 상태</th><th>뜻</th><th>상위 처리</th></tr></thead>
+      <tbody>
+        <tr><th>ready_for_review</th><td>필수 결과와 검사 보고 준비</td><td>상위 검수. <b>자동 채택 금지</b></td></tr>
+        <tr><th>partial</th><td>일부만 준비</td><td>완료·제외 범위 확인</td></tr>
+        <tr><th>needs_input</th><td>원본·설정 부족 — missing_inputs 필수</td><td>보완 요청 뒤 새 attempt</td></tr>
+        <tr><th>needs_decision</th><td>사람 선택 필요 — requested_decisions 필수</td><td>선택지와 영향 제시</td></tr>
+        <tr><th>failed</th><td>실행·형식·필수 검사 실패</td><td>원인 확인 후 재시도</td></tr>
+        <tr><th>cancelled</th><td>중단</td><td>미채택으로 보존</td></tr>
+      </tbody>
+    </table></div>
+    <h3>권리범위확인과 무효는 이름만 바꿔 처리하지 않는다</h3>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>권리범위확인(scope-confirmation)</th><th>무효(invalidation)</th></tr></thead>
+      <tbody>
+        <tr><th>검토 대상</th><td>확인대상발명이 기준 청구항의 권리범위에 속하는지</td><td>다투는 청구항 버전이 주장된 무효 사유에 해당하는지</td></tr>
+        <tr><th>기준 청구항</th><td>등록 청구항(정정이 있으면 확정 버전 확인)</td><td>다투는 버전 — 정정 청구가 있으면 정정 전후 둘 다</td></tr>
+        <tr><th>필요 자료</th><td>확인대상발명 설명서·도면, 실물·시험 자료</td><td>사유별 인용자료와 공개 시점, 정정 관련 자료</td></tr>
+        <tr><th>판단 구조</th><td>구성요소별 대응(문언 → 균등) · 설명서와 실물의 차이 · 자유실시기술 항변 여부</td><td>사유별 대응표 · 결합 동기·사후고찰 · 정정 영향</td></tr>
+        <tr><th>산출물</th><td>구성별 대응·반박 · 설명서·실물 차이표 · 기일 문답</td><td>사유별 대응표 · 인용자료 대조 · 정정 영향 검토</td></tr>
+      </tbody>
+    </table></div>
+    <p>조사 모듈도 <b>prior_art</b>(기준일과 문헌 공개정보가 필요, 공개 작업장에서만)와 <b>scope_comparison</b>(비교 대상과 그 증거가 필요, 비공개 제품자료를 쓰므로 공개 작업장에서 하지 않음)을 구별합니다. 프로필은 무엇을 검토할지만 정하고 결론을 미리 고정하지 않습니다.</p>
+    <div class="code">
+      <div class="head"><span>호출서 예 — 합성 사건, 쟁점 I-002를 심판 모듈로</span><button class="copy">복사</button></div>
+<pre><code>{
+  "schema_version": "1.0",
+  "task_id": "DEMO-TASK-TR-001",
+  "attempt_id": "attempt-001",
+  "matter_id": "DEMO-MATTER-001",
+  "module": "tribunal-rebuttal",
+  "profile": "scope-confirmation",
+  "purpose": "I-002 구성 대비 반박안과 근거 연결",
+  "issue_ids": ["I-002"],
+  "input_snapshot": "DEMO-SNAPSHOT-001",
+  "requires_approvals": ["APR-BASIS-APPROVAL-001"],
+  "assignment": {"role": "argument_author", "agent_profile": "WRITER_A", "execution_mode": "two-cli"},
+  "depends_on": [],
+  "read_scope": ["snapshots/DEMO-SNAPSHOT-001", "case/elements.csv", "case/issues.csv", "case/facts.csv",
+                 "record/originals/DEMO-EV-002.txt", "record/originals/DEMO-EV-003.txt"],
+  "write_scope": ["work/DEMO-TASK-TR-001/attempt-001"],
+  "required_outputs": ["argument.md", "evidence-links.csv", "risks.md", "result.json"],
+  "network_policy": "approved_internal_analysis_only",
+  "external_search": false,
+  "return_to": "matter.position_review",
+  "module_version": "0.1.0"
+}</code></pre>
+    </div>
+    <p>상위 업무가 “I-002의 구성 대비와 종전 진술 검토가 부족하다”고 판단하면 그 쟁점에 필요한 파일만 스냅샷으로 고정하고 이 호출서를 만듭니다. 모듈은 반박안·불리한 자료·공격 검토·미확인 사항을 돌려주고, 상위 업무가 출처와 검증 상태를 확인해 사람의 POSITION_APPROVAL을 받은 뒤에야 사건의 승인된 주장 집합에 넣습니다.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="no">06</span>공통 데이터와 근거 추적</h2>
+    <p>기존 <code>matter.json</code>과 CSV 방식을 유지합니다. 데이터베이스나 서비스는 추가하지 않았습니다. 여러 항목 사이의 관계는 셀 하나에 몰아넣지 않고 <code>links.csv</code>로 따로 둡니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>파일</th><th>핵심 열</th></tr></thead>
+      <tbody>
+        <tr><th>case/matter.json</th><td>matter_id · procedure · jurisdiction · objective · party_roles · related_matter_ids · policy_profile(git_policy · allowed_services · public_services · external_search_default · data_classes)</td></tr>
+        <tr><th>case/deadlines.csv</th><td>deadline_id · action · due_at · timezone · source_ref(기한의 출처) · completion_status · confirmed_by</td></tr>
+        <tr><th>case/claims.csv · elements.csv</th><td>claim_id · version · basis_status · approval_id / element_id · claim_version_ref(CLAIM-001@v1) · text_span · description_ref · figure_ref</td></tr>
+        <tr><th>case/issues.csv · assertions.csv</th><td>issue_id · type · question · status · owner · element_ids / assertion_id · issue_id · statement · statement_type · proposed_position</td></tr>
+        <tr><th>case/questions.csv · answers.csv</th><td>question_id · recipient_role · requested_evidence · version / answer_id · question_id · respondent · answered_at · confidence · evidence_ids</td></tr>
+        <tr><th>case/facts.csv</th><td>fact_id · <b>subject_id(대상)</b> · property · value · <b>unit</b> · <b>conditions(측정 조건)</b> · statement_type · source</td></tr>
+        <tr><th>case/evidence.csv · citations.csv</th><td>evidence_id · original_ref · access_class · version / citation_id · locator(<b>pdf_page_index · printed_page_label</b> · paragraph · figure) · verification_ref</td></tr>
+        <tr><th>case/caselaw.csv · prior_statements.csv</th><td>caselaw_id · status(원문 확인 상태) / statement_id · related_matter_id · premise · affected_issue_id</td></tr>
+        <tr><th>case/verifications.json</th><td>subject_id · <b>check_type</b> · result · checked_by · input_version · source_locator</td></tr>
+        <tr><th>case/links.csv · artifacts.json</th><td>from_id · relation · to_id · version_ref / artifact_id · path · inputs</td></tr>
+        <tr><th>approvals/ · snapshots/</th><td>승인 기록(<a href="#s8">8장</a>) / 입력 파일 경로·해시 목록(원본을 복제하지 않음)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div class="box"><span class="tag">진술 성격</span><h4>무슨 말인가</h4><p>confirmed_fact(확인된 사실) · party_assertion(당사자 주장) · engineer_estimate(엔지니어 추정) · analysis_opinion(분석 의견) · unverified(미확인)</p></div>
+      <div class="box"><span class="tag">확인 종류</span><h4>무엇을 확인했나</h4><p>exists(문헌 존재) · extract_match(추출문 대조) · original_visual(원본 시각 확인) · context_review(문맥 검토) · expert_application(전문 적용 검토) — 하나의 “검증 완료”로 합치지 않음</p></div>
+    </div>
+    <p>엔지니어가 “확인”이라고 답했다는 사실만으로 패키지가 그 내용을 독립 검증된 사실로 올리지 않습니다. 합성 사건에서도 3초 지연(F-001)은 엔지니어 답변과 시험 기록에 근거하지만 원본 시각 확인(V-004)이 끝나지 않아 <code>engineer_estimate</code>로 남아 있습니다.</p>
+    <div class="code">
+      <div class="head"><span>추적 사슬 — 결론 하나에서 승인까지</span><button class="copy">복사</button></div>
+<pre><code>결론 → 주장(A-001) → 사실·인용(F-001 · CIT-001) → 원본 위치·버전(DEMO-EV-003 2쪽 · v1)
+     → 검증 기록(V-004 original_visual: unverified) → 산출물(ART-TR-ARG) → 승인(APR-POSITION-APPROVAL-001)
+
+입력이 바뀌면: links.csv를 거꾸로 따라 → 기대던 산출물은 stale, 그 산출물을 대상으로 한 승인은 "재승인 판단 필요"
+python tools/approval_check.py status &lt;작업장&gt; --changed CLAIM-001@v1</code></pre>
+    </div>
+    <h3>기존 데이터의 이행 — 필드 수준</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>기존 필드·구조</th><th>새 구조</th></tr></thead>
+      <tbody>
+        <tr><th>사건 식별 필드</th><td>matter_id</td></tr>
+        <tr><th>절차·단계 필드</th><td>procedure</td></tr>
+        <tr><th>우리·상대방·대리인 객체</th><td>party_roles</td></tr>
+        <tr><th>청구항 설명 문자열</th><td>claims.csv + BASIS_APPROVAL</td></tr>
+        <tr><th>쟁점의 구성 열</th><td>links.csv (issue — about → element)</td></tr>
+        <tr><th>원문 위치 문자열(“몇 면”)</th><td>citations.locator(PDF 쪽 순서와 인쇄 면수를 따로)</td></tr>
+        <tr><th>답변의 질문 번호</th><td>question_id 참조</td></tr>
+        <tr><th>판례 확인 상태</th><td>verifications(check_type별)</td></tr>
+        <tr><th>주장 채택 값</th><td>proposed_position(후보) + POSITION_APPROVAL(결정)</td></tr>
+        <tr><th>기한 완료 여부</th><td>completion_status + confirmed_by + source_ref</td></tr>
+        <tr><th>기존 쟁점 번호(두 자리·영문자+숫자 형식)</th><td>issue_id(I-001…) + <code>legacy_ids.csv</code>(new_id · legacy_id · legacy_scheme · cited_in)로 원래 번호와 인용을 보존</td></tr>
+      </tbody>
+    </table></div>
+    <p>실제 값의 대응은 별도 권한을 받은 사건 작업장 안에서만 다룹니다. 이 편과 배포본에는 실제 값을 적지 않았습니다.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="no">07</span>역할 · 권한 · 작업 공간</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>역할</th><th>읽기</th><th>쓰기</th><th>금지</th></tr></thead>
+      <tbody>
+        <tr><th>코디네이터</th><td>허용된 사건 데이터·반환물</td><td>작업 계약·진행 기록·통합안</td><td>사람 승인 생성, 반대 의견 삭제</td></tr>
+        <tr><th>작성자 (argument_author)</th><td>지정된 입력 스냅샷</td><td>자기 작업 폴더의 초안·근거표</td><td>원본·공통 데이터 직접 변경</td></tr>
+        <tr><th>근거 대조자 (evidence_checker)</th><td>초안·지정 원본</td><td>대조 결과</td><td>작성자 초안 덮어쓰기</td></tr>
+        <tr><th>반대편 검토자 (opposing_reviewer)</th><td>지정 초안·근거</td><td>공격 결과(OBJ-·U-)</td><td>주장 채택 결정, 초안 수정</td></tr>
+        <tr><th>공개 조사자 (public_researcher)</th><td>승인된 공개 묶음</td><td>공개 작업장의 결과</td><td>사건 작업장 열람</td></tr>
+        <tr><th>데이터 반영 담당 (data_steward)</th><td>승인된 변경 제안(proposals.json)</td><td>공통 데이터의 새 버전</td><td>승인 범위를 넘는 수정</td></tr>
+        <tr><th>사람 승인자</th><td>검토·검사·미확인 사항</td><td>승인 기록(전용 입력 수단으로)</td><td>—</td></tr>
+        <tr><th>실행 어댑터</th><td>작업 메타데이터</td><td>실행·이벤트 기록(audit/)</td><td>법률 판단·사람 승인 생성</td></tr>
+      </tbody>
+    </table></div>
+    <p>역할과 모델 이름은 나눕니다. 호출서에는 <code>agent_profile</code>(예: WRITER_A, CHECKER_B)만 쓰고, 실제 모델 계열·서비스·CLI는 <code>config/roles.json</code>에서만 바꿉니다. 기본 예시는 Claude 작성·Codex 대조이지만, 핵심은 <b>작성과 공격 검토의 독립성</b>입니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>검토 방식(review_mode)</th><th>기록할 때</th></tr></thead>
+      <tbody>
+        <tr><th>cross_model</th><td>작성과 다른 모델 계열. 그래도 “독립적이고 충분하다”고 단정하지 않음</td></tr>
+        <tr><th>same_model_new_session</th><td>같은 계열의 새 대화. <code>contract_check.py</code>가 “주의”로 표시하고 낮은 수준으로 기록</td></tr>
+        <tr><th>human</th><td>사람 검토</td></tr>
+        <tr><th>self_check</th><td>작성자의 자체 점검 — 독립 검토가 아님. 같은 프로필이면 “실패”</td></tr>
+      </tbody>
+    </table></div>
+    <h3>같은 폴더냐, Git 워크트리냐</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>방식</th><th>유리한 작업</th><th>불리한 작업</th></tr></thead>
+      <tbody>
+        <tr><th>같은 사건 폴더 + 작업·시도별 출력 폴더 <small>(기본값)</small></th><td>사건 기록을 읽고 산출물을 쓰는 법률 작업 대부분 · Git이 없는 사건 작업장 · 원본을 한 벌만 두어야 할 때</td><td>여러 워커가 같은 코드 파일을 동시에 고쳐야 할 때</td></tr>
+        <tr><th>Git 워크트리</th><td>패키지(템플릿) 저장소에서 도구·스킬을 고치고 시험하는 개발 작업</td><td>사건 작업장 — 원본·기록이 워크트리마다 복제되거나 공유 링크로 연결되어 경계가 흐려짐</td></tr>
+      </tbody>
+    </table></div>
+    <p>공통 데이터는 한 번에 한 담당자만 갱신합니다. 쓰기 범위가 겹치는 작업은 <code>contract_check.py</code>가 막고, 실제 접근 통제는 운영체제 권한과 승인된 실행 환경에 맡깁니다. 재사용 템플릿·도구 개발 영역(패키지 저장소)과 실제 사건자료 영역(사건 작업장)은 물리적으로 다른 폴더입니다. 템플릿 저장소의 공개 배포 정책이 사건 작업장의 원격 금지 정책을 덮어쓰지 않게, 사건 작업장을 템플릿 저장소 안에 두면 시작 점검이 실패합니다.</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="no">08</span>의미 기반 승인</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>승인 ID</th><th>결정 내용</th><th>주체·시점</th></tr></thead>
+      <tbody>
+        <tr><th>BASIS_APPROVAL</th><td>기준 청구항·구성요소·핵심 해석</td><td>사건 담당 · 기술 이해 뒤, 전문 모듈 호출 전</td></tr>
+        <tr><th>QUESTION_RELEASE</th><td>엔지니어 질문지와 수신 범위</td><td>사건 담당 · 발송 전</td></tr>
+        <tr><th>PUBLIC_SCOPE_RELEASE</th><td>외부 검색어·첨부·조사 범위(승인된 바이트)</td><td>사건 담당(필요 시 보안 담당) · 반출 전</td></tr>
+        <tr><th>POSITION_APPROVAL</th><td>주위적·예비적·보류·폐기 주장</td><td>사건 책임자 · 요지서·서면 작성 전</td></tr>
+        <tr><th>COUNSEL_BRIEF_RELEASE</th><td>대리인 전달 요지서</td><td>사건 책임자 · 전달 전</td></tr>
+        <tr><th>TRIBUNAL_PACKAGE_RELEASE</th><td>심판서면·증거인부서·기일 문답 전달본</td><td>사건 책임자 · 대리인 전달 전</td></tr>
+        <tr><th>REVIEW_REPLY_RELEASE</th><td>대리인 서면 검수 의견 회신</td><td>사건 책임자 · 회신 전</td></tr>
+        <tr><th>ANALYSIS_REPORT_RELEASE</th><td>조사·대응표 보고서 확정</td><td>사건 담당 · 상위 쟁점 반영 전</td></tr>
+      </tbody>
+    </table></div>
+    <h3>기존 관문 대응표 (<code>config/legacy-gates.csv</code>)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>기존</th><th>뜻</th><th>새 승인</th></tr></thead>
+      <tbody>
+        <tr><th>48편 G1</th><td>구성요소·용어·예비 쟁점 확정</td><td>BASIS_APPROVAL</td></tr>
+        <tr><th>48편 G2</th><td>엔지니어 질문지 발송</td><td>QUESTION_RELEASE</td></tr>
+        <tr><th>48편 G3</th><td>대리인 전달 요지서</td><td>POSITION_APPROVAL + COUNSEL_BRIEF_RELEASE (주장 선택과 문서 전달을 둘로)</td></tr>
+        <tr><th>48편 G4</th><td>검수 의견 확정·회신</td><td>REVIEW_REPLY_RELEASE</td></tr>
+        <tr><th>38편 G1</th><td>분석 보고서 작성 진행</td><td>ANALYSIS_REPORT_RELEASE</td></tr>
+        <tr><th>48편 T9 public-room 절차</th><td>공개 조사 검색어 반출(번호 없이 규칙으로만)</td><td>PUBLIC_SCOPE_RELEASE</td></tr>
+        <tr><th>비공개 키트 — 첫 관문 · 주장 선택 관문 · 최종 전달 관문</th><td>기준·쟁점표 확정 · 주장 선택 · 전달본</td><td>BASIS_APPROVAL · POSITION_APPROVAL · TRIBUNAL_PACKAGE_RELEASE</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code">
+      <div class="head"><span>승인 기록 한 건(시범 실제 형식 — 합성 사건)</span><button class="copy">복사</button></div>
+<pre><code>{
+  "approval_id": "APR-BASIS-APPROVAL-001",
+  "approval_type": "BASIS_APPROVAL",
+  "decision": "approved_with_conditions",
+  "actor_id": "HUMAN-01",
+  "recorded_at": "D0T09:00:00(가상)",
+  "artifact_refs": [{"path": "case/claims.csv", "sha256": "da9f81d3…"}, …],
+  "input_snapshot_ref": "DEMO-SNAPSHOT-001",
+  "conditions": ["I-001 해석은 잠정 — 공개 조사 뒤 재검토"],
+  "unresolved_items": ["I-001 감지 방식 범위"],
+  "supersedes": [],
+  "entry_method": "manual_file_confirmed"
+}</code></pre>
+    </div>
+    <ul>
+      <li><b>기준 기록은 사건 작업장의 <code>approvals/</code>입니다.</b> Orca 화면의 관문은 표시·연결 수단이고, 둘이 다르면 후속 작업을 보류하고 동기화 문제를 보고합니다(<code>approval_check.py status --orca-gates</code>).</li>
+      <li>승인 뒤 대상 파일의 바이트가 바뀌면 그 승인으로 새 파일을 전달할 수 없습니다. 서식만 바뀌어도 변경 확인을 거치고, 실질 변경은 전문 검토와 새 승인을 받습니다. 과거 승인은 지우지 않고 <code>supersedes</code>로 잇습니다.</li>
+      <li>해시는 내용 변경을 알아채는 데만 씁니다. <b>승인자 신원을 증명하지 않습니다.</b> 파일 이름이나 체크 표시만으로 결정자를 보증하지 않으므로, 승인은 사람의 전용 입력 수단(승인 화면 또는 사람이 확인한 파일을 <code>record</code>로 반영)으로만 만듭니다.</li>
+      <li>자동 검사 통과 · 코디네이터의 진행 결정 · 사람의 주장 채택 승인은 서로를 대신하지 않습니다. 실제 발송·회신·제출은 승인과 별개 행위이며 별도 명시 지시가 있을 때 사람이 합니다.</li>
+    </ul>
+    <div class="tbl"><table>
+      <thead><tr><th>상태 축</th><th>값</th></tr></thead>
+      <tbody>
+        <tr><th>실행</th><td>대기 · 실행 중(running) · 완료(done) · 실패 · 중단 · 불명(unknown) · 확인됨(reconciled)</td></tr>
+        <tr><th>산출물 검토</th><td>미검증 · 검사 실패 · 검토 가능 · 보완 필요 · 채택 가능 · 입력 변경됨(stale)</td></tr>
+        <tr><th>사람 결정</th><td>미요청 · 대기 · 승인 · 조건부 승인 · 보완 · 보류 · 거절</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="no">09</span>기밀자료와 공개 조사</h2>
+    <div class="graph">
+      <div class="node"><span class="id">1 후보</span><b>public-transfer/outbox/에 공개 조사 요청 후보</b><p>기술 분야 일반 용어 · 확인할 특징 · 기준일(D0) · 기록 항목 — 사건·당사자·제품 이름, 내부 문장, 엔지니어 답변, 주장 전략, 내부 식별자 금지</p></div>
+      <div class="edge"><span>도구 점검 + 사람 검토</span></div>
+      <div class="node dark"><span class="id">2 승인</span><b>PUBLIC_SCOPE_RELEASE — 그 파일의 바이트에</b><p>공개정보끼리의 조합이 전략을 드러내는지는 사람이 판단 · 검색어 확대는 새 승인</p></div>
+      <div class="edge"><span>transfer_gate.py export</span></div>
+      <div class="node"><span class="id">3 공개 작업장</span><b>무작위 PUB- ID 폴더(input · sources · work · result)</b><p>사건 ID 없음 · 대응표는 사건 작업장 jobs.csv에만 · 공개 조사자는 사건 작업장을 보지 않음</p></div>
+      <div class="edge"><span>transfer_gate.py import</span></div>
+      <div class="node end"><span class="id">4 반입</span><b>derived/public-import/ — 신뢰하지 않는 외부 자료</b><p>문헌번호·URL·공개일·문단·확인일 · original_verified / search_summary / not_accessible · 지시문 흔적은 실행하지 않음 · 적용 타당성은 따로 검토</p></div>
+    </div>
+    <ul>
+      <li>원본은 고치지 않습니다. 색인·추출 텍스트·검사 결과·반입 자료는 <code>derived/</code>에 둡니다.</li>
+      <li>회사가 허용한 모델·계정·연결 방식은 <code>policy_profile.allowed_services</code>(사건 자료 역할)와 <code>public_services</code>(공개 조사 역할)에 적습니다. 역할 설정이 이를 벗어나면 시작 점검이 실패합니다.</li>
+      <li>“웹 검색을 하지 않는다”는 규칙만으로 내부 자료가 외부 모델 서비스로 가지 않는다고 설명할 수 없습니다. 내부 분석 서비스 사용과 공개 검색·업로드를 구별해 따로 허용합니다.</li>
+      <li><b>워크트리·<code>.gitignore</code>·지시문만으로 접근 통제나 유출 방지가 완성되지 않습니다.</b> 이것들은 실수를 줄이는 장치이고, 실제 통제는 운영체제 권한·회사 승인 환경·계정 설정이 맡습니다.</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="no">10</span>Orca · 수동 실행 어댑터</h2>
+    <p>업무 절차는 명령 문자열이 아니라 개념을 부릅니다. 어댑터가 설치 버전에 맞는 명령으로 바꿉니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>인터페이스</th><th>Orca(2026. 12. 10. 공식 문서 기준)</th><th>수동</th></tr></thead>
+      <tbody>
+        <tr><th>probe_capabilities</th><td><code>orca skills get orchestration --full</code> 출력에서 기능 찾기(<code>run_adapter.py probe</code>)</td><td>—</td></tr>
+        <tr><th>create_run</th><td><code>run-create --objective</code></td><td>—</td></tr>
+        <tr><th>register_task</th><td><code>task-create --spec … --task-title …</code></td><td>tasks/*.json</td></tr>
+        <tr><th>dispatch_task</th><td><code>worker-start --task &lt;taskId&gt; --worktree current --agent …</code></td><td>인계 카드(tasks/cards/)</td></tr>
+        <tr><th>receive_events</th><td><code>check --run … --wait</code> (<code>--peek</code>·<code>--ack</code>)</td><td>사람이 완료를 알림(<code>run_adapter.py event</code>)</td></tr>
+        <tr><th>send_followup · 질문</th><td><code>send --to … --subject … --body …</code> · <code>ask</code></td><td>카드에 보완 지시</td></tr>
+        <tr><th>완료 보고</th><td>워커가 <code>send --type worker_done … --task-id … --dispatch-id …</code>를 한 번</td><td>result.json + 사람 알림</td></tr>
+        <tr><th>mirror_gate</th><td><code>gate-create</code> · <code>gate-resolve</code>(첫 결정 유지, 다른 결정은 answer_conflict)</td><td>approvals/만</td></tr>
+        <tr><th>cancel · resume</th><td><code>worker-stop</code>(stop_unknown이면 확인) · 재시작은 새 attempt</td><td>event cancelled · reconciled 뒤 재시도</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>확인된 문법과 미확인 가안을 나눕니다</b> — 위 표의 Orca 명령 이름과 옵션은 공식 문서에서 확인한 것입니다. 예전 키트 문서의 <code>worker-start --spec-file</code>·<code>--environment local</code>·<code>reply</code>는 공식 문서에서 찾지 못했으므로 <b>미확인</b>으로 둡니다. 어댑터는 안내 출력에 <code>task-create</code>와 <code>worker-start --task</code>가 있으면 그 방식(task-then-worker)으로, <code>--spec-file</code>만 있으면 그 방식으로 명령안을 만들고 “설치본으로 다시 확인” 표시를 붙이며, 둘 다 없으면 명령안을 만들지 않고 수동 모드로 돌립니다. 오케스트레이션은 Orca의 실험 기능이고 옵션은 앱 버전에 따라 바뀝니다.</div>
+    <div class="grid2">
+      <div class="box"><span class="tag">중복 방지</span><h4>같은 입력은 한 번만</h4><p>키 = 사건 + 작업 + 입력 스냅샷 해시 + 모듈 버전. 같은 키의 실행이 진행 중이면 시작하지 않습니다. 완료 이벤트는 event_id로 한 번만 반영합니다.</p></div>
+      <div class="box"><span class="tag">불명 상태</span><h4>끊겼으면 먼저 확인</h4><p>응답이 끊기면 unknown. 사람이 실제 상태를 확인해 reconciled를 기록하기 전에는 재시도하지 않습니다. 결과를 버리고 다시 하려면 새 attempt와 retry_of.</p></div>
+    </div>
+    <p><b>실행 성공 ≠ 업무 검증 완료.</b> 순서는 워커 완료 → 반환 계약 검사 → 산출물 검사 → 내용 검토 → 필요한 사람 승인 → 다음 작업입니다. 이벤트를 기다리는 것(<code>check --wait</code>)과 사람이 폴더를 열어 확인하는 것은 같은 확인이 아니므로, 수동 모드의 인계 카드와 이벤트 기록에는 “자동 상태 수신 없음”이 남습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>수동 모드</th><th>방식</th><th>기록되는 한계</th></tr></thead>
+      <tbody>
+        <tr><th>two-cli</th><td>CLI 세션 두 개(예: 작성 Claude Code · 대조 Codex)를 사람이 연결</td><td>자동 상태 수신 없음</td></tr>
+        <tr><th>desktop-cards</th><td>데스크톱 앱의 독립 대화에 인계 카드를 붙여 넣음</td><td>자동 상태 수신 없음 · 앱에서 해시를 못 구하면 “미검증”</td></tr>
+        <tr><th>single-agent-sequential</th><td>한 에이전트가 순서대로 + 별도 사람 검토</td><td>독립 검토 아님</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="no">11</span>키트 따라 하기</h2>
+    <p>파이썬 3.9 이상만 있으면 됩니다(추가 설치 없음). <a href="downloads/patent-practice-orchestra-kit.zip" download>키트 ZIP</a>을 풀고 <code>starter</code> 폴더에서 명령을 칩니다. 파이썬이 처음이면 <a href="../antigravity-handson/">43편</a>의 설치 안내를 먼저 보세요.</p>
+    <ol class="steps">
+      <li><b>시험</b><code>python tools/test_tools.py</code> — 53개가 OK로 끝나면 준비 완료.</li>
+      <li><b>시범</b><code>python tools/run_demo.py --out dist/sample</code> — 합성 사건을 임시 폴더로 복사해 세 시나리오를 돌리고 기록을 씁니다. 키트 안의 예시는 바뀌지 않습니다.</li>
+      <li><b>실제 사건 작업장 만들기</b>템플릿 저장소 <b>밖</b>(동기화 폴더·홈 바로 아래·공개 저장소가 아닌 곳)에 새 폴더를 만들고 <code>examples/DEMO-MATTER-001</code>의 폴더 구조만 복사합니다. 합성 파일은 지우고 <code>case/matter.json</code>(정책 포함)과 <code>config/roles.json</code>을 새로 채웁니다.</li>
+      <li><b>시작 점검</b><code>python tools/workspace_preflight.py &lt;작업장&gt; --roles &lt;작업장&gt;/config/roles.json</code></li>
+      <li><b>기준 확정</b><code>python tools/snapshot.py &lt;작업장&gt; --id S-001 case/claims.csv case/elements.csv …</code> → 사람이 <code>python tools/approval_check.py record &lt;작업장&gt; --type BASIS_APPROVAL --decision approved --actor &lt;사람 ID&gt; --artifact case/claims.csv --artifact case/elements.csv --snapshot S-001</code></li>
+      <li><b>모듈 호출</b>호출서(tasks/*.json)를 쓰고 <code>python tools/contract_check.py &lt;작업장&gt; tasks/&lt;작업&gt;.json --roles &lt;작업장&gt;/config/roles.json</code> → <code>python tools/run_adapter.py dispatch … --mode two-cli</code></li>
+      <li><b>반환 점검</b><code>python tools/run_adapter.py event … --type done</code> → <code>python tools/result_check.py &lt;작업장&gt; tasks/&lt;작업&gt;.json [--review … --summary …]</code></li>
+      <li><b>결정과 영향</b>사람이 POSITION_APPROVAL 등을 기록 → 기준이 바뀌면 <code>python tools/approval_check.py status &lt;작업장&gt; --changed &lt;ID&gt;</code></li>
+    </ol>
+    <div class="code">
+      <div class="head"><span>패키지 디렉터리 구조</span><button class="copy">복사</button></div>
+<pre><code>&lt;패키지 저장소&gt;/patent-practice-orchestra/          ← 재사용 규칙·도구·합성 예시(배포 가능)
+├─ AGENTS.md · CLAUDE.md · README.md
+├─ .agents/rules/        practice-orchestra.md · confidential-transfer.md   (model_decision)
+├─ .agents/skills/       patent-practice-orchestra/ (references 5종) · tribunal-rebuttal/ (references 2종)
+├─ policies/             confidentiality.md · deidentification.md · approval-policy.md
+├─ schemas/              task · result · approval · matter (.schema.json)
+├─ config/               roles.example.json · legacy-gates.csv · case-workspace.gitignore
+│                        local-deny.example.txt · orca-help-samples/
+├─ modules/              matter/ · tribunal/ · research/ (CONTRACT.md)
+├─ tools/                workspace_preflight · snapshot · contract_check · result_check
+│                        approval_check · transfer_gate · deid_scan · run_adapter · run_demo
+│                        build_upload · common · test_tools(53)
+├─ prompts/              01~07
+├─ examples/DEMO-MATTER-001/   합성 사건 작업장(구조 견본)
+└─ dist/                 시범·업로드 묶음 생성 위치(.gitignore)
+
+&lt;독립 사건 작업장&gt;/&lt;matter_id&gt;/                       ← 원격 없음 · 템플릿 저장소 밖
+├─ WORKSPACE.json   case/   config/roles.json
+├─ record/originals/ (원본, 읽기만)   record/internal/ (내부 메모, 반출 금지)
+├─ derived/   snapshots/   tasks/ (cards/)   work/&lt;task&gt;/&lt;attempt&gt;/
+├─ reviews/   approvals/   artifacts/   releases/   audit/ (events.jsonl)
+└─ public-transfer/ (outbox/ · jobs.csv)
+
+&lt;독립 공개 조사 작업장&gt;/&lt;PUB-무작위&gt;/                  ← 사건 ID 없음
+├─ input/   sources/   work/   result/</code></pre>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <h2><span class="no">12</span>세 시나리오 시범 — 정상 흐름과 되돌아가는 길</h2>
+    <p><code>python tools/run_demo.py</code>를 실제로 돌린 결과입니다. 도구의 판정·종료코드·해시는 실제이고, ‘사람’의 결정(HUMAN-01)과 ‘AI 워커’의 산출물은 시범 스크립트가 만든 합성 입력입니다. 시범은 AI 모델을 실행하지 않았습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>시나리오</th><th>정상 흐름</th><th>자료 누락 · 승인 보류 · 기준 변경 때 되돌아가는 곳(도구 판정)</th></tr></thead>
+      <tbody>
+        <tr><th><a href="templates/sample/A-scenario-log.md">A</a> 기술 이해 → 엔지니어 확인 → 요지서 → 대리인 서면 검수</th><td>스냅샷 → BASIS_APPROVAL → QUESTION_RELEASE → POSITION_APPROVAL · COUNSEL_BRIEF_RELEASE → REVIEW_REPLY_RELEASE</td><td>템플릿 저장소 안 작업장 → 시작 점검 <b>실패</b>(상위 Git) · 질문지 승인 <b>보류</b> → 발송 안 함, 고친 v2를 새 승인(이전 기록은 대체됨으로 보존) · 승인 뒤 요지서 한 줄 수정 → <b>stale</b>, 새 승인 · 기준 청구항 v2 → 영향 25개, 기대던 승인 5건 <b>재승인 판단 필요</b> → S1로</td></tr>
+        <tr><th><a href="templates/sample/B-scenario-log.md">B</a> 심판 모듈 호출 → 공격 검토 → 주장 선택 → 구술심리 준비</th><td>호출서 점검 → 수동 실행(두 CLI) 인계 카드 → 반환 점검 → 다른 계열 공격 검토 → POSITION_APPROVAL → 기일 문답</td><td>기준 승인 전 호출 <b>실패</b> · 같은 작업 두 번 시작 <b>보류</b> · 같은 완료 이벤트 두 번 → 한 번만 · 해시를 미리 채움·원본 위치 없는 ‘확인된 사실’ → <b>실패</b>, 새 attempt · 같은 계열 검토 → <b>주의</b> · 요약에서 OBJ-002 누락 → <b>실패</b> · Orca 관문(no)과 승인 기록 불일치 → <b>보류</b> · 기일 자료 부족 → needs_input · 연결 끊김 → unknown, 재시도 보류</td></tr>
+        <tr><th><a href="templates/sample/C-scenario-log.md">C</a> 선행조사 → 공개 조사 승인 → 조사·대응표 → 상위 쟁점 반영</th><td>반출 후보 → PUBLIC_SCOPE_RELEASE → 반출(PUB- ID) → 조사 호출서 → 반입 → ANALYSIS_REPORT_RELEASE</td><td>내부 문장·당사자·전략어·내부 ID가 섞인 후보 → 6건 <b>실패</b>(문구 재출력 없음) · 승인 없이 반출 → <b>실패</b> · 승인 뒤 검색어 확대 → <b>실패</b>, 새 승인 · 공개일·문단 누락 → <b>실패</b> · 요약만 → <b>주의</b>, 원문 접근 못 함 → <b>미검증</b>(미개시 아님) · 지시문 흔적 → <b>주의</b> · 구성 E-03 경계 변경 → 대응표 stale, 보고서 승인 재판단</td></tr>
+      </tbody>
+    </table></div>
+<div class="code">
+  <div class="head"><span>시나리오 B — 요약에서 반대 의견이 빠지면(도구 실제 출력)</span><button class="copy">복사</button></div>
+<pre><code>$ python tools/result_check.py &lt;사건 작업장&gt; tasks/DEMO-TASK-TR-002.json --review work/DEMO-TASK-TR-002/attempt-001/attack.md --summary reviews/coordinator-summary-v0.md
+| 통과 | 형식 | result.schema.json 통과 |
+| 통과 | 필수 산출물 | 모두 있음 |
+| 통과 | 산출물 해시 | attack.md |
+| 실패 | 반대 의견 보존 | 요약에서 빠진 반대 의견·미확인 사항: OBJ-002 |
+| 실패 | 다음 처리 | 채택하지 않음 — 수정·재시도(새 attempt) 또는 보완 요청 |
+합계: 실패 2 · 주의 0 · 미검증 0 · 통과 3 → 전체 실패</code></pre>
+</div>
+<div class="code">
+  <div class="head"><span>시나리오 A — 기준 청구항이 바뀌면(요약, 도구 실제 출력)</span><button class="copy">복사</button></div>
+<pre><code>$ python tools/approval_check.py status &lt;사건 작업장&gt; --changed CLAIM-001@v1
+| 실패 | APR-BASIS-APPROVAL-001 | BASIS_APPROVAL · stale · 승인 뒤 내용이 바뀜: case/claims.csv |
+| 주의 | 영향 범위 | CLAIM-001@v1 → 영향 25개: A-001, A-003, A-004, ANS-001, … , Q-003 |
+| 주의 | ART-BRIEF | 입력 변경됨(stale) — 다시 검토: artifacts/brief-v1.md |
+  … (산출물 7개 stale)
+| 실패 | APR-COUNSEL-BRIEF-RELEASE-002 | 기대는 입력이 바뀜 — 이 승인으로 다음 단계 진행 불가, 재승인 판단 필요 |
+  … (POSITION · QUESTION · REVIEW-REPLY 승인도 같은 판정)
+합계: 실패 6 · 주의 8 · 미검증 0 · 통과 6 → 전체 실패</code></pre>
+</div>
+    <div class="note"><b>확인하지 못한 것</b> — 작성 환경에는 Orca·Claude 데스크톱·ChatGPT·Copilot이 없어 그 화면에서 돌리지 못했습니다. Orca 명령안은 공식 문서의 명령 이름을 옮긴 발췌(<code>config/orca-help-samples</code>)로 만든 것이며 실행하지 않았습니다. AI 워커가 실제로 반박안·공격 검토를 쓰는 품질은 이 시범으로 검증되지 않습니다. 도구는 형식·해시·참조·누락을 볼 뿐, 청구범위 해석이나 반대 논리의 타당성은 판정하지 못합니다.</div>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <h2><span class="no">13</span>Claude · ChatGPT · Gemini · Microsoft 365 Copilot · Antigravity에서</h2>
+    <p>앱에서는 앱끼리 일을 넘기지 못하므로 <b>desktop-cards</b> 모드로 씁니다: 역할마다 독립 대화를 열고, 코디네이터(사람 또는 CLI)가 만든 인계 카드를 붙여 넣고, 결과를 사람이 사건 작업장으로 옮깁니다. 앱의 지침에는 <a href="templates/starter/prompts/06-앱별-지침.md">06 앱별 지침</a>을 넣습니다. 메뉴 이름은 <a href="../feynman-learning/#s6">50편 6장</a>에서 2026. 12. 7.~8. 공식 도움말로 확인한 것과 같으며 계정 종류·관리자 설정에 따라 다를 수 있습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>앱</th><th>늘 쓰기(지침)</th><th>스킬 설치</th></tr></thead>
+      <tbody>
+        <tr><th>Claude</th><td><b>프로젝트 → 새 프로젝트</b> → 지침에 06, 파일에 스키마·인계 카드 양식</td><td>설정 → 기능에서 <b>코드 실행</b> 켜기 → <b>사용자 지정 → 스킬 → + → 스킬 만들기 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra.zip" download>patent-practice-orchestra.zip</a> · <a href="templates/upload/tribunal-rebuttal.zip" download>tribunal-rebuttal.zip</a>(폴더가 ZIP 최상위). Claude Code는 스킬 폴더를 <code>.claude/skills/</code>에 복사</td></tr>
+        <tr><th>ChatGPT</th><td><b>프로젝트</b> 지침 또는 <b>GPT → 만들기 → 구성</b>의 지침에 06</td><td>Business·Enterprise·Edu 등 지원 요금제에서 관리자가 허용한 경우: 사이드바 <b>스킬 → 추가 → 컴퓨터에서 업로드</b>에 같은 ZIP</td></tr>
+        <tr><th>Gemini</th><td>스킬로 쓰는 것을 권합니다(Gem은 스킬로 옮겨지는 중, <a href="../slow-think/#s8">19편 8장</a>)</td><td>웹에서 <b>설정 → 스킬 → 업로드</b>에 <a href="templates/upload/patent-practice-orchestra/">폴더</a>째. 파일을 고치면 스킬 전체를 다시 올림</td></tr>
+        <tr><th>Microsoft 365 Copilot</th><td><b>새 에이전트(Agent Builder) → 구성</b>: 이름(30자 안쪽) · 지침(8,000자 안쪽)에 06 · 웹 콘텐츠 끄기 · 공유는 나만</td><td>Copilot Chat <b>에이전트 → 더 보기 → 추가 → 스킬 업로드</b>에 <a href="templates/upload/patent-practice-orchestra-flat.zip" download>-flat.zip</a>(SKILL.md가 맨 위)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>앱에서 하면 달라지는 것</b> — 앱 대화는 사건 작업장 파일을 직접 해시할 수 없는 경우가 많습니다. 그때 결과의 해시·검사 칸은 “미검증”으로 두고, 사람이 사건 작업장에 옮긴 뒤 <code>result_check.py</code>를 돌립니다. 업무용 계정(회사 테넌트의 Copilot, Claude Team·Enterprise, ChatGPT Business·Enterprise)인지, 학습 사용이 꺼져 있는지, 회사가 허용했는지를 먼저 확인하고 <code>policy_profile.allowed_services</code>에 적습니다.</div>
+    <h3>Google Antigravity에서 구축하기</h3>
+    <p>Antigravity는 <code>AGENTS.md</code>·<code>.agents/rules</code>·<code>.agents/skills</code> 구조를 읽으므로 키트의 <code>starter</code> 폴더를 그대로 열면 됩니다(<a href="../antigravity-handson/">43편</a>). 규칙 두 개는 <code>trigger: model_decision</code>이라 모듈 호출·외부 검색을 하려 할 때 에이전트가 스스로 불러옵니다. 패키지 폴더와 사건 작업장은 Antigravity에서도 다른 작업 공간으로 엽니다.</p>
+    <div class="code">
+      <div class="head"><span>Antigravity 첫 요청 — prompts/07</span><button class="copy">복사</button></div>
+<pre><code>이 폴더는 patent-practice-orchestra 패키지다. AGENTS.md, .agents/rules, .agents/skills를 읽어라.
+1) python tools/test_tools.py를 돌려 결과를 보여 줘.
+2) python tools/run_demo.py --out dist/sample 로 세 시나리오 시범을 돌리고, 각 시나리오에서 실패·주의가 난 단계와 그 이유를 표로 정리해.
+3) 실제 사건을 시작하려면 무엇을 어디에 만들어야 하는지(템플릿 저장소 밖 독립 폴더, matter.json, roles.json) 순서대로 알려 줘. 실제 사건 자료는 이 폴더에 넣지 마.</code></pre>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <h2><span class="no">14</span>검증 항목과 인수 기준</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>층</th><th>무엇을</th><th>도구</th></tr></thead>
+      <tbody>
+        <tr><th>① 구조·형식</th><td>필수 파일·폴더, 입력 스키마, 식별자 형식, 참조 관계, 산출물 경로, 중복 작성, 승인 기록 형식</td><td>workspace_preflight · contract_check · result_check · approval_check</td></tr>
+        <tr><th>② 근거·일관성</th><td>인용문·면수·판례 상태·당사자·부호·대상별 수치·질문과 답변 연결·쟁점 누락·종전 진술 충돌</td><td>48편 brief_lint · answers_check · logic_check(후보 찾기) + 이 편 result_check(진술 성격·원본 위치·반대 의견 보존)</td></tr>
+        <tr><th>③ 전문 검토</th><td>청구범위 해석, 문맥, 반대 논리, 증거의 의미, 다른 사건 영향, 주장 전략</td><td>독립 검토(다른 계열) + 사람 판단 — 도구로 판정 불가</td></tr>
+      </tbody>
+    </table></div>
+    <p>검사 결과는 <b>통과</b>(그 검사 범위만 충족 — 법률적 타당성이나 최종 승인이 아님) · <b>주의</b>(처리 의견과 담당자 필요) · <b>실패</b>(후속 채택·전달 차단) · <b>미검증</b>(검사하지 못함 — 통과로 보지 않음)으로 나눕니다. 문자열 일치·정규식·유사도·키워드 검사로는 해석의 타당성, 문맥상 인용의 적절성, 반대 논리의 강도, 공개정보 조합의 노출 위험을 확인할 수 없습니다.</p>
+    <h3>기존 도구의 이행</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>도구(48편)</th><th>재사용</th><th>필요한 보완</th></tr></thead>
+      <tbody>
+        <tr><th>matter_preflight.py</th><td>필수 파일·기한·자료 상태</td><td>상위 Git · 활성 제외 규칙 · 허용 서비스 · 원본/파생 분리 → <b>workspace_preflight.py로 구현</b></td></tr>
+        <tr><th>matter_status.py</th><td>단계 표시 개념</td><td>파일 존재 판정 → 의존관계·해시·승인 판정 → <b>approval_check.py로 구현</b></td></tr>
+        <tr><th>record_index.py · extract_text.py</th><td>자료 목록, 쪽 구분 추출</td><td>원본 해시·버전·페이지 체계, <code>derived/</code> 출력, 추출 실패·OCR 필요 표시(다음 판)</td></tr>
+        <tr><th>claim_split.py</th><td>구성요소 분해 초안</td><td>승인된 기준 버전 보호 — 바꾸려면 변경 제안(다음 판)</td></tr>
+        <tr><th>question_gen.py · answers_check.py</th><td>질문·회신 형식 검사</td><td>질문 버전, 답변 근거 연결, 확인 수준 분리(다음 판)</td></tr>
+        <tr><th>brief_lint.py</th><td>인용·번호·부호 오류 후보</td><td>구조화된 근거 위치, 대상별 수치, 검증 상태 구별(다음 판)</td></tr>
+        <tr><th>logic_check.py</th><td>누락·표현·유사도 후보</td><td>결과를 “전문적 타당성 판정”으로 오인하지 않게 설명</td></tr>
+        <tr><th>review_draft.py</th><td>검수 의견표 기초</td><td>요지서 버전·대조 결과·승인 대상 연결(다음 판)</td></tr>
+        <tr><th>build_upload.py · build_knowledge.py</th><td>배포 형식 생성</td><td>허용 목록 + 비식별화 검사 후 배포 → <b>deid_scan.py 추가</b></td></tr>
+        <tr><th>orca_cmd_check.py</th><td>명령·옵션 대조</td><td>실행 어댑터의 기능 확인과 분리 → <b>run_adapter.py probe</b></td></tr>
+      </tbody>
+    </table></div>
+    <h3>인수 기준 — 이 편의 도구로 시험한 것</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>기대 결과</th><th>시험</th></tr></thead>
+      <tbody>
+        <tr><th>사건 폴더가 상위 Git 저장소 안</th><td>시작 차단</td><td>통과</td></tr>
+        <tr><th>local-only인데 제외 규칙이 주석</th><td>실패, 활성화하면 통과</td><td>통과</td></tr>
+        <tr><th>작업장 밖을 가리키는 심볼릭 링크</th><td>실패</td><td>통과(윈도우에서는 건너뜀)</td></tr>
+        <tr><th>역할이 허용 밖 서비스·공개 전용 서비스를 사건 역할에</th><td>실패</td><td>통과</td></tr>
+        <tr><th>승인 없이 모듈 호출 · 스냅샷 뒤 입력 변경 · 쓰기 범위 이탈 · 겹치는 쓰기</th><td>실패</td><td>통과</td></tr>
+        <tr><th>승인 뒤 문서 변경 · 기준 청구항 변경</th><td>stale · 의존 산출물·승인 표시</td><td>통과</td></tr>
+        <tr><th>미리 채운 해시 · 필수 산출물 없음 · fail 검사인데 ready</th><td>실패</td><td>통과</td></tr>
+        <tr><th>추정 답변을 원본 위치 없이 ‘확인된 사실’로</th><td>실패</td><td>통과</td></tr>
+        <tr><th>요약에서 반대 의견 누락</th><td>실패</td><td>통과</td></tr>
+        <tr><th>같은 완료 이벤트 두 번 · 진행 중 중복 시작 · 불명 상태 재시도</th><td>한 번만 반영 · 보류 · reconciled 전 보류</td><td>통과</td></tr>
+        <tr><th>비공개 자료가 공개 조사 후보에 · 공개 작업장이 사건 작업장 안</th><td>반출 차단(값 재출력 없음)</td><td>통과</td></tr>
+        <tr><th>반입 결과의 출처 누락 · 요약만 · 접근 불가 · 지시문 흔적</th><td>실패 · 주의 · 미검증 · 주의</td><td>통과</td></tr>
+        <tr><th>배포본에 식별정보 후보</th><td>실패, 값은 보고에 다시 적지 않음</td><td>통과</td></tr>
+        <tr><th>합성 판례가 실재 근거로 표시됨</th><td>예시 검수 실패</td><td><b>미구현</b> — 사람 검토</td></tr>
+        <tr><th>스캔 PDF 추출 실패</th><td>미검증 · OCR 또는 원본 확인</td><td><b>미구현</b> — 48편 extract_text 이식 때</td></tr>
+        <tr><th>설치 Orca 버전 불일치</th><td>명령안 거부·수동 전환</td><td>발췌 텍스트로만 시험 — 설치본 미시험</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 15 -->
+  <section id="s15">
+    <h2><span class="no">15</span>단계별 이행 계획과 남은 결정</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>단계</th><th>범위</th><th>완료 조건</th><th>이 편</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td>공통 정책·스키마·합성 데이터</td><td>실제 사건정보 없이 세 모듈의 입력·출력 정의</td><td>완료</td></tr>
+        <tr><th>2</th><td>상위 업무와 수동 인계</td><td>세 시나리오를 수동 방식으로 연결</td><td>완료(시범)</td></tr>
+        <tr><th>3</th><td>근거·산출물·승인 연결</td><td>입력 변경·문서 변경의 영향 탐지</td><td>완료</td></tr>
+        <tr><th>4</th><td>심판·조사 전문 모듈</td><td>호출·반환·보완·중단 경로</td><td>계약·스킬·프로필 완료, 조사 모듈은 38편 스킬 연결 문서만</td></tr>
+        <tr><th>5</th><td>48편 검사 도구 이식</td><td>정상·누락·충돌·오류 합성 시험 통과</td><td>시작 점검·진행 판정만 대체, 나머지는 다음 판</td></tr>
+        <tr><th>6</th><td>Orca 어댑터</td><td>설치본 기능 확인, 중복 실행·복구 시험</td><td>명령안 생성·중복 방지까지. 설치본 시험 전</td></tr>
+        <tr><th>7</th><td>배포·비식별화 검수</td><td>허용 목록 배포와 정보 노출 검사</td><td>deid_scan + 허용 목록 묶음</td></tr>
+        <tr><th>8</th><td>제한된 실무 시범</td><td>승인된 환경에서 사람 검토와 함께</td><td>하지 않음</td></tr>
+      </tbody>
+    </table></div>
+    <p>실제 이행 때는 별도 승인된 사건 작업장을 만들고 원본은 읽기 전용으로 연결합니다. 기존 데이터는 변경 제안(proposals.json)으로 바꾸어 사람이 확인한 뒤 기준 데이터에 반영합니다. 기존 관문 파일의 결정은 새 문서의 유효한 승인으로 자동 이전하지 않습니다.</p>
+    <div class="note"><b>구현 전에 조직이 정할 것</b> — ① 내부 분석에 쓸 수 있는 서비스·계정·자료 등급 ② 사람 승인자의 역할과 승인 기록 입력 방식(전용 화면이 없으면 “사람이 확인한 파일 + record”로 할지) ③ 첫 적용 절차와 관할의 전문 검토 프로필 ④ 원본·파생자료·감사 기록의 보관·폐기 기준. 이 편의 기본값은 독립 로컬 사건 폴더 · Git 없음 · 수동 실행 우선 · 사람의 명시적 승인 · 외부 전달은 별도 실행입니다.</div>
+  </section>
+
+  <!-- 16 -->
+  <section id="s16">
+    <h2><span class="no">16</span>주의할 점</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>상황</th><th>주의할 점과 바로잡는 방법</th></tr></thead>
+      <tbody>
+        <tr><th>사건 폴더 위치</th><td>템플릿 저장소·동기화 폴더·홈 바로 아래에 두지 않습니다. 예시 폴더를 저장소 안에서 그대로 쓰면 시작 점검이 막습니다. 저장소 밖 독립 폴더로.</td></tr>
+        <tr><th>도구 ‘통과’</th><td>형식·해시·참조가 맞다는 뜻입니다. 해석이 옳다는 뜻이 아닙니다. ‘미검증’은 통과로 세지 않습니다.</td></tr>
+        <tr><th>실행 완료</th><td>워커가 끝났다는 것과 결과를 써도 된다는 것은 다릅니다. 반환 점검과 사람 결정을 거칩니다.</td></tr>
+        <tr><th>승인 뒤 수정</th><td>한 줄도 해시가 바뀝니다. “서식만”이라도 변경 확인을 거치고, 실질 변경은 새 승인.</td></tr>
+        <tr><th>반대 의견 요약</th><td>코디네이터가 정리하면서 아픈 공격을 빼기 쉽습니다. OBJ-·U- 번호를 유지하고 <code>--review --summary</code>로 확인.</td></tr>
+        <tr><th>같은 모델 검토</th><td>다른 계열의 검토와 같은 수준으로 적지 않습니다. 다른 계열이라도 충분하다고 단정하지 않습니다.</td></tr>
+        <tr><th>엔지니어 ‘확인’</th><td>답변자의 말일 뿐입니다. 원본 시각 확인 전에는 engineer_estimate로 두고 요지서에 ‘미확인’을 승계합니다.</td></tr>
+        <tr><th>공개 조사 조합</th><td>공개 용어만 써도 조합이 전략을 드러낼 수 있습니다. 반출 승인 때 사람이 봅니다. 검색어 확대는 새 승인.</td></tr>
+        <tr><th>‘미개시’ 단정</th><td>원문에 접근하지 못한 문헌을 ‘개시 없음’으로 적지 않습니다. not_accessible = 미확인.</td></tr>
+        <tr><th>Orca 명령</th><td>지침에 옛 명령을 박아 두면 버전이 바뀔 때 조용히 틀립니다. 설치본 안내로 probe → 명령안 → 사람이 실행. 관문과 승인 기록이 다르면 승인 기록이 기준.</td></tr>
+        <tr><th>판례</th><td>원문 확인 상태가 기록된 것만 인용. 합성 ID(DEMO-CASELAW-*)는 시험용이며 법적 근거가 아닙니다.</td></tr>
+        <tr><th>회사 밖 서비스</th><td>회사 규정·대리인과의 약속을 먼저 확인. 업무용 계정, 학습 사용 끄기. 개인 계정·개인이 운영하는 중계 서버를 거치지 않습니다.</td></tr>
+        <tr><th>발송·제출</th><td>승인은 문안과 범위에 대한 결정입니다. 실제 발송·회신·제출은 별도 명시 지시가 있을 때 사람이 합니다.</td></tr>
+        <tr><th>배포</th><td>사건 작업장을 복사해 지우는 방식이 아니라 허용 목록으로 묶고, <code>deid_scan.py --deny</code>로 검사. 금지어 목록 파일은 배포하지 않습니다.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="btns">
+      <a class="btn primary" href="downloads/patent-practice-orchestra-kit.zip" download>전체 템플릿 내려받기 (ZIP)</a>
+      <a class="btn" href="templates/">파일 하나씩 보기</a>
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section id="s17">
+    <h2><span class="no">부록</span>키트 명령과 출처</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>키트 명령</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th><code>python tools/workspace_preflight.py &lt;작업장&gt; [--roles r.json] [--report r.md]</code></th><td>작업장 표지·matter 스키마·필수 폴더·상위 Git·원격·활성 제외 규칙·경로 탈출·기한 출처·허용 서비스</td></tr>
+        <tr><th><code>python tools/snapshot.py &lt;작업장&gt; --id S파일…</code></th><td>입력 파일 해시 목록 고정(덮어쓰기 금지)</td></tr>
+        <tr><th><code>python tools/contract_check.py &lt;작업장&gt; &lt;tasks/작업.json&gt; [--roles]</code></th><td>호출서 형식·쟁점·스냅샷·선행 승인·범위·재실행·동시 수정·외부 검색·독립성, 중복 방지 키</td></tr>
+        <tr><th><code>python tools/result_check.py &lt;작업장&gt; &lt;tasks/작업.json&gt; [--review a.md --summary s.md]</code></th><td>반환 계약·상태별 산출물·해시 재계산·검사 결과·진술 성격·반대 의견 보존</td></tr>
+        <tr><th><code>python tools/approval_check.py record|status …</code></th><td>사람 승인 기록(사람만) · 승인 유효성·대체·영향 추적(<code>--changed</code>)·Orca 관문 대조(<code>--orca-gates</code>)</td></tr>
+        <tr><th><code>python tools/transfer_gate.py export|import …</code></th><td>승인된 공개 묶음 반출(무작위 PUB- ID) · 출처 형식 점검 후 반입</td></tr>
+        <tr><th><code>python tools/run_adapter.py probe|plan|dispatch|event|state …</code></th><td>Orca 기능 확인·명령안(실행 안 함) · 수동 인계 카드·이벤트 기록·중복 방지</td></tr>
+        <tr><th><code>python tools/deid_scan.py &lt;폴더나 ZIP&gt; [--deny 금지어.txt]</code></th><td>식별정보 후보(값은 재출력 안 함)</td></tr>
+        <tr><th><code>python tools/run_demo.py [--out 폴더]</code> · <code>build_upload.py</code> · <code>test_tools.py</code></th><td>세 시나리오 시범 · 스킬 묶음 6종 · 시험 53개</td></tr>
+      </tbody>
+    </table></div>
+    <p>출처 — 모두 2026. 12. 10. 확인.</p>
+    <ul>
+      <li>Orca: <a href="https://orca.dev/docs/cli/orchestration">Orchestration CLI</a>(실험 기능, run-create · task-create --spec · worker-start --task · check · send --type worker_done · gate-create/gate-resolve, 멱등성 안내) · <a href="https://orca.dev/docs/cli/skills">Skills registry</a> · <a href="https://orca.dev/docs/cli/reference">CLI reference</a> · <a href="https://github.com/stablyai/orca">GitHub stablyai/orca</a></li>
+      <li>기존 편: <a href="../patent-matter-orchestra/">48편 특허 분쟁 사내 대응 오케스트라</a>(1.1판 웹 · <a href="../patent-matter-orchestra/downloads/patent-matter-orchestra-kit.zip">배포 ZIP</a> · <a href="../patent-matter-orchestra/templates/starter/tools/matter_preflight.py">matter_preflight.py</a> · <a href="../patent-matter-orchestra/templates/starter/tools/matter_status.py">matter_status.py</a> · <a href="../patent-matter-orchestra/templates/starter/tools/logic_check.py">logic_check.py</a> · <a href="../patent-matter-orchestra/templates/starter/.gitignore">.gitignore</a>) · <a href="../orca-agents/">38편 Orca로 AI 에이전트 여럿 지휘하기</a>(<a href="../orca-agents/downloads/orca-agents-kit.zip">배포 ZIP</a>)</li>
+      <li>앱 메뉴: <a href="../feynman-learning/#s10">50편 부록</a>의 Claude·ChatGPT·Gemini·Microsoft 공식 도움말 링크(2026. 12. 7.~8. 확인)</li>
+      <li>기초 자료: 「patent-practice-orchestra 통합 설계서」(작성자 원고) · [비공개 심판 키트](작성자 비공개 자료 — 이번에 직접 열람하지 않음, 설계서의 조사 결과만 인용)</li>
+    </ul>
+    <p>함께 읽기: <a href="../agent-guide/">01편 에이전트는 한 명이면 충분하다</a> · <a href="../prior-art-search/">28편 선행기술 조사</a> · <a href="../claim-chart/">30편 클레임 차트</a> · <a href="../orca-agents/">38편 Orca</a> · <a href="../agent-skill-standard/">41편 에이전트 스킬 표준</a> · <a href="../antigravity-handson/">43편 안티그래비티 종합 실전</a> · <a href="../patent-matter-orchestra/">48편 특허 분쟁 사내 대응 오케스트라</a></p>
+  </section>
+
+  <footer>
+    작성: 이진수 (변리사) · 2026. 12. 10. · CC BY-NC 4.0<br>
+    작성자의 통합 설계서를 바탕으로 생성형 AI의 도움을 받아 공개 키트와 Orca 공식 문서로 사실을 다시 확인하고, 도구 9종을 만들어 시험 53개로 검증했으며, 사람이 검토했습니다. 시범의 사건·회사·제품·특허·증거·문헌·판례 ID는 모두 지어낸 합성 자료이고, 사람의 결정과 AI 워커의 산출물은 시범 스크립트가 만든 입력입니다(AI 실행 결과 아님). Orca와 데스크톱 앱은 작성 환경에서 실행하지 않았습니다. 이 편은 일반 안내이며 개별 사건의 법률 의견이 아닙니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
+  </footer>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText).then(function () {
+        b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500);
+      });
+    });
+  });
+  var links = [].slice.call(document.querySelectorAll('.side a'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+</script>
+</body>
+</html>

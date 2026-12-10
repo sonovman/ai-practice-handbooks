@@ -1,0 +1,111 @@
+{
+  "$comment": "모듈 반환 계약. 해시와 검사 결과는 실제로 계산·수행한 뒤 채운다.",
+  "type": "object",
+  "required": [
+    "task_id",
+    "attempt_id",
+    "input_snapshot",
+    "status",
+    "artifacts",
+    "checks",
+    "unresolved_items",
+    "requested_decisions"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "attempt_id": {
+      "type": "string"
+    },
+    "input_snapshot": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ready_for_review",
+        "partial",
+        "needs_input",
+        "needs_decision",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "result"
+        ],
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "unverified"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unresolved_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requested_decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "review_mode": {
+      "type": "string",
+      "enum": [
+        "cross_model",
+        "same_model_new_session",
+        "human",
+        "self_check"
+      ]
+    },
+    "proposals": {
+      "type": "string"
+    }
+  }
+}
