@@ -57,7 +57,7 @@
 | 50 | 파인만 학습법 마스터 가이드 — AI를 설명하는 선생님이 아니라 질문하는 코치로 | [화면](https://sonovman.github.io/ai-practice-handbooks/feynman-learning/) | [템플릿](feynman-learning/templates/) · [키트](feynman-learning/downloads/feynman-learning-kit.zip) |
 | 51 | 프로필 SEO·GEO — 검색엔진과 AI 검색이 믿고 인용하는 인물 페이지 만들기 | [화면](https://sonovman.github.io/ai-practice-handbooks/profile-seo-geo/) | [템플릿](profile-seo-geo/templates/) · [키트](profile-seo-geo/downloads/profile-seo-geo-kit.zip) |
 | 52 | 진정한 발명자 가려내기 — 발명신고 단계부터 공동발명자·디자인 공동창작자 판별까지 | [화면](https://sonovman.github.io/ai-practice-handbooks/inventorship/) | [템플릿](inventorship/templates/) · [키트](inventorship/downloads/inventorship-kit.zip) |
-| 53 | 특허 실무 통합 오케스트라 — 사건 관리·심판 반박·선행조사를 작업 계약과 승인으로 잇기 | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-practice-orchestra/) | [템플릿](patent-practice-orchestra/templates/) · [키트](patent-practice-orchestra/downloads/patent-practice-orchestra-kit.zip) |
+| 53 | 특허 실무 통합 오케스트라 — 사건 관리·심판 반박·선행조사를 하나의 업무 흐름으로 잇기 | [화면](https://sonovman.github.io/ai-practice-handbooks/patent-practice-orchestra/) | [템플릿](patent-practice-orchestra/templates/) · [키트](patent-practice-orchestra/downloads/patent-practice-orchestra-kit.zip) |
 
 ## 폴더 구성
 
@@ -120,7 +120,7 @@ ai-practice-handbooks/
 ├── feynman-learning/ 50편 (templates/ starter AGENTS.md·학습 코치 규칙·feynman-coach 스킬(references 3종)·8칸 파인만 노트 양식·jargon_check·note_check·review_plan·build_upload 도구와 시험 28개·프롬프트 7종, sample/ 「LLM의 토큰」 점검·노트·복습 일정 시범, upload/ 스킬 묶음 3종, downloads/ ZIP)
 ├── profile-seo-geo/ 51편 (templates/ starter AGENTS.md·검색 노출 규칙·profile-geo 스킬(references 4종)·인물 사실표 예시·build_profile·profile_audit·build_upload 도구와 시험 24개·프롬프트 5종, sample/ 작성자 프로필 적용 전후 점검·JSON-LD·사이트맵·크롤러 시야, upload/ 스킬 묶음 3종, downloads/ ZIP)
 ├── inventorship/ 52편 (templates/ starter AGENTS.md·발명자 판별 규칙·inventorship-interview 스킬(references 4종: 판단 기준과 근거·사례 카드·질문 은행·장부 형식)·신고서·장부 양식·disclosure_interview·inventorship_ledger·build_upload 도구와 시험 30개·프롬프트 6종, sample/ 가상 발명 「블렌더 용기 자동 세척 구조」 질문지·장부 3단계·판별 결과·인터뷰 기록, upload/ 스킬 묶음 3종, downloads/ ZIP)
-├── patent-practice-orchestra/ 53편 (templates/ starter AGENTS.md·규칙 2개(모듈 호출·기밀 반출입)·patent-practice-orchestra 스킬(references 5종)·tribunal-rebuttal 스킬(references 2종)·정책 3종·스키마 4종(작업·반환·승인·사건)·관문 대응표·역할 설정·작업장/공개 조사 규칙·new_matter·new_task·apply_draft·workspace_preflight·snapshot·contract_check·result_check·approval_check·transfer_gate·deid_scan·run_adapter·run_demo·build_upload 도구와 시험 63개·단계별 프롬프트 15종·합성 사건 DEMO-MATTER-001, sample/ 설치·세 시나리오 시범 기록·인계 카드·승인 기록 예시·비식별화 점검, upload/ 스킬 묶음 6종, downloads/ ZIP)
+├── patent-practice-orchestra/ 53편 (templates/ starter AGENTS.md·규칙 2개(모듈 의뢰·기밀 반출입)·patent-practice-orchestra 스킬(references 5종)·tribunal-rebuttal 스킬(references 2종)·정책 3종·스키마 4종(작업지시서·결과 보고서·승인·사건)·관문 대응표·역할 설정·작업장/공개 조사 규칙·new_matter·new_task·apply_draft·workspace_preflight·snapshot·contract_check·result_check·approval_check·transfer_gate·deid_scan·run_adapter·run_demo·build_upload·deep_analysis 도구와 시험 74개·31·32편 정밀 분석 키트(kits/)·단계별 프롬프트 18종·합성 사건 DEMO-MATTER-001, sample/ 설치·네 시나리오(0·A·B·C·E) 시범 기록·인계 카드·승인 기록 예시·비식별화 점검, upload/ 스킬 묶음 6종, downloads/ ZIP)
 └── data/               공용 자료
 ```
 

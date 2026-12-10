@@ -1,16 +1,16 @@
 ---
 name: tribunal-rebuttal
-description: 특허 심판 쟁점 하나를 받아 원본 대조, 구성요소별 반박, 종전 진술 정합성, 반대편 공격, 증거인부·기일 문답 초안을 근거·미확인 사항과 함께 반환한다. 권리범위확인·무효심판 반박에 사용.
+description: 특허 심판 쟁점 하나를 받아 원본 대조, 구성요소별 반박, 종전 진술 정합성, 반대편 공격, 증거인부·기일 문답 초안을 근거·미확인 사항과 함께 회신한다. 권리범위확인·무효심판 반박에 사용.
 ---
 
 # 심판 전문 모듈 — 반박·정합성·공격·기일 준비
 
-상위 업무가 넘긴 **호출서(tasks/*.json)의 쟁점과 입력만** 다룹니다. 결과는 `work/<task_id>/<attempt_id>/`에 쓰고 `result.json`으로 반환합니다. 주장을 채택하지 않습니다.
+상위 업무가 넘긴 **작업지시서(tasks/*.json)의 쟁점과 입력만** 다룹니다. 결과는 `work/<task_id>/<attempt_id>/`에 쓰고 `result.json`으로 회신합니다. 주장을 채택하지 않습니다.
 
 ## 0. 받기
-- 호출서의 module·profile·issue_ids·input_snapshot·read_scope·write_scope·required_outputs를 확인합니다.
+- 작업지시서의 module·profile·issue_ids·input_snapshot·read_scope·write_scope·required_outputs를 확인합니다.
 - profile에 따라 검토 구조가 다릅니다 → `references/profiles.md`. 이름만 바꿔 같은 틀로 처리하지 않습니다.
-- 필요한 원본이 read_scope에 없으면 추측하지 말고 status=needs_input, missing_inputs에 적어 반환합니다.
+- 필요한 원본이 read_scope에 없으면 추측하지 말고 status=needs_input, missing_inputs에 적어 회신합니다.
 
 ## 1. 역할별 작업
 | 역할(assignment.role) | 할 일 | 산출물 |
@@ -27,5 +27,5 @@ description: 특허 심판 쟁점 하나를 받아 원본 대조, 구성요소�
 - 종전 진술과 어긋나면 숨기지 말고 risks.md 맨 위에.
 - 판례는 원문 확인 상태가 기록된 것만. 합성 ID(DEMO-CASELAW-*)는 법적 근거로 쓰지 않음.
 
-## 3. 반환
+## 3. 회신
 result.json: status · artifacts[path, sha256 — 실제 계산값] · checks[check, result: pass/warn/fail/unverified] · unresolved_items · requested_decisions · missing_inputs · review_mode. 형식은 상위 패키지의 `schemas/result.schema.json`. 형식·내용 보기는 `references/outputs.md`.

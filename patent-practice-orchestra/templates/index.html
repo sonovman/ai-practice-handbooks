@@ -35,6 +35,9 @@
       <tr><th><a href="starter/prompts/12-워커-카드-받기.md">12-워커-카드-받기.md</a></th><td>워커 창에 붙여 넣는 글</td></tr>
       <tr><th><a href="starter/prompts/13-앱별-지침.md">13-앱별-지침.md</a></th><td>Claude·ChatGPT·Gemini·Copilot 지침</td></tr>
       <tr><th><a href="starter/prompts/14-Antigravity-구축-요청.md">14-Antigravity-구축-요청.md</a></th><td>Antigravity에서 사건 작업장 열기</td></tr>
+      <tr><th><a href="starter/prompts/15-정밀분석-필요여부-묻기.md">15-정밀분석-필요여부-묻기.md</a></th><td>코디네이터 — S1 반영 뒤·쟁점 분석 중 정밀 분석이 필요한지 사용자에게 묻고 답 기록</td></tr>
+      <tr><th><a href="starter/prompts/16-청구범위-정밀해석.md">16-청구범위-정밀해석.md</a></th><td>'필요' 답 뒤 — 31편 절차로 청구범위 정밀 해석</td></tr>
+      <tr><th><a href="starter/prompts/17-발명의-본질-심층분석.md">17-발명의-본질-심층분석.md</a></th><td>'필요' 답 뒤 — 32편 절차로 발명의 본질 심층 분석</td></tr>
     </tbody>
   </table></div>
 
@@ -42,7 +45,7 @@
   <div class="tbl"><table>
     <thead><tr><th>스킬</th><th>Claude · ChatGPT</th><th>Microsoft 365 Copilot</th><th>Gemini · 내용 보기</th></tr></thead>
     <tbody>
-      <tr><th>patent-practice-orchestra</th><td><a href="upload/patent-practice-orchestra.zip" download>patent-practice-orchestra.zip</a></td><td><a href="upload/patent-practice-orchestra-flat.zip" download>-flat.zip</a></td><td><a href="upload/patent-practice-orchestra/SKILL.md">SKILL.md</a> · <a href="upload/patent-practice-orchestra/references/module-contracts.md">모듈 계약</a> · <a href="upload/patent-practice-orchestra/references/data-model.md">공통 데이터</a> · <a href="upload/patent-practice-orchestra/references/approvals.md">승인</a> · <a href="upload/patent-practice-orchestra/references/transfer.md">반출·반입</a> · <a href="upload/patent-practice-orchestra/references/adapters.md">실행 어댑터</a> · <a href="upload/patent-practice-orchestra/references/legacy-gates.csv">관문 대응표</a></td></tr>
+      <tr><th>patent-practice-orchestra</th><td><a href="upload/patent-practice-orchestra.zip" download>patent-practice-orchestra.zip</a></td><td><a href="upload/patent-practice-orchestra-flat.zip" download>-flat.zip</a></td><td><a href="upload/patent-practice-orchestra/SKILL.md">SKILL.md</a> · <a href="upload/patent-practice-orchestra/references/module-contracts.md">모듈별 의뢰·회신 기준</a> · <a href="upload/patent-practice-orchestra/references/data-model.md">공통 데이터</a> · <a href="upload/patent-practice-orchestra/references/approvals.md">승인</a> · <a href="upload/patent-practice-orchestra/references/transfer.md">반출·반입</a> · <a href="upload/patent-practice-orchestra/references/adapters.md">실행 어댑터</a> · <a href="upload/patent-practice-orchestra/references/legacy-gates.csv">관문 대응표</a></td></tr>
       <tr><th>tribunal-rebuttal</th><td><a href="upload/tribunal-rebuttal.zip" download>tribunal-rebuttal.zip</a></td><td><a href="upload/tribunal-rebuttal-flat.zip" download>-flat.zip</a></td><td><a href="upload/tribunal-rebuttal/SKILL.md">SKILL.md</a> · <a href="upload/tribunal-rebuttal/references/profiles.md">절차 프로필</a> · <a href="upload/tribunal-rebuttal/references/outputs.md">산출물 형식</a></td></tr>
     </tbody>
   </table></div>
@@ -52,15 +55,15 @@
     <thead><tr><th>파일</th><th>내용</th></tr></thead>
     <tbody>
       <tr><th><a href="starter/AGENTS.md">AGENTS.md</a></th><td>항상 적용 규칙(계층 책임, 쓰기 범위, 승인·발송 금지, 비식별화)</td></tr>
-      <tr><th><a href="starter/.agents/rules/practice-orchestra.md">.agents/rules/practice-orchestra.md</a></th><td>모듈 호출·반환 규칙(model_decision)</td></tr>
+      <tr><th><a href="starter/.agents/rules/practice-orchestra.md">.agents/rules/practice-orchestra.md</a></th><td>모듈 의뢰·회신 규칙(model_decision)</td></tr>
       <tr><th><a href="starter/.agents/rules/confidential-transfer.md">.agents/rules/confidential-transfer.md</a></th><td>반출·반입 규칙(model_decision)</td></tr>
-      <tr><th><a href="starter/.agents/skills/patent-practice-orchestra/SKILL.md">.agents/skills/patent-practice-orchestra/SKILL.md</a></th><td>코디네이터 스킬 + references 5종(계약·데이터·승인·반출입·어댑터)</td></tr>
+      <tr><th><a href="starter/.agents/skills/patent-practice-orchestra/SKILL.md">.agents/skills/patent-practice-orchestra/SKILL.md</a></th><td>코디네이터 스킬 + references 5종(작업지시서·데이터·승인·반출입·어댑터)</td></tr>
       <tr><th><a href="starter/.agents/skills/tribunal-rebuttal/SKILL.md">.agents/skills/tribunal-rebuttal/SKILL.md</a></th><td>심판 전문 스킬 + references 2종(프로필·산출물)</td></tr>
       <tr><th><a href="starter/policies/confidentiality.md">policies/confidentiality.md</a></th><td>기밀 정책</td></tr>
       <tr><th><a href="starter/policies/deidentification.md">policies/deidentification.md</a></th><td>비식별화 정책</td></tr>
       <tr><th><a href="starter/policies/approval-policy.md">policies/approval-policy.md</a></th><td>승인 정책</td></tr>
-      <tr><th><a href="starter/schemas/task.schema.json">schemas/task.schema.json</a></th><td>작업 계약(호출서) 스키마</td></tr>
-      <tr><th><a href="starter/schemas/result.schema.json">schemas/result.schema.json</a></th><td>반환 계약 스키마</td></tr>
+      <tr><th><a href="starter/schemas/task.schema.json">schemas/task.schema.json</a></th><td>작업지시서 스키마(정밀 분석 deep_analysis 항목 포함)</td></tr>
+      <tr><th><a href="starter/schemas/result.schema.json">schemas/result.schema.json</a></th><td>결과 보고서 스키마</td></tr>
       <tr><th><a href="starter/schemas/approval.schema.json">schemas/approval.schema.json</a></th><td>승인 기록 스키마</td></tr>
       <tr><th><a href="starter/schemas/matter.schema.json">schemas/matter.schema.json</a></th><td>사건 정보·정책 스키마</td></tr>
       <tr><th><a href="starter/config/roles.example.json">config/roles.example.json</a></th><td>역할 → 프로필(모델 계열·서비스·CLI) 배정</td></tr>
@@ -68,24 +71,28 @@
       <tr><th><a href="starter/config/case-workspace.gitignore">config/case-workspace.gitignore</a></th><td>사건 작업장 local-only용 제외 규칙</td></tr>
       <tr><th><a href="starter/config/orca-help-samples/documented-2026-12-10.txt">config/orca-help-samples/documented-2026-12-10.txt</a></th><td>Orca 공식 문서 명령 이름 발췌(시험용)</td></tr>
       <tr><th><a href="starter/modules/matter/CONTRACT.md">modules/matter/CONTRACT.md</a></th><td>상위 업무 연결</td></tr>
-      <tr><th><a href="starter/modules/tribunal/CONTRACT.md">modules/tribunal/CONTRACT.md</a></th><td>심판 모듈 계약</td></tr>
-      <tr><th><a href="starter/modules/research/CONTRACT.md">modules/research/CONTRACT.md</a></th><td>조사 모듈 계약</td></tr>
+      <tr><th><a href="starter/modules/tribunal/CONTRACT.md">modules/tribunal/CONTRACT.md</a></th><td>심판 모듈 의뢰·회신 기준</td></tr>
+      <tr><th><a href="starter/modules/research/CONTRACT.md">modules/research/CONTRACT.md</a></th><td>조사 모듈 의뢰·회신 기준</td></tr>
       <tr><th><a href="starter/tools/new_matter.py">tools/new_matter.py</a></th><td>사건 작업장 생성·설치</td></tr>
-      <tr><th><a href="starter/tools/new_task.py">tools/new_task.py</a></th><td>단계별 호출서·입력 스냅샷</td></tr>
+      <tr><th><a href="starter/tools/new_task.py">tools/new_task.py</a></th><td>단계별 작업지시서·입력 스냅샷</td></tr>
       <tr><th><a href="starter/tools/apply_draft.py">tools/apply_draft.py</a></th><td>초안을 사건 데이터에 반영(기록)</td></tr>
       <tr><th><a href="starter/config/workspace-AGENTS.md">config/workspace-AGENTS.md</a></th><td>사건 작업장에 설치되는 규칙</td></tr>
       <tr><th><a href="starter/config/public-AGENTS.md">config/public-AGENTS.md</a></th><td>공개 조사 작업장 규칙</td></tr>
       <tr><th><a href="starter/tools/workspace_preflight.py">tools/workspace_preflight.py</a></th><td>작업장 시작 점검</td></tr>
       <tr><th><a href="starter/tools/snapshot.py">tools/snapshot.py</a></th><td>입력 스냅샷</td></tr>
-      <tr><th><a href="starter/tools/contract_check.py">tools/contract_check.py</a></th><td>호출서 점검·중복 방지 키</td></tr>
-      <tr><th><a href="starter/tools/result_check.py">tools/result_check.py</a></th><td>반환물 점검</td></tr>
+      <tr><th><a href="starter/tools/contract_check.py">tools/contract_check.py</a></th><td>작업지시서 점검·중복 방지 키</td></tr>
+      <tr><th><a href="starter/tools/result_check.py">tools/result_check.py</a></th><td>결과물 점검</td></tr>
       <tr><th><a href="starter/tools/approval_check.py">tools/approval_check.py</a></th><td>승인 기록·영향 추적·Orca 관문 대조</td></tr>
       <tr><th><a href="starter/tools/transfer_gate.py">tools/transfer_gate.py</a></th><td>공개 조사 반출·반입</td></tr>
       <tr><th><a href="starter/tools/deid_scan.py">tools/deid_scan.py</a></th><td>비식별화 점검</td></tr>
       <tr><th><a href="starter/tools/run_adapter.py">tools/run_adapter.py</a></th><td>Orca 기능 확인·명령안·수동 인계·이벤트</td></tr>
-      <tr><th><a href="starter/tools/run_demo.py">tools/run_demo.py</a></th><td>세 시나리오 시범</td></tr>
+      <tr><th><a href="starter/tools/deep_analysis.py">tools/deep_analysis.py</a></th><td>정밀 분석 — 물을지 신호·질문, 답 기록, 상태, 31·32편 입력 변환</td></tr>
+      <tr><th><a href="starter/kits/claim-construction/SOURCE.md">kits/claim-construction/</a></th><td>31편 청구범위 해석 키트 원본(claim-construe 스킬 · construe_check · apply_to_ledger · 프롬프트 01~05 · 시범)</td></tr>
+      <tr><th><a href="starter/kits/design-around/SOURCE.md">kits/design-around/</a></th><td>32편 회피설계 판단 키트 원본(design-around 스킬 · design_around_eval · 프롬프트 01~05 · 시범)</td></tr>
+      <tr><th><a href="starter/config/public-precedents.txt">config/public-precedents.txt</a></th><td>비식별화 점검에서 허용하는 공개 판례 번호(사람이 확인한 것만)</td></tr>
+      <tr><th><a href="starter/tools/run_demo.py">tools/run_demo.py</a></th><td>시나리오 0·A·B·C·E 시범</td></tr>
       <tr><th><a href="starter/tools/build_upload.py">tools/build_upload.py</a></th><td>스킬 업로드 묶음</td></tr>
-      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 63개</td></tr>
+      <tr><th><a href="starter/tools/test_tools.py">tools/test_tools.py</a></th><td>시험 74개</td></tr>
       <tr><th><a href="starter/examples/DEMO-MATTER-001/case/matter.json">examples/DEMO-MATTER-001/case/matter.json</a></th><td>합성 사건 작업장(구조 견본)</td></tr>
     </tbody>
   </table></div>
@@ -95,7 +102,7 @@
     <thead><tr><th>파일</th><th>내용</th></tr></thead>
     <tbody>
       <tr><th><a href="sample/00-README.md">00-README.md</a></th><td>시범 안내 — 무엇이 실제 출력이고 무엇이 합성 입력인지</td></tr>
-      <tr><th><a href="sample/0-setup-log.md">0-setup-log.md</a></th><td>시나리오 0 — 사건 작업장 만들기·접수·S1·기준 승인·S2 호출</td></tr>
+      <tr><th><a href="sample/0-setup-log.md">0-setup-log.md</a></th><td>시나리오 0 — 사건 작업장 만들기·접수·S1·기준 승인·S2 의뢰</td></tr>
       <tr><th><a href="sample/0-handoff-card-understand.md">0-handoff-card-understand.md</a></th><td>S1 작성 워커 인계 카드</td></tr>
       <tr><th><a href="sample/A-scenario-log.md">A-scenario-log.md</a></th><td>시나리오 A 기록</td></tr>
       <tr><th><a href="sample/B-scenario-log.md">B-scenario-log.md</a></th><td>시나리오 B 기록</td></tr>
@@ -104,6 +111,10 @@
       <tr><th><a href="sample/C-approval-record-example.json">C-approval-record-example.json</a></th><td>승인 기록 형식</td></tr>
       <tr><th><a href="sample/C-public-request-v1.md">C-public-request-v1.md</a></th><td>승인된 공개 조사 요청</td></tr>
       <tr><th><a href="sample/D-deid-log.md">D-deid-log.md</a></th><td>비식별화 점검 기록</td></tr>
+      <tr><th><a href="sample/E-deep-analysis-log.md">E-deep-analysis-log.md</a></th><td>시나리오 E — 정밀 분석 묻기·기록·청구범위 정밀 해석·발명의 본질 분석</td></tr>
+      <tr><th><a href="sample/E-decision-record-example.json">E-decision-record-example.json</a></th><td>정밀 분석 결정 기록 형식</td></tr>
+      <tr><th><a href="sample/E-construction-impact.md">E-construction-impact.md</a></th><td>31편 해석 반영 영향 보고</td></tr>
+      <tr><th><a href="sample/E-essence-da-report.md">E-essence-da-report.md</a></th><td>32편 평가 보고(본질 분석)</td></tr>
     </tbody>
   </table></div>
 </div>

@@ -1,0 +1,22 @@
+{
+  "decision_id": "DEC-001",
+  "kind": "claim-construction",
+  "answer": "yes",
+  "stage": "understand",
+  "issue_ids": [],
+  "element_ids": [
+    "E-02",
+    "E-04"
+  ],
+  "answered_by": "HUMAN-01",
+  "answer_quote": "네, E-02와 E-04 해석이 결론을 가를 것 같으니 정밀하게 봐 주세요",
+  "recorded_by": "coordinator",
+  "recorded_at": "2026-12-10T22:53:58Z",
+  "basis_sha256": {
+    "case/claims.csv": "da9f81d3176c9530ecb0af14683236dbba28a8b9334e432e6fd2834e7e6332a1",
+    "case/elements.csv": "7ef2e209c6b81e1d06d2aa22a8aa5bb90a827fec37fe1ed047293deb0ea632a5",
+    "case/issues.csv": "67d64a601d45cd1731cfe62856b4154cfed6ed39bb6fd7c52bbfa738e825010c"
+  },
+  "kit": "31편 claim-construe",
+  "note": ""
+}

@@ -1,0 +1,4 @@
+# 금지어 목록 예시 — 실제 파일 이름은 local-deny.txt (배포 제외). 한 줄에 하나.
+# 실제 사건번호·회사명·제품명·사람 이름을 적고, 배포 전에 다음처럼 돌립니다.
+#   python tools/deid_scan.py dist --deny config/local-deny.txt
+# 이 예시 파일에는 실제 값을 적지 않습니다.

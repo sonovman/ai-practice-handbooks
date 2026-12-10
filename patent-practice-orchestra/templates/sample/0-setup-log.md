@@ -1,4 +1,4 @@
-# 시나리오 0 — 사건 작업장 만들기(설치) → 접수 → S1 기술 이해 → 기준 승인 → S2 호출
+# 시나리오 0 — 사건 작업장 만들기(설치) → 접수 → S1 기술 이해 → 기준 승인 → S2 의뢰
 
 > 합성 사건 DEMO-MATTER-001 시범 기록. 도구 출력은 실제 실행 결과 그대로이며, '사람' 결정과 'AI 워커' 산출물은 시범 스크립트가 만든 합성 입력입니다(AI 실행 결과 아님).
 
@@ -16,7 +16,7 @@ $ python tools/new_matter.py <사건 작업장> --matter-id M-DEMO-002 --public-
 공개 조사 작업장 루트: <공개 작업장> (사건 ID 없음)
 (종료코드 0)
 ```
-만들어진 맨 위 항목: .agents · .claude · AGENTS.md · CLAUDE.md · WORKSPACE.json · approvals · artifacts · audit · case · config · derived · policies · prompts · public-transfer · record · releases · reviews · schemas · snapshots · tasks · tools · work
+만들어진 맨 위 항목: .agents · .claude · AGENTS.md · CLAUDE.md · WORKSPACE.json · approvals · artifacts · audit · case · config · decisions · derived · policies · prompts · public-transfer · record · releases · reviews · schemas · snapshots · tasks · tools · work
 
 ## 0-2 기록 넣기와 접수 전 점검 — <채우기> 칸·허용 서비스가 비어 있음
 
@@ -58,17 +58,17 @@ $ python tools/workspace_preflight.py <사건 작업장> --roles <사건 작업�
 (종료코드 0)
 ```
 
-## 0-3 S1 호출서 — 스냅샷 자동, 승인 필요 없음
+## 0-3 S1 작업지시서 — 스냅샷 자동, 승인 필요 없음
 
 ```
 $ python tools/new_task.py <사건 작업장> understand
-호출서: tasks/T-UND-001.json (T-UND-001 · attempt-001 · patent-matter-orchestra · WRITER_A)
+작업지시서: tasks/T-UND-001.json (T-UND-001 · attempt-001 · patent-matter-orchestra · WRITER_A)
 다음: python tools/contract_check.py . tasks/T-UND-001.json --roles config/roles.json
 (종료코드 0)
 ```
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/T-UND-001.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -79,24 +79,24 @@ $ python tools/contract_check.py <사건 작업장> tasks/T-UND-001.json --roles
 | 통과 | 외부 검색 | 외부 검색 없음(approved_internal_analysis_only) |
 
 합계: 실패 0 · 주의 0 · 미검증 0 · 통과 5 → 전체 통과
-중복 실행 방지 키: 4064c9c898f33e52
+중복 실행 방지 키: 74bad7ff90a86630
 (종료코드 0)
 ```
 ```
 $ python tools/run_adapter.py dispatch <사건 작업장> tasks/T-UND-001.json --mode two-cli --roles <사건 작업장>/config/roles.json
 시작: 시작 기록 + 인계 카드 tasks/cards/T-UND-001-attempt-001.md
-중복 방지 키: 4064c9c898f33e52
+중복 방지 키: 74bad7ff90a86630
 (종료코드 0)
 ```
 → tasks/cards/T-UND-001-attempt-001.md 를 작성 워커 창(claude)에 붙여 넣음(prompts/12).
 ```
 $ python tools/run_adapter.py event <사건 작업장> --event-id EV-0001 --type done --task T-UND-001 --attempt attempt-001
-반영: done T-UND-001 attempt-001 — 실행 완료 ≠ 검증 완료 → result_check.py로 반환물 점검
+반영: done T-UND-001 attempt-001 — 실행 완료 ≠ 검증 완료 → result_check.py로 결과물 점검
 (종료코드 0)
 ```
 ```
 $ python tools/result_check.py <사건 작업장> tasks/T-UND-001.json
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -112,13 +112,13 @@ $ python tools/result_check.py <사건 작업장> tasks/T-UND-001.json
 ```
 ```
 $ python tools/new_task.py <사건 작업장> understand-check --depends T-UND-001
-호출서: tasks/T-UNDCHK-001.json (T-UNDCHK-001 · attempt-001 · patent-matter-orchestra · CHECKER_B)
+작업지시서: tasks/T-UNDCHK-001.json (T-UNDCHK-001 · attempt-001 · patent-matter-orchestra · CHECKER_B)
 다음: python tools/contract_check.py . tasks/T-UNDCHK-001.json --roles config/roles.json
 (종료코드 0)
 ```
 → 대조 워커는 다른 모델 계열(CHECKER_B)이 자동 배정됩니다.
 
-## 0-4 사람: 초안 반영과 BASIS_APPROVAL → S2 호출 가능
+## 0-4 사람: 초안 반영과 BASIS_APPROVAL → S2 의뢰 가능
 
 ```
 $ python tools/apply_draft.py <사건 작업장> work/T-UND-001/attempt-001/elements-draft.csv case/elements.csv --actor HUMAN-01
@@ -129,13 +129,13 @@ $ python tools/apply_draft.py <사건 작업장> work/T-UND-001/attempt-001/elem
 → 사람이 분해 초안을 확인한 뒤 사건 데이터에 반영(변경 전 파일은 audit/backup/).
 ```
 $ python tools/new_task.py <사건 작업장> questions
-호출서: tasks/T-QST-001.json (T-QST-001 · attempt-001 · patent-matter-orchestra · WRITER_A)
+작업지시서: tasks/T-QST-001.json (T-QST-001 · attempt-001 · patent-matter-orchestra · WRITER_A)
 다음: python tools/contract_check.py . tasks/T-QST-001.json --roles config/roles.json
 (종료코드 0)
 ```
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/T-QST-001.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -147,7 +147,7 @@ $ python tools/contract_check.py <사건 작업장> tasks/T-QST-001.json --roles
 | 통과 | 외부 검색 | 외부 검색 없음(approved_internal_analysis_only) |
 
 합계: 실패 1 · 주의 0 · 미검증 0 · 통과 5 → 전체 실패
-중복 실행 방지 키: 15936fa03ef9985d
+중복 실행 방지 키: ff6d5247343d2688
 (종료코드 1)
 ```
 → 기준 승인 전이라 시작하지 않음.
@@ -158,7 +158,7 @@ $ python tools/approval_check.py record <사건 작업장> --type BASIS_APPROVAL
 ```
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/T-QST-001.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -170,7 +170,7 @@ $ python tools/contract_check.py <사건 작업장> tasks/T-QST-001.json --roles
 | 통과 | 외부 검색 | 외부 검색 없음(approved_internal_analysis_only) |
 
 합계: 실패 0 · 주의 0 · 미검증 0 · 통과 6 → 전체 통과
-중복 실행 방지 키: 15936fa03ef9985d
+중복 실행 방지 키: ff6d5247343d2688
 (종료코드 0)
 ```
-→ 호출서에는 승인 '종류'가 적혀 있고, 시작할 때 유효한 최신 승인을 찾습니다.
+→ 작업지시서에는 승인 '종류'가 적혀 있고, 시작할 때 유효한 최신 승인을 찾습니다.

@@ -1,13 +1,13 @@
-# 시나리오 B — 심판 전문 모듈 호출 → 공격 검토 → 주장 선택 → 구술심리 준비
+# 시나리오 B — 심판 전문 모듈 의뢰 → 공격 검토 → 주장 선택 → 구술심리 준비
 
 > 합성 사건 DEMO-MATTER-001 시범 기록. 도구 출력은 실제 실행 결과 그대로이며, '사람' 결정과 'AI 워커' 산출물은 시범 스크립트가 만든 합성 입력입니다(AI 실행 결과 아님).
 
 
-## B-1 상위 계층: 'I-002 구성 대비가 부족' → 심판 모듈 호출서 점검
+## B-1 상위 계층: 'I-002 구성 대비가 부족' → 심판 모듈 작업지시서 점검
 
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -27,7 +27,7 @@ $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json 
 (사람이 BASIS_APPROVAL을 기록함 — APR-BASIS-APPROVAL-001)
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -58,11 +58,11 @@ $ python tools/run_adapter.py dispatch <사건 작업장> tasks/DEMO-TASK-TR-001
 (종료코드 1)
 ```
 
-## B-3 워커 반환 1차 — 해시를 미리 채우고 원본 위치 없이 '확인된 사실'
+## B-3 워커 회신 1차 — 해시를 미리 채우고 원본 위치 없이 '확인된 사실'
 
 ```
 $ python tools/run_adapter.py event <사건 작업장> --event-id EV-0001 --type done --task DEMO-TASK-TR-001 --attempt attempt-001
-반영: done DEMO-TASK-TR-001 attempt-001 — 실행 완료 ≠ 검증 완료 → result_check.py로 반환물 점검
+반영: done DEMO-TASK-TR-001 attempt-001 — 실행 완료 ≠ 검증 완료 → result_check.py로 결과물 점검
 (종료코드 0)
 ```
 ```
@@ -73,7 +73,7 @@ $ python tools/run_adapter.py event <사건 작업장> --event-id EV-0001 --type
 → 같은 완료 이벤트는 한 번만 반영.
 ```
 $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -88,7 +88,7 @@ $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json
 합계: 실패 5 · 주의 0 · 미검증 0 · 통과 2 → 전체 실패
 (종료코드 1)
 ```
-→ 실행은 끝났지만 반환물 점검 실패 — 채택하지 않고 새 attempt로 재시도.
+→ 실행은 끝났지만 결과물 점검 실패 — 채택하지 않고 새 attempt로 재시도.
 
 ## B-4 재시도(attempt-002, retry_of=attempt-001) — 이전 결과는 미채택으로 보존
 
@@ -100,7 +100,7 @@ $ python tools/run_adapter.py dispatch <사건 작업장> tasks/DEMO-TASK-TR-001
 ```
 ```
 $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -121,7 +121,7 @@ $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-001.json
 
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -140,7 +140,7 @@ $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json 
 → 같은 계열의 새 세션은 '주의' — 검증 수준을 낮춰 기록합니다.
 ```
 $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json --roles <사건 작업장>/config/roles.json
-# 작업 계약 점검
+# 작업지시서 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -158,7 +158,7 @@ $ python tools/contract_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json 
 ```
 ```
 $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json --review work/DEMO-TASK-TR-002/attempt-001/attack.md --summary reviews/coordinator-summary-v0.md
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -174,7 +174,7 @@ $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json --
 → 요약하면서 OBJ-002(가장 아픈 반대 논리)가 빠짐 — 실패.
 ```
 $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-002.json --review work/DEMO-TASK-TR-002/attempt-001/attack.md --summary reviews/coordinator-summary-v1.md
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -214,7 +214,7 @@ $ python tools/approval_check.py status <사건 작업장> --orca-gates audit/or
 
 ```
 $ python tools/result_check.py <사건 작업장> tasks/DEMO-TASK-TR-003.json
-# 반환물 점검
+# 결과물 점검
 
 | 결과 | 항목 | 설명 |
 |---|---|---|
@@ -266,7 +266,7 @@ $ python tools/run_adapter.py probe config/orca-help-samples/documented-2026-12-
 $ python tools/run_adapter.py plan <사건 작업장> tasks/DEMO-TASK-TR-001.json --caps <임시>/caps-documented-2026-12-10.json
 # Orca 명령안 (실행하지 않음)
 orca orchestration run-create --objective "DEMO-MATTER-001 I-002 구성 대비 반박안과 근거 연결"
-orca orchestration task-create --spec "tasks/DEMO-TASK-TR-001.json 계약을 읽고 work/DEMO-TASK-TR-001/attempt-002에만 쓴다" --task-title "DEMO-TASK-TR-001"
+orca orchestration task-create --spec "tasks/DEMO-TASK-TR-001.json 작업지시서를 읽고 work/DEMO-TASK-TR-001/attempt-002에만 쓴다" --task-title "DEMO-TASK-TR-001"
 orca orchestration worker-start --task <위에서 받은 taskId> --worktree current --agent claude
 orca orchestration check --run <runId> --wait
 orca orchestration gate-create --task <taskId> --question "검수 후 다음 단계 진행?" --options '["진행","보완","중단"]'

@@ -11,6 +11,7 @@
   3. 빈 사건 데이터(matter.json 틀, CSV 머리줄, verifications.json·artifacts.json) 생성
   4. 설치: AGENTS.md(작업장용)·CLAUDE.md·.agents/(규칙·스킬)·.claude/skills/(Claude Code용 사본)·
      tools/·schemas/·policies/·prompts/·config/roles.json·legacy-gates.csv 복사
+     + 정밀 분석 키트(kits/): 31편 claim-construe·32편 design-around 스킬, 도구 3종, 원래 프롬프트(prompts/deep-…)
   5. --git local-only: 활성 제외 규칙 .gitignore를 넣고 정책을 local-only로(원격은 연결하지 않음)
   6. --public-root: 공개 조사 작업장 루트(사건 ID 없음)와 그 규칙 파일 생성
 Git 워크트리는 만들지 않습니다. 모든 작업은 이 폴더 하나에서, 작업별 출력 폴더(work/<작업>/<시도>/)로 나눕니다.
@@ -25,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import PKG, utf8, write_json  # noqa: E402
 from workspace_preflight import DIRS, find_git_root  # noqa: E402
 
-EXTRA_DIRS = ["record/internal", "public-transfer/outbox", "config", "tasks/cards"]
+EXTRA_DIRS = ["record/internal", "public-transfer/outbox", "config", "tasks/cards", "decisions"]
 HEADERS = {
     "deadlines.csv": "deadline_id,action,due_at,timezone,source_ref,completion_status,confirmed_by",
     "claims.csv": "claim_id,version,text_ref,basis_status,approval_id",
@@ -44,7 +45,12 @@ HEADERS = {
 }
 TOOLS = ["common.py", "workspace_preflight.py", "snapshot.py", "new_task.py", "contract_check.py",
          "result_check.py", "approval_check.py", "apply_draft.py", "transfer_gate.py", "run_adapter.py",
-         "deid_scan.py"]
+         "deid_scan.py", "deep_analysis.py"]
+KITS = {  # 정밀 분석 두 가지 — 31편·32편 키트에서 스킬·도구·프롬프트를 함께 설치(규칙은 설치하지 않음: 묻고 나서만 쓰기 때문)
+    "claim-construction": dict(skill="claim-construe", tools=["construe_check.py", "apply_to_ledger.py"],
+                               prompts="deep-claim-construction"),
+    "design-around": dict(skill="design-around", tools=["design_around_eval.py"], prompts="deep-design-around"),
+}
 
 
 def _inside(child, parent):
@@ -96,8 +102,16 @@ def create(target, matter_id, procedure="scope_confirmation_trial", public_root=
         shutil.copy2(PKG / "tools" / t, ws / "tools" / t)
     for d in ("schemas", "policies", "prompts"):
         shutil.copytree(PKG / d, ws / d)
+    for kit, k in KITS.items():
+        src = PKG / "kits" / kit
+        for dst in (ws / ".agents" / "skills", ws / ".claude" / "skills"):
+            shutil.copytree(src / ".agents" / "skills" / k["skill"], dst / k["skill"])
+        for t in k["tools"]:
+            shutil.copy2(src / "tools" / t, ws / "tools" / t)
+        shutil.copytree(src / "prompts", ws / "prompts" / k["prompts"])
     shutil.copy2(PKG / "config" / "roles.example.json", ws / "config" / "roles.json")
     shutil.copy2(PKG / "config" / "legacy-gates.csv", ws / "config" / "legacy-gates.csv")
+    shutil.copy2(PKG / "config" / "public-precedents.txt", ws / "config" / "public-precedents.txt")
     if git == "local-only":
         shutil.copy2(PKG / "config" / "case-workspace.gitignore", ws / ".gitignore")
     if public_root:

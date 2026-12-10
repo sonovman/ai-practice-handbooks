@@ -1,5 +1,5 @@
 {
-  "$comment": "작업 계약(모듈 호출서). tools/contract_check.py가 이 스키마와 작업장 상태를 함께 검사한다.",
+  "$comment": "작업지시서. tools/contract_check.py가 이 스키마와 작업장 상태를 함께 검사한다.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -58,7 +58,9 @@
         "scope-confirmation",
         "invalidation",
         "prior_art",
-        "scope_comparison"
+        "scope_comparison",
+        "claim-construction",
+        "invention-essence"
       ]
     },
     "purpose": {
@@ -170,6 +172,30 @@
     },
     "module_version": {
       "type": "string"
+    },
+    "deep_analysis": {
+      "type": "object",
+      "required": [
+        "kind",
+        "decision_id"
+      ],
+      "$comment": "정밀 분석 작업이면 사용자가 '필요하다'고 답한 결정(decisions/DEC-…)을 가리킨다. contract_check가 확인한다.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "claim-construction",
+            "invention-essence"
+          ]
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{3}$"
+        },
+        "kit": {
+          "type": "string"
+        }
+      }
     }
   }
 }

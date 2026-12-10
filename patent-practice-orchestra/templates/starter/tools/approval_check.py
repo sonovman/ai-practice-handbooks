@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deep_analysis  # noqa: E402
 from common import (APPROVAL_TYPES, FAIL, PASS, WARN, approval_state, approvals, inside,
                     load_schema, read_csv, read_json, report, sha256_file, task_file, utf8, validate,
                     worst, write_json)
@@ -103,6 +104,8 @@ def status(ws, changed=(), orca_gates=None):
                 continue
             if {r["path"] for r in a.get("artifact_refs", [])} & hit_paths:
                 res.append((FAIL, aid, "기대는 입력이 바뀜 — 이 승인으로 다음 단계 진행 불가, 재승인 판단 필요"))
+    for _lv, k, m in deep_analysis.pending(ws):
+        res.append((WARN, "정밀 분석 " + k, m))
     if orca_gates:
         for g in read_json(task_file(ws, orca_gates)):
             a = allap.get(g.get("approval_id"))

@@ -18,4 +18,4 @@
 
 다 되면: result.json(status 포함)을 쓰고, 사람(코디네이터)에게 완료를 알린다.
 돌아갈 곳: matter.basis_review
-중복 방지 키: 4064c9c898f33e52
+중복 방지 키: 74bad7ff90a86630

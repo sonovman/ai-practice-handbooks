@@ -7,7 +7,8 @@
   실패: 특허·출원번호 모양, 심판·법원 사건번호 모양, 사용자 이름이 든 절대경로, 이메일, 전화번호,
         --deny 파일의 금지어(실제 사건명·회사명·제품명 등 — 이 파일은 배포본에 넣지 않는다)
   주의: 실제 날짜 모양(YYYY-MM-DD) — 문서 작성일 등 의도한 것인지 사람이 확인
-허용: DEMO- 로 시작하는 합성 식별자, '합성 시험값' 표시가 있는 줄.
+허용: DEMO- 로 시작하는 합성 식별자, '합성 시험값' 표시가 있는 줄,
+      config/public-precedents.txt에 사람이 올린 공개 판례 번호(그 번호만 — 다른 사건번호는 그대로 실패).
 보고에는 파일·줄·유형만 적고, 찾은 값은 다시 적지 않는다.
 """
 import argparse
@@ -17,7 +18,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import FAIL, PASS, WARN, report, utf8, worst
+from common import FAIL, PKG, PASS, WARN, report, utf8, worst
 
 TEXT = {".md", ".txt", ".csv", ".json", ".py", ".html", ".css", ".js", ".yaml", ".yml", ".toml", ""}
 PATTERNS = [
@@ -32,6 +33,14 @@ PATTERNS = [
 SKIP_LINE = "합성 시험값"
 ALLOW = re.compile(r"\bDEMO-[A-Z0-9-]+")
 SELF = {"deid_scan.py", "test_tools.py"}       # 정규식·합성 시험값을 담은 파일 자체
+PRECEDENTS = PKG / "config" / "public-precedents.txt"
+
+
+def public_precedents(path=PRECEDENTS):
+    p = Path(path)
+    if not p.is_file():
+        return []
+    return [x.strip() for x in p.read_text(encoding="utf-8-sig").splitlines() if x.strip() and not x.startswith("#")]
 
 
 def _files(target):
@@ -48,9 +57,10 @@ def _files(target):
                 yield rel, (p.read_text(encoding="utf-8", errors="ignore") if p.suffix.lower() in TEXT else None)
 
 
-def scan(target, deny=()):
+def scan(target, deny=(), allow=None):
     res = []
     deny = [d for d in deny if d.strip()]
+    allow = public_precedents() if allow is None else list(allow)
     for rel, text in _files(target):
         name = Path(rel).name
         for lvl, kind, rx in PATTERNS:
@@ -64,6 +74,8 @@ def scan(target, deny=()):
             if SKIP_LINE in ln:
                 continue
             s = ALLOW.sub("", ln)
+            for x in allow:
+                s = re.sub(r"(?<![0-9]){}(?![0-9])".format(re.escape(x)), "", s)
             for lvl, kind, rx in PATTERNS:
                 if rx.search(s):
                     res.append((lvl, rel, "{}줄: {}".format(i, kind)))

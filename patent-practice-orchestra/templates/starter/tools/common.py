@@ -27,6 +27,22 @@ APPROVAL_TYPES = ["BASIS_APPROVAL", "QUESTION_RELEASE", "PUBLIC_SCOPE_RELEASE", 
                   "ANALYSIS_REPORT_RELEASE"]
 
 
+KIT_TOOLS = {"construe_check": "claim-construction", "apply_to_ledger": "claim-construction",
+             "design_around_eval": "design-around"}
+
+
+def kit_tool(name):
+    """31·32편 도구 불러오기 — 사건 작업장에서는 tools/에 설치돼 있고, 패키지에서는 kits/<키트>/tools/에 있다."""
+    import importlib
+    here = Path(__file__).resolve().parent
+    for d in (here, PKG / "kits" / KIT_TOOLS[name] / "tools"):
+        if (d / (name + ".py")).is_file():
+            if str(d) not in sys.path:
+                sys.path.insert(0, str(d))
+            return importlib.import_module(name)
+    return None
+
+
 def utf8():
     for s in (sys.stdout, sys.stderr):
         try:
@@ -73,7 +89,7 @@ def inside(root, rel):
 
 
 def task_file(ws, p):
-    """작업 계약 경로: 그대로 있으면 그 파일, 아니면 작업장 기준 상대경로로."""
+    """작업지시서 경로: 그대로 있으면 그 파일, 아니면 작업장 기준 상대경로로."""
     q = Path(p)
     if q.is_file():
         return q.resolve()

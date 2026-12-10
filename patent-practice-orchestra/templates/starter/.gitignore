@@ -3,4 +3,4 @@ dist/
 __pycache__/
 *.pyc
 # 실제 사건명·회사명 등 금지어 목록은 배포하지 않는다(deid_scan.py --deny 로만 사용)
-local-deny*.txt
+config/local-deny.txt

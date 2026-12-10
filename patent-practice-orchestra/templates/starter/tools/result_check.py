@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""모듈 반환물 점검 — 상위 계층이 채택 여부를 검토하기 전에.
+"""모듈 결과물 점검 — 상위 계층이 채택 여부를 검토하기 전에.
 
   python tools/result_check.py <작업장> <tasks/작업.json> [--review reviews/공격.md --summary 요약.md] [--report 결과.md]
 
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (FAIL, PASS, STATEMENT_TYPES, UNVERIFIED, WARN, inside, load_schema, read_csv,
+from common import (FAIL, PASS, STATEMENT_TYPES, UNVERIFIED, WARN, inside, kit_tool, load_schema, read_csv,
                     read_json, report, sha256_file, task_file, utf8, validate, worst)
 
 TAG = re.compile(r"\b(OBJ-\d{3}|U-\d{3})\b")
@@ -31,7 +31,7 @@ def check(ws, task_path, review=None, summary=None):
     d = ws / base
     rp = d / "result.json"
     if not rp.is_file():
-        return [(FAIL, "result.json", base + "/result.json 없음 — 워커가 반환 계약을 쓰지 않음")], None
+        return [(FAIL, "result.json", base + "/result.json 없음 — 워커가 결과 보고서를 쓰지 않음")], None
     r = read_json(rp)
     errs = validate(r, load_schema("result.schema.json"))
     if errs:
@@ -39,7 +39,7 @@ def check(ws, task_path, review=None, summary=None):
     res = [(PASS, "형식", "result.schema.json 통과")]
     for k in ("task_id", "attempt_id", "input_snapshot"):
         if r[k] != t[k]:
-            res.append((FAIL, "일치", "{}가 작업 계약과 다름".format(k)))
+            res.append((FAIL, "일치", "{}가 작업지시서와 다름".format(k)))
     st = r["status"]
     present = {Path(a["path"]).name for a in r["artifacts"]}
     lack = [o for o in t["required_outputs"] if o != "result.json" and not (d / o).is_file()]
@@ -97,6 +97,41 @@ def check(ws, task_path, review=None, summary=None):
             res.append((FAIL, "근거 위치", "확인된 사실인데 원본 위치 없음: " + ", ".join(noloc)))
         if not bad and not noloc:
             res.append((PASS, "근거 연결", "진술 성격·원본 위치 형식 통과"))
+    # 정밀 분석: 31·32편 점검 도구를 다시 돌려 본다(워커가 '통과'라고 적은 것만 믿지 않음)
+    prof = t.get("profile")
+    if prof == "claim-construction" and (d / "construction.json").is_file():
+        cc = kit_tool("construe_check")
+        if cc is None:
+            res.append((UNVERIFIED, "31편 해석 점검", "construe_check.py를 찾지 못함"))
+        else:
+            errs, warns = cc.check(read_json(d / "construction.json"))
+            res.append((FAIL, "31편 해석 점검", "오류 {}건: ".format(len(errs)) + "; ".join(str(e) for e in errs[:3])) if errs
+                       else (WARN if warns else PASS, "31편 해석 점검", "오류 0 · 경고 {}".format(len(warns))))
+        if (d / "chart_construed.json").is_file():
+            ch = read_json(d / "chart_construed.json")
+            rv = [r["id"] for r in ch.get("rows", []) if r.get("needs_review")]
+            if rv:
+                res.append((WARN, "원장 반영", "재검토 표시 행: " + ", ".join(rv) + " — 사실 보강 또는 결론 재검토"))
+    if prof == "invention-essence" and (d / "design_input.json").is_file():
+        de = kit_tool("design_around_eval")
+        if de is None:
+            res.append((UNVERIFIED, "32편 평가", "design_around_eval.py를 찾지 못함"))
+        else:
+            doc = read_json(d / "design_input.json")
+            chart = None
+            for dep in t.get("depends_on", []):
+                dt = read_json(ws / "tasks" / (dep + ".json"))
+                cp = ws / "work" / dep / dt["attempt_id"] / "chart_construed.json"
+                if cp.is_file():
+                    chart = read_json(cp)
+            results, errs = de.evaluate(doc, chart)
+            if errs:
+                res.append((FAIL, "32편 평가", "입력 오류 {}건: ".format(len(errs)) + "; ".join("{} {}".format(e[0], e[2]) for e in errs[:3])))
+            elif not any(o.get("changes") for o in doc.get("options", [])):
+                res.append((FAIL, "32편 평가", "변경(차이) 항목이 비어 있음 — 대상과 특허의 차이를 적지 않음"))
+            else:
+                s = "; ".join("{} 미국 {}·한국 {}".format(r["id"], r["result"]["us"]["overall"], r["result"]["kr"]["overall"]) for r in results)
+                res.append((PASS, "32편 평가", "다시 계산: " + s + " (법적 결론 아님)"))
     # 반대 의견 보존
     if review and summary:
         rv = set(TAG.findall(task_file(ws, review).read_text(encoding="utf-8")))
@@ -120,7 +155,7 @@ def check(ws, task_path, review=None, summary=None):
 
 def main(argv=None):
     utf8()
-    ap = argparse.ArgumentParser(description="모듈 반환물 점검")
+    ap = argparse.ArgumentParser(description="모듈 결과물 점검")
     ap.add_argument("workspace")
     ap.add_argument("task")
     ap.add_argument("--review")
@@ -128,7 +163,7 @@ def main(argv=None):
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     res, _ = check(a.workspace, a.task, a.review, a.summary)
-    sys.stdout.write(report("반환물 점검", res, a.report))
+    sys.stdout.write(report("결과물 점검", res, a.report))
     return 1 if worst(res) == FAIL else 0
 
 

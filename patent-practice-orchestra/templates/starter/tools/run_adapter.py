@@ -76,7 +76,7 @@ def plan(ws, task_path, caps):
     roles_p = Path(ws) / "config" / "roles.json"
     if roles_p.is_file():
         agent = read_json(roles_p)["profiles"].get(t["assignment"]["agent_profile"], {}).get("cli", agent)
-    spec = "tasks/{}.json 계약을 읽고 {}/{}에만 쓴다".format(t["task_id"], "work/" + t["task_id"], t["attempt_id"])
+    spec = "tasks/{}.json 작업지시서를 읽고 {}/{}에만 쓴다".format(t["task_id"], "work/" + t["task_id"], t["attempt_id"])
     lines, notes = [], []
     if prof == "unknown":
         return None, ["설치본에서 작업 등록·워커 시작 명령을 확인하지 못함 — 명령을 추측하지 않고 수동 모드로 진행"]
@@ -132,7 +132,7 @@ def state(ws):
 def dispatch(ws, task_path, mode, roles=None, at=None):
     res, key = contract_check.check(ws, task_path, roles)
     if worst(res) == FAIL:
-        return False, "작업 계약 점검 실패 — 시작하지 않음", key
+        return False, "작업지시서 점검 실패 — 시작하지 않음", key
     t = read_json(task_file(ws, task_path))
     cur = state(ws).get(key)
     if cur and cur["state"] == "running":
@@ -186,7 +186,7 @@ def event(ws, event_id, typ, task, attempt, note="", at=None):
         return False, "시작 기록이 없는 작업의 이벤트 — 반영하지 않고 사람 확인"
     append(ws, {"event_id": event_id, "type": typ, "key": key, "task_id": task, "attempt_id": attempt,
                 "note": note, "at": at or now()})
-    nxt = {"done": "실행 완료 ≠ 검증 완료 → result_check.py로 반환물 점검",
+    nxt = {"done": "실행 완료 ≠ 검증 완료 → result_check.py로 결과물 점검",
            "failed": "원인 확인 후 새 attempt로 재시도", "connection_lost": "상태 unknown — 재시도 전에 사람 확인",
            "question": "범위 안의 보완 지시(send_followup) 또는 사람 결정 요청"}.get(typ, "")
     return True, "반영: {} {} {} {}".format(typ, task, attempt, ("— " + nxt) if nxt else "")

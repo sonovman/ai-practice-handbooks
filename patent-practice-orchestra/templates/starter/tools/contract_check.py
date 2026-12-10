@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""작업 계약(모듈 호출서) 점검 — 워커를 시작하기 전에.
+"""작업지시서 점검 — 워커를 시작하기 전에.
 
   python tools/contract_check.py <작업장> <tasks/작업.json> [--roles config/roles.json] [--report 결과.md]
 
@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deep_analysis  # noqa: E402
 from common import (FAIL, PASS, UNVERIFIED, WARN, approval_state, inside, load_schema, resolve_approval,
                     read_csv, read_json, report, sha256_file, task_file, utf8, validate, worst)
 
@@ -28,7 +29,8 @@ NEEDS = {  # 모듈·프로필별로 반드시 앞서 있어야 할 승인 종�
     "patent-orchestra": {"BASIS_APPROVAL"},
     "patent-matter-orchestra": set(),
 }
-PROTECTED = ("record/", "approvals/", "case/", "snapshots/", "releases/")
+PROTECTED = ("record/", "approvals/", "case/", "snapshots/", "releases/", "decisions/")
+DEEP_PROFILES = ("claim-construction", "invention-essence")
 
 
 def snapshot_hash(ws, snap):
@@ -88,6 +90,25 @@ def check(ws, task_path, roles_path=None):
             res.append((PASS, "선행 승인", "{} ({}) 유효".format(aid, a.get("approval_type"))))
         else:
             res.append((FAIL, "선행 승인", "{} {} — {}".format(aid, st, why)))
+    # 정밀 분석: 사용자가 '필요하다'고 답한 기록이 있어야 시작
+    dk = t.get("deep_analysis")
+    if dk or t.get("profile") in DEEP_PROFILES:
+        if not dk:
+            res.append((FAIL, "정밀 분석 결정", "정밀 분석 프로필인데 deep_analysis(사용자 결정)가 없음"))
+        else:
+            dp_ = ws / "decisions" / (dk["decision_id"] + ".json")
+            dec = read_json(dp_) if dp_.is_file() else None
+            later = deep_analysis.latest(ws, dk["kind"], (t["issue_ids"] or [None])[0])
+            if dec is None:
+                res.append((FAIL, "정밀 분석 결정", "decisions/{}.json 없음 — 사용자에게 묻고 기록하기 전에는 시작하지 않음".format(dk["decision_id"])))
+            elif dec.get("kind") != dk["kind"] or dec.get("answer") != "yes" or dk["kind"] != t.get("profile"):
+                res.append((FAIL, "정밀 분석 결정", "{}는 이 작업의 '필요(yes)' 결정이 아님".format(dk["decision_id"])))
+            elif later and later["decision_id"] != dec["decision_id"] and later.get("answer") == "no":
+                res.append((FAIL, "정밀 분석 결정", "그 뒤 사용자가 필요 없다고 답함({}) — 시작하지 않음".format(later["decision_id"])))
+            else:
+                ch = deep_analysis.basis_changed(ws, dec)
+                res.append((WARN, "정밀 분석 결정", "{} 뒤 입력이 바뀜({}) — 사용자에게 다시 물을지 판단".format(dec["decision_id"], ", ".join(ch)))
+                           if ch else (PASS, "정밀 분석 결정", "{} 사용자 답: “{}”".format(dec["decision_id"], dec.get("answer_quote", ""))))
     lack = NEEDS.get(t["module"], set()) - have_types
     if lack:
         res.append((FAIL, "승인 종류", "{} 모듈에 필요한 승인 없음: {}".format(t["module"], ", ".join(sorted(lack)))))
@@ -152,14 +173,14 @@ def check(ws, task_path, roles_path=None):
 
 def main(argv=None):
     utf8()
-    ap = argparse.ArgumentParser(description="작업 계약 점검")
+    ap = argparse.ArgumentParser(description="작업지시서 점검")
     ap.add_argument("workspace")
     ap.add_argument("task")
     ap.add_argument("--roles")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     res, key = check(a.workspace, a.task, a.roles)
-    sys.stdout.write(report("작업 계약 점검", res, a.report))
+    sys.stdout.write(report("작업지시서 점검", res, a.report))
     if key:
         sys.stdout.write("중복 실행 방지 키: {}\n".format(key))
     return 1 if worst(res) == FAIL else 0

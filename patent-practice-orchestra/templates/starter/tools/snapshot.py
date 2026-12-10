@@ -4,7 +4,7 @@
   python tools/snapshot.py <작업장> --id DEMO-SNAPSHOT-001 case/claims.csv case/elements.csv record/originals/DEMO-EV-001.txt ...
 
 snapshots/<ID>/manifest.json에 경로·해시를 적는다. 같은 ID가 있으면 덮어쓰지 않는다.
-작업 계약의 input_snapshot이 이 ID를 가리키고, contract_check.py가 지금 파일과 대조한다.
+작업지시서의 input_snapshot이 이 ID를 가리키고, contract_check.py가 지금 파일과 대조한다.
 """
 import argparse
 import sys

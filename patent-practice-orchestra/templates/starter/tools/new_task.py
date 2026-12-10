@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""단계별 호출서(tasks/*.json) 만들기 — JSON을 손으로 쓰지 않도록.
+"""단계별 작업지시서(tasks/*.json) 만들기 — JSON을 손으로 쓰지 않도록.
 
   python tools/new_task.py . <단계> [--issue I-002] [--depends T-REBUT-001] [--outbox 요청.md] [--profile …] [--retry T-…]
 
@@ -16,6 +16,11 @@
   counsel-check     검수 근거 대조     patent-matter-orch.  evidence_checker    COUNSEL_BRIEF_RELEASE (--depends)
   hearing           기일 문답·증거인부 tribunal-rebuttal    argument_author     BASIS_APPROVAL+POSITION_APPROVAL
   research          공개 선행조사      patent-orchestra     public_researcher   BASIS_APPROVAL+PUBLIC_SCOPE_RELEASE (--outbox)
+  construe          청구범위 정밀 해석 patent-matter-orch.  argument_author     사용자 '필요' 결정(DEC-) · 31편 절차   ([--issue])
+  essence           발명의 본질 분석   patent-matter-orch.  argument_author     사용자 '필요' 결정(DEC-) · 32편 절차   ([--issue] [--depends 해석 작업])
+
+- construe·essence는 먼저 deep_analysis.py로 사용자에게 묻고 'yes'를 기록해야 만들어집니다('no'면 만들지 않음).
+  사건 데이터를 31편 원장 형식(derived/<작업>-ledger.json)이나 32편 입력 틀(derived/<작업>-design-skeleton.json)로 바꿔 스냅샷에 넣습니다.
 
 - 읽기 범위의 파일을 모아 입력 스냅샷(snapshots/SNAP-<작업 ID>-<시도>)을 자동으로 만듭니다.
 - 승인은 종류 이름으로 적어 두고, 시작할 때 contract_check.py가 유효한 최신 승인을 찾습니다.
@@ -27,8 +32,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import read_json, utf8, write_json  # noqa: E402
+from common import read_csv as read_csv_rows, read_json, utf8, write_json  # noqa: E402
 import snapshot  # noqa: E402
+import deep_analysis  # noqa: E402
 
 ORIG = ["record/originals"]
 PRESETS = {
@@ -78,6 +84,20 @@ PRESETS = {
                      appr=["BASIS_APPROVAL", "PUBLIC_SCOPE_RELEASE"], read=[], outbox=True,
                      out=["search-log.csv", "result.json"], ret="matter.evidence_review",
                      purpose="승인된 공개 조사 요청서 범위의 공개 문헌 탐색 — 문헌번호·공개일·문단·확인 수준"),
+    "construe": dict(code="CONS", module="patent-matter-orchestra", profile="claim-construction", role="argument_author", appr=[],
+                     read=["case/claims.csv", "case/elements.csv", "case/issues.csv", "case/prior_statements.csv"] + ORIG,
+                     deep="claim-construction", dep_optional=True,
+                     out=["construction.json", "construe-check.md", "chart_construed.json", "impact.md", "result.json"],
+                     ret="matter.basis_review",
+                     purpose="청구범위 정밀 해석(31편 절차) — 다툼 있는 용어 선정, 내부 증거 순서의 근거, 특수 형식 점검, "
+                             "해석표 JSON·construe_check, 구성요소 원장 반영과 영향 보고"),
+    "essence": dict(code="ESS", module="patent-matter-orchestra", profile="invention-essence", role="argument_author", appr=[],
+                    read=["case/claims.csv", "case/elements.csv", "case/issues.csv", "case/facts.csv",
+                          "case/prior_statements.csv"] + ORIG,
+                    deep="invention-essence", dep_optional=True,
+                    out=["essence.md", "design_input.json", "da_report.md", "result.json"], ret="matter.position_review",
+                    purpose="발명의 본질 심층 분석(32편 절차) — 과제해결원리와 핵심·주변 한정 구분, 대상의 차이를 변경안으로 적어 "
+                            "문언 → 균등 제한 법리 → 균등 판단 순 평가(design_around_eval)"),
 }
 
 
@@ -121,6 +141,18 @@ def make(ws, stage, issues=(), depends=None, outbox=None, profile=None, retry=No
         raise SystemExit("--depends <앞 작업 ID> 가 필요합니다")
     if p.get("outbox") and not outbox:
         raise SystemExit("--outbox public-transfer/outbox/<요청서> 가 필요합니다")
+    deep = None
+    if p.get("deep") and len(read_csv_rows(ws / "case" / "elements.csv")) == 0:
+        raise SystemExit("case/elements.csv에 구성요소가 없습니다 — S1 분해 초안을 먼저 반영(apply_draft)한 뒤 정밀 분석을 시작하세요.")
+    if p.get("deep"):
+        dec = deep_analysis.latest(ws, p["deep"], issues[0] if issues else None)
+        if dec is None:
+            raise SystemExit("먼저 사용자에게 물어 답을 기록하세요: python tools/deep_analysis.py suggest . → "
+                             "record . --kind {} --answer yes|no --by <사람> --quote \"<답>\"".format(p["deep"]))
+        if dec.get("answer") != "yes":
+            raise SystemExit("사용자가 필요 없다고 답했습니다({} · {}). 다시 하려면 사용자에게 다시 묻고 새로 기록하세요.".format(
+                dec["decision_id"], dec.get("answer_quote", "")))
+        deep = {"kind": p["deep"], "decision_id": dec["decision_id"], "kit": deep_analysis.KINDS[p["deep"]]["kit"]}
     matter = read_json(ws / "case" / "matter.json")
     roles = read_json(ws / "config" / "roles.json")
     n = 1 + sum(1 for x in (ws / "tasks").glob("T-{}-*.json".format(p["code"])))
@@ -133,6 +165,17 @@ def make(ws, stage, issues=(), depends=None, outbox=None, profile=None, retry=No
         avoid = roles["profiles"].get(d["assignment"]["agent_profile"], {}).get("family")
     if outbox:
         read = [outbox]
+    if deep:
+        der = "derived/{}-{}.json".format(tid, "ledger" if p["deep"] == "claim-construction" else "design-skeleton")
+        if p["deep"] == "claim-construction":
+            write_json(ws / der, deep_analysis.ledger(ws))
+        else:
+            chart = None
+            if depends:
+                cp = ws / read[0] / "chart_construed.json"
+                chart = read_json(cp) if cp.is_file() else None
+            write_json(ws / der, deep_analysis.design_input(ws, chart, issues[0] if issues else None))
+        read.insert(0, der)
     files = _files(ws, read)
     if not files:
         raise SystemExit("읽을 파일이 없습니다 — 기록을 record/originals/ 에 넣었는지 확인: " + ", ".join(read))
@@ -150,6 +193,10 @@ def make(ws, stage, issues=(), depends=None, outbox=None, profile=None, retry=No
          "write_scope": ["work/{}/attempt-001".format(tid)], "required_outputs": p["out"],
          "network_policy": "public_only" if stage == "research" else "approved_internal_analysis_only",
          "external_search": stage == "research", "return_to": p["ret"], "module_version": "0.1.0"}
+    if deep:
+        t["deep_analysis"] = deep
+        if issues:
+            t["return_to"] = "matter.position_review"
     tp = ws / "tasks" / (tid + ".json")
     write_json(tp, t)
     return tp, t
@@ -157,13 +204,14 @@ def make(ws, stage, issues=(), depends=None, outbox=None, profile=None, retry=No
 
 def main(argv=None):
     utf8()
-    ap = argparse.ArgumentParser(description="단계별 호출서 만들기")
+    ap = argparse.ArgumentParser(description="단계별 작업지시서 만들기")
     ap.add_argument("workspace")
     ap.add_argument("stage", nargs="?", default="")
     ap.add_argument("--issue", action="append", default=[])
     ap.add_argument("--depends")
     ap.add_argument("--outbox")
-    ap.add_argument("--profile", choices=["none", "scope-confirmation", "invalidation", "prior_art", "scope_comparison"])
+    ap.add_argument("--profile", choices=["none", "scope-confirmation", "invalidation", "prior_art", "scope_comparison",
+                                          "claim-construction", "invention-essence"])
     ap.add_argument("--retry", metavar="작업ID")
     ap.add_argument("--mode", default="two-cli", choices=["orca", "two-cli", "desktop-cards", "single-agent-sequential"])
     a = ap.parse_args(argv)
@@ -172,7 +220,11 @@ def main(argv=None):
         return 1
     tp, t = make(a.workspace, a.stage, a.issue, a.depends, a.outbox, a.profile, a.retry, a.mode)
     rel = tp.relative_to(Path(a.workspace).resolve()).as_posix()
-    sys.stdout.write("호출서: {} ({} · {} · {} · {})\n".format(rel, t["task_id"], t["attempt_id"], t["module"], t["assignment"]["agent_profile"]))
+    sys.stdout.write("작업지시서: {} ({} · {} · {} · {})\n".format(rel, t["task_id"], t["attempt_id"], t["module"], t["assignment"]["agent_profile"]))
+    if t.get("deep_analysis"):
+        sys.stdout.write("정밀 분석: {} (사용자 결정 {}) — 워커 절차는 {}\n".format(
+            deep_analysis.KINDS[t["deep_analysis"]["kind"]]["label"], t["deep_analysis"]["decision_id"],
+            deep_analysis.KINDS[t["deep_analysis"]["kind"]]["prompt"]))
     sys.stdout.write("다음: python tools/contract_check.py . {} --roles config/roles.json\n".format(rel))
     return 0
 

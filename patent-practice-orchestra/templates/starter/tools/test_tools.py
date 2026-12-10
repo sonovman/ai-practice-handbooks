@@ -23,6 +23,7 @@ import new_task  # noqa: E402
 import build_upload  # noqa: E402
 import common  # noqa: E402
 import contract_check as cc  # noqa: E402
+import deep_analysis as da  # noqa: E402
 import deid_scan  # noqa: E402
 import result_check as rc  # noqa: E402
 import run_adapter as ra  # noqa: E402
@@ -586,6 +587,135 @@ class SetupTests(unittest.TestCase):
             apply_draft.apply(ws, "record/originals/DEMO-EV-001.txt", "case/elements.csv", "H")
         with self.assertRaises(SystemExit):
             apply_draft.apply(ws, "work/x.csv", "record/originals/x.csv", "H")
+
+
+class DeepAnalysisTests(unittest.TestCase):
+    """정밀 분석 두 가지 — 묻고 '필요' 답을 기록해야만 작업지시서가 만들어진다."""
+
+    def rec(self, ws, kind="claim-construction", ans="yes", **kw):
+        return da.record(ws, kind, ans, "HUMAN-01", kw.pop("quote", "네, 필요합니다"), now="T0", **kw)
+
+    def test_suggest_finds_signals_and_question(self):
+        ws = ws_copy()
+        res = da.suggest(ws)
+        txt = " ".join(r[2] for r in res)
+        self.assertIn("I-001 해석 쟁점", txt)
+        self.assertIn("I-004 균등 쟁점", txt)
+        self.assertIn("31편", txt)
+        self.assertIn("32편", txt)
+
+    def test_no_decision_no_task(self):
+        ws = ws_copy()
+        for stage in ("construe", "essence"):
+            with self.assertRaises(SystemExit):
+                new_task.make(ws, stage)
+
+    def test_no_answer_blocks_and_requires_quote(self):
+        ws = ws_copy()
+        self.rec(ws, ans="no")
+        with self.assertRaises(SystemExit):
+            new_task.make(ws, "construe")
+        with self.assertRaises(SystemExit):
+            da.record(ws, "claim-construction", "yes", "HUMAN-01", "  ")
+
+    def test_yes_makes_task_with_ledger_and_passes_contract(self):
+        ws = ws_copy()
+        dec = self.rec(ws)
+        tp, t = new_task.make(ws, "construe")
+        self.assertEqual(t["deep_analysis"]["decision_id"], dec["decision_id"])
+        self.assertEqual(t["profile"], "claim-construction")
+        self.assertIn("derived/T-CONS-001-ledger.json", t["read_scope"])
+        led = read_json(ws / "derived/T-CONS-001-ledger.json")
+        self.assertEqual([l["id"] for l in led["limitations"]], ["E-01", "E-02", "E-03", "E-04", "E-05"])
+        res, _ = cc.check(ws, tp)
+        self.assertIn("정밀 분석 결정", kinds(res, PASS))
+        self.assertNotIn(FAIL, [r[0] for r in res], res)
+
+    def test_contract_fails_on_forged_or_later_no(self):
+        ws = ws_copy()
+        self.rec(ws)
+        tp, t = new_task.make(ws, "construe")
+        self.rec(ws, ans="no", quote="아니요, 그만하겠습니다")
+        res, _ = cc.check(ws, tp)
+        self.assertIn("정밀 분석 결정", kinds(res, FAIL))
+        t["deep_analysis"]["decision_id"] = "DEC-099"
+        write_json(tp, t)
+        res, _ = cc.check(ws, tp)
+        self.assertIn("정밀 분석 결정", kinds(res, FAIL))
+        del t["deep_analysis"]
+        write_json(tp, t)
+        res, _ = cc.check(ws, tp)
+        self.assertIn("정밀 분석 결정", kinds(res, FAIL))
+
+    def test_issue_scoped_decision_and_stage_reask(self):
+        ws = ws_copy()
+        self.rec(ws, kind="invention-essence", ans="no", stage="understand")
+        res = da.suggest(ws, "issue", "I-004")
+        self.assertTrue(any("다시 물을 수 있음" in r[2] for r in res))
+        self.rec(ws, kind="invention-essence", stage="issue", issues=["I-004"])
+        with self.assertRaises(SystemExit):
+            new_task.make(ws, "essence", issues=["I-003"])   # I-003에는 여전히 '필요 없음'
+        tp, t = new_task.make(ws, "essence", issues=["I-004"])
+        sk = read_json(ws / "derived/T-ESS-001-design-skeleton.json")
+        self.assertEqual(sk["meta"]["focus_elements"], ["E-05"])
+        self.assertEqual(t["return_to"], "matter.position_review")
+
+    def test_basis_change_flags_reask(self):
+        ws = ws_copy()
+        self.rec(ws)
+        with open(ws / "case/elements.csv", "a", encoding="utf-8") as f:
+            f.write("E-06,CLAIM-001@v1,추가 구성,DEMO-EV-001 [0018],도2\n")
+        self.assertTrue(any("입력이 바뀜" in r[2] for r in da.status(ws)))
+        self.assertTrue(any("다시 물을지" in r[2] for r in da.suggest(ws)))
+
+    def test_result_check_reruns_kit_tools(self):
+        ws = ws_copy()
+        self.rec(ws)
+        tp, t = new_task.make(ws, "construe")
+        base = ws / t["write_scope"][0]
+        base.mkdir(parents=True)
+        bad = {"meta": {"patent": "DEMO", "claim": 1, "forum": "kr_trial", "standard": "phillips"},
+               "terms": [{"term": "수위 감지부", "ledger_id": "E-02", "construction": "부력식", "evidence": []}]}
+        write_json(base / "construction.json", bad)
+        for f in ("construe-check.md", "chart_construed.json", "impact.md"):
+            (base / f).write_text("{}" if f.endswith(".json") else "[합성]\n", encoding="utf-8")
+        files = ["construction.json", "construe-check.md", "chart_construed.json", "impact.md"]
+        write_result(ws, t["task_id"], files=files, input_snapshot=t["input_snapshot"])
+        res, _ = rc.check(ws, tp)
+        self.assertIn("31편 해석 점검", kinds(res, FAIL))
+
+    def test_status_and_adoption(self):
+        ws = ws_copy()
+        self.rec(ws)
+        self.assertTrue(any("작업지시서 아직 없음" in r[2] for r in da.status(ws)))
+        tp, t = new_task.make(ws, "construe")
+        base = ws / t["write_scope"][0]
+        base.mkdir(parents=True)
+        write_json(base / "construction.json", {"meta": {}, "terms": []})
+        write_result(ws, t["task_id"], files=["construction.json"], input_snapshot=t["input_snapshot"])
+        self.assertTrue(any("검수 대기" in r[2] for r in da.pending(ws)))
+        apply_draft.apply(ws, t["write_scope"][0] + "/construction.json", "case/construction.json", "HUMAN-01")
+        self.assertEqual(da.pending(ws), [])
+
+    def test_workspace_installs_kits(self):
+        root = Path(tempfile.mkdtemp())
+        ws = new_matter.create(root / "cases" / "M-T", "M-T")
+        for rel in (".agents/skills/claim-construe/SKILL.md", ".claude/skills/design-around/SKILL.md",
+                    "tools/construe_check.py", "tools/apply_to_ledger.py", "tools/design_around_eval.py",
+                    "tools/deep_analysis.py", "prompts/deep-claim-construction/01-pick-terms.md",
+                    "prompts/deep-design-around/04-evaluate.md", "decisions", "config/public-precedents.txt"):
+            self.assertTrue((ws / rel).exists(), rel)
+        self.assertFalse((ws / ".agents/rules/claim-construe.md").exists())   # 묻기 전 자동 적용 방지
+        da.record(ws, "claim-construction", "yes", "HUMAN-01", "네", now="T0")
+        with self.assertRaises(SystemExit):                                     # 구성요소 반영 전에는 시작하지 않음
+            new_task.make(ws, "construe")
+
+    def test_deid_precedent_allowlist_is_exact(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "a.md").write_text("대법원 2017후424 판결\n", encoding="utf-8")
+        self.assertEqual(worst(deid_scan.scan(d)), PASS)
+        (d / "b.md").write_text("2017후4240 합성 아님\n", encoding="utf-8")
+        self.assertEqual(worst(deid_scan.scan(d)), FAIL)
 
 
 if __name__ == "__main__":
