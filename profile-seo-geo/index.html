@@ -27,7 +27,7 @@
       <li><a href="#s2">2. 처음 접근과 바뀐 점</a></li>
       <li><a href="#s3">3. 작성자 프로필에 적용한 결과</a></li>
       <li><a href="#s4">4. 내 프로필에 따라 하기</a></li>
-      <li><a href="#s5">5. 등록하고 측정하기</a></li>
+      <li><a href="#s5">5. 등록하고 측정하기(단계별)</a></li>
       <li><a href="#s6">6. Claude · ChatGPT · Gemini · Copilot</a></li>
       <li><a href="#s7">7. Antigravity에서 구축하기</a></li>
       <li><a href="#s8">8. 주의할 점</a></li>
@@ -42,7 +42,7 @@
   <div class="meta">
     <b>독자</b><span>GitHub Pages·블로그·회사 소개 페이지에 자기 프로필을 둔 전문직·임원·연구자. 이름으로 검색하거나 AI에게 물었을 때 엉뚱한 정보가 나오는 사람</span>
     <b>분량</b><span>읽기 약 25분 · 적용 약 40분(등록 포함) · 템플릿(도구 3종과 시험 24개 · profile-geo 스킬 · 설정 예시 · 프롬프트 5종 · 실제 적용 시범 자료)</span>
-    <b>판</b><span>1.1 · 2026. 12. 10. (1.1: SEO와 GEO 개념 절 추가)</span>
+    <b>판</b><span>1.2 · 2026. 12. 11. (1.1: SEO와 GEO 개념 절 추가 · 1.2: 5장을 처음 하는 사람용 단계별 안내로 다시 씀)</span>
   </div>
 
   <section id="s0">
@@ -206,26 +206,128 @@
 
   <!-- 5 -->
   <section id="s5">
-    <h2><span class="no">05</span>등록하고 측정하기</h2>
-    <p>페이지를 고친 다음은 사람이 공식 도구에서 할 일입니다. 받은 소유 확인 코드는 <code>seo/profile.json</code>의 <code>verification</code>에 넣고 다시 구우면 머리말에 들어갑니다.</p>
+    <h2><span class="no">05</span>등록하고 측정하기 — 처음 하는 사람을 위한 단계별 안내</h2>
+    <p>이 장에서 할 일은 세 가지입니다. 검색엔진에 <b>“제 사이트가 여기 있습니다”라고 알리고</b>, 그 사이트의 <b>주인이 나라는 것을 증명하고</b>, 그 뒤 <b>결과를 확인합니다</b>. 페이지를 고치는 일(4장)이 끝난 뒤, 사람이 공식 도구에서 직접 해야 하는 일입니다. 예시 주소는 작성자 프로필 <code>https://sonovman.github.io/CS_profile/</code>입니다. 내 주소로 바꿔 읽으세요.</p>
+
+    <h3>5-0. 먼저 알아둘 말 다섯 개</h3>
     <div class="tbl"><table>
-      <thead><tr><th>도구</th><th>할 일</th><th>볼 것</th></tr></thead>
+      <thead><tr><th>말</th><th>쉬운 뜻</th></tr></thead>
       <tbody>
-        <tr><th>Google Search Console</th><td>속성 추가 → <b>URL 접두어</b>에 <code>https://sonovman.github.io/CS_profile/</code> → <b>HTML 태그</b>의 <code>content</code> 값을 <code>verification.google</code>에 → 굽고 푸시 → 확인. <b>Sitemaps</b>에 <code>sitemap.xml</code> 제출. <b>URL 검사</b>로 두 주소 색인 요청</td><td>설정 → <b>Search generative AI</b>가 ‘포함’인지 · 실적의 생성형 AI 보고서 · URL 검사의 ‘색인 생성됨’</td></tr>
-        <tr><th>Bing Webmaster Tools</th><td>Search Console에서 가져오기(가장 쉬움) 또는 <code>msvalidate.01</code> 값을 <code>verification.bing</code>에. 사이트맵 제출</td><td><b>AI Performance</b> — Copilot·Bing AI 요약에서 인용된 페이지와 질의</td></tr>
-        <tr><th>네이버 서치어드바이저</th><td>웹마스터 도구 → 사이트 등록 → HTML 태그 값을 <code>verification.naver</code>에. 사이트맵 제출</td><td>수집·노출 현황. github.io 하위 주소 등록이 받아들여지는지는 확인 필요 — 안 되면 루트 사이트 저장소를 만든 뒤 루트를 등록</td></tr>
-        <tr><th>구조화 데이터 점검</th><td>Google <b>리치 결과 테스트</b>와 <b>Schema Markup Validator</b>에 공개 주소 넣기</td><td>오류 0. 경고는 권장 항목(사진 등)</td></tr>
+        <tr><th>소유 확인(verification)</th><td>사이트 주인이 맞는지 검색엔진이 확인하는 절차입니다. 검색엔진이 준 암호 한 줄을 내 페이지에 붙여 두면, 검색엔진이 와서 보고 “주인 맞음”으로 처리합니다.</td></tr>
+        <tr><th>메타 태그(meta tag)</th><td>화면에는 안 보이고 페이지 맨 위 머리말(<code>&lt;head&gt;</code>)에 들어가는 한 줄짜리 정보입니다. 소유 확인 암호가 이 형태로 들어갑니다.</td></tr>
+        <tr><th>사이트맵(sitemap.xml)</th><td>“제 사이트에는 이 페이지들이 있습니다”라는 목록 파일입니다. 4장의 굽기에서 이미 만들어집니다.</td></tr>
+        <tr><th>굽기(build)</th><td><code>python tools/build_profile.py</code>를 실행해 <code>seo/profile.json</code>의 내용을 실제 페이지에 반영하는 일입니다. 설정 파일만 고치면 페이지는 바뀌지 않으므로 꼭 굽기가 필요합니다.</td></tr>
+        <tr><th>색인(index)</th><td>검색엔진이 내 페이지를 자기 목록에 등록하는 것입니다. 색인되어야 검색 결과와 AI 답변에 나올 수 있습니다.</td></tr>
       </tbody>
     </table></div>
-    <h3>바깥 신호 — 같은 사람이라고 서로 가리키기</h3>
+
+    <h3>5-1. 준비 (한 번만)</h3>
     <ol class="steps">
-      <li><b>GitHub 프로필</b>github.com → 프로필 → <b>Edit profile</b> → Website 칸에 <code>https://sonovman.github.io/CS_profile/</code>. 이름 칸은 페이지와 같은 표기(예: ChinSu Lee).</li>
-      <li><b>다른 공식 프로필</b>ORCID, 링크드인, 학회 회원 페이지, 소속 기관의 임원 소개처럼 <b>본인에 관한 공식 페이지</b>에서 이 페이지로 링크하고, 그 주소들을 <code>person.common.sameAs</code>에 넣고 굽습니다. 남이 쓴 기사·검색 결과는 넣지 않습니다.</li>
-      <li><b>표기 맞추기</b>여러 곳의 이름 표기(ChinSu / Chinsu), 직함, 소속을 같게 맞춥니다. AI가 옛 직함을 말한다면 대개 다른 곳에 옛 정보가 남아 있는 경우입니다.</li>
-      <li><b>사진</b>정사각형에 가까운 프로필 사진을 <code>assets/</code>에 두고 <code>person.common.image</code>에 전체 주소로 넣으면 남은 ⚠️ 하나가 풀립니다.</li>
+      <li><b>게시 확인</b>브라우저에서 <code>https://sonovman.github.io/CS_profile/sitemap.xml</code>을 엽니다. 주소 목록(XML)이 보이면 준비된 것입니다. “404”가 나오면 4장의 변경을 아직 커밋·푸시하지 않은 것이니 그것부터 합니다.</li>
+      <li><b>저장소 폴더 열기</b>GitHub Desktop 왼쪽 위 <b>Current repository</b>를 프로필 저장소(예: CS_profile)로 바꾸고, 메뉴 <b>Repository → Show in Explorer</b>를 누르면 그 폴더가 열립니다.</li>
+      <li><b>Python 확인</b>열린 폴더 창의 주소창을 클릭하고 <code>cmd</code>를 입력한 뒤 Enter. 검은 창이 뜨면 <code>python --version</code>을 입력합니다. <code>Python 3.x</code>가 나오면 됩니다. 오류가 나오면 Microsoft Store에서 “Python 3.12”를 설치합니다.</li>
     </ol>
-    <h3>AI 검색 노출 점검</h3>
-    <p>게시 2~4주 뒤부터 웹 검색이 켜진 새 대화(가능하면 임시 채팅)에서 같은 질문을 던지고 기록합니다. 질문과 기록 표: <a href="templates/starter/prompts/03-AI-검색-노출-점검.md">03 AI 검색 노출 점검</a> · <a href="templates/starter/.agents/skills/profile-geo/references/ai-visibility-test.md">ai-visibility-test.md</a></p>
+
+    <h3>5-2. 공통 절차 A — 코드 넣고 → 굽고 → 올리기</h3>
+    <p>Google·Bing·네이버 모두 이 절차를 거칩니다. Google과 네이버 코드를 먼저 받아 두면 한 번에 끝낼 수 있습니다.</p>
+    <ol class="steps">
+      <li><b>설정 파일 열기</b>저장소 폴더의 <code>seo</code> → <code>profile.json</code>을 메모장으로 엽니다(마우스 오른쪽 → 연결 프로그램 → 메모장).</li>
+      <li><b>자리 찾기</b>위쪽에 <code>"verification": { "google": "", "bing": "", "naver": "" }</code> 부분이 있습니다.</li>
+      <li><b>값만 붙여 넣기</b>받은 코드의 <b>content 따옴표 안 글자만</b> 해당 칸의 큰따옴표 안에 넣습니다. 태그 전체를 넣으면 안 되고, 기존 따옴표와 쉼표도 지우지 않습니다(아래 예시).</li>
+      <li><b>저장</b>Ctrl+S.</li>
+      <li><b>굽기</b>5-1에서 연 검은 창에 <code>python tools\build_profile.py</code>. <code>바꾼 파일: index.html, en.html</code>이 나오면 성공입니다. <code>JSONDecodeError</code>가 나오면 따옴표·쉼표가 지워진 것이니 3번을 다시 봅니다.</li>
+      <li><b>올리기</b>GitHub Desktop에 바뀐 파일(<code>seo/profile.json</code>, <code>index.html</code>, <code>en.html</code>)이 보이면 Summary에 <code>소유 확인 코드 추가</code>를 적고 <b>Commit to main → Push origin</b>.</li>
+      <li><b>게시 확인</b>2~3분 뒤 내 프로필 주소에서 <b>Ctrl+U</b>(페이지 소스 보기) → <b>Ctrl+F</b>로 <code>google-site-verification</code>을 찾습니다. 보이면 게시가 끝난 것입니다.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>예시 — 받은 태그에서 값만 옮기기</span><button class="copy">복사</button></div>
+<pre><code>받은 태그:  &lt;meta name="google-site-verification" content="AbC123xyz..." /&gt;
+
+profile.json:
+  "verification": {
+    "google": "AbC123xyz...",
+    "bing": "",
+    "naver": ""
+  },</code></pre>
+</div>
+
+    <h3>5-3. Google Search Console (가장 중요, 약 15분)</h3>
+    <ol class="steps">
+      <li><b>로그인</b><a href="https://search.google.com/search-console">search.google.com/search-console</a>에 Google 계정으로 로그인합니다.</li>
+      <li><b>사이트 추가</b>왼쪽 위 속성 선택 칸 → <b>속성 추가</b>. 두 칸 가운데 <b>오른쪽 ‘URL 접두어’</b> 칸에 <code>https://sonovman.github.io/CS_profile/</code>을 끝의 <code>/</code>까지 정확히 넣고 <b>계속</b>. 왼쪽 ‘도메인’ 칸은 github.io 주소에는 쓸 수 없습니다.</li>
+      <li><b>코드 받기</b>확인 방법 목록에서 <b>HTML 태그</b>를 펼치고 복사 버튼을 누릅니다. <b>이 창은 닫지 않습니다.</b></li>
+      <li><b>공통 절차 A</b>5-2를 진행합니다(<code>"google"</code> 칸).</li>
+      <li><b>확인</b>Search Console 창으로 돌아와 <b>확인</b>을 누릅니다. “소유권이 확인됨”이 나오면 성공입니다. 이 코드는 앞으로 지우지 않습니다. Search Console은 확인 코드가 남아 있는지 계속 검사하며, 확인할 수 없게 되면 유예 기간 뒤 권한이 사라집니다.</li>
+      <li><b>목록 제출</b>왼쪽 메뉴 <b>Sitemaps</b> → ‘새 사이트맵 추가’ 칸에 <code>sitemap.xml</code>만 입력하고 <b>제출</b>. 상태가 <b>성공</b>이면 됩니다.</li>
+      <li><b>색인 요청 (두 번)</b>화면 맨 위 검색창(URL 검사)에 국문 주소를 넣고 Enter → <b>색인 생성 요청</b>. 영문 주소(<code>…/CS_profile/en.html</code>)도 같은 방법으로 요청합니다.</li>
+      <li><b>1~2주 뒤 볼 것</b>URL 검사 결과가 “URL이 Google에 등록되어 있음”인지, 왼쪽 아래 <b>설정</b>에서 ‘Search generative AI’ 항목이 <b>포함</b>인지(한국어 화면에서는 이름이 조금 다를 수 있음), <b>실적</b> 보고서에서 내 이름 검색어 노출이 있는지 봅니다.</li>
+    </ol>
+
+    <h3>5-4. Bing Webmaster Tools (Copilot용, 약 5분)</h3>
+    <p>5-3을 끝낸 뒤에 하면 코드를 다시 넣을 필요가 없습니다. Search Console에서 가져오면 소유 확인이 자동으로 되고, 제출한 사이트맵도 함께 넘어옵니다.</p>
+    <ol class="steps">
+      <li><b>로그인</b><a href="https://www.bing.com/webmasters">bing.com/webmasters</a> → <b>Sign in</b>(Microsoft 또는 Google 계정).</li>
+      <li><b>가져오기</b>사이트 추가 화면에서 <b>Import your sites from GSC</b>(Search Console에서 가져오기) → <b>Import</b> → <b>Continue</b> → Search Console에 쓴 Google 계정 선택 → <b>허용</b>.</li>
+      <li><b>사이트 고르기</b>목록에서 <code>https://sonovman.github.io/CS_profile/</code>에 체크 → <b>Import</b>.</li>
+      <li><b>사이트맵 확인</b>왼쪽 <b>Sitemaps</b> 메뉴에 <code>sitemap.xml</code>이 있는지 봅니다. 없으면 같은 메뉴에서 전체 주소로 제출합니다.</li>
+      <li><b>2~4주 뒤 볼 것</b>왼쪽 메뉴 <b>AI Performance</b>에서 Copilot·Bing AI 요약에 인용된 페이지와 질의를 봅니다.</li>
+    </ol>
+
+    <h3>5-5. 네이버 서치어드바이저 (국내 검색용, 약 10분)</h3>
+    <ol class="steps">
+      <li><b>로그인</b><a href="https://searchadvisor.naver.com/">searchadvisor.naver.com</a>에 네이버 계정으로 로그인 → 오른쪽 위 <b>웹마스터 도구</b>.</li>
+      <li><b>사이트 등록</b>입력 칸에 <code>https://sonovman.github.io/CS_profile/</code>을 넣고 등록합니다. <b>여기서 거부되면 멈춥니다.</b> github.io 하위 주소를 받아 주는지는 이 판에서 확인하지 못했습니다. 거부되면 루트 사이트 저장소(<code>아이디.github.io</code>)를 만들어 루트를 등록하는 방법을 검토합니다.</li>
+      <li><b>코드 받기</b>소유 확인 방법에서 <b>HTML 태그</b>를 고르고 content 값만 복사합니다.</li>
+      <li><b>공통 절차 A</b>5-2를 진행합니다(<code>"naver"</code> 칸).</li>
+      <li><b>소유확인</b>네이버로 돌아와 <b>소유확인</b> → 보안문자 입력.</li>
+      <li><b>사이트맵 제출</b>왼쪽 메뉴 <b>요청 → 사이트맵 제출</b>에 <code>https://sonovman.github.io/CS_profile/sitemap.xml</code>을 입력하고 확인.</li>
+    </ol>
+
+    <h3>5-6. 구조화 데이터 점검 (5분, 확인만)</h3>
+    <p>“이 페이지는 이 사람의 프로필”이라고 기계용으로 적어 둔 표지(JSON-LD)가 제대로 읽히는지 봅니다.</p>
+    <ol class="steps">
+      <li><b>Google 리치 결과 테스트</b><a href="https://search.google.com/test/rich-results">search.google.com/test/rich-results</a>에 프로필 주소를 넣고 <b>URL 테스트</b>. ‘프로필 페이지’가 유효 항목으로 나오면 성공입니다. 노란 경고(예: 사진 없음)는 권장 사항이라 괜찮습니다.</li>
+      <li><b>Schema Markup Validator</b><a href="https://validator.schema.org/">validator.schema.org</a>에서 <b>Fetch URL</b>에 같은 주소 → <b>Run Test</b>. <b>0 errors</b>면 성공입니다.</li>
+    </ol>
+
+    <h3>5-7. 바깥 신호 — 다른 공식 프로필과 서로 연결하기</h3>
+    <p>검색엔진과 AI는 여러 곳이 같은 사람을 같은 사실로 가리킬 때 더 믿습니다.</p>
+    <ol class="steps">
+      <li><b>GitHub 프로필</b>github.com 로그인 → 오른쪽 위 내 사진 → <b>Your profile</b> → 사진 아래 <b>Edit profile</b>. <b>Name</b>은 페이지와 같은 표기(예: ChinSu Lee) 하나로 통일하고, <b>Website</b>에 프로필 주소를 넣고 <b>Save</b>.</li>
+      <li><b>다른 공식 프로필(sameAs)</b>ORCID, 링크드인, 학회 회원 페이지, 소속 기관의 임원 소개처럼 <b>본인에 관한 공식 페이지</b>에 프로필 주소 링크를 넣고, 그 페이지 주소들을 <code>profile.json</code>의 <code>sameAs</code> 목록에 추가합니다(아래 예시). 저장 → 굽기 → 커밋·푸시. 뉴스 기사나 남이 쓴 글은 넣지 않습니다.</li>
+      <li><b>표기 맞추기</b>아래 점검표의 빈칸을 채워 서로 다르면 맞춥니다. AI가 옛 직함을 말한다면, 대개 이 중 한 곳에 옛 정보가 남아 있는 경우입니다.</li>
+      <li><b>사진</b>정사각형에 가까운 사진을 <code>profile.jpg</code>라는 이름으로 저장소의 <code>assets</code> 폴더에 넣고, <code>profile.json</code>의 <code>"common": {</code> 바로 아래 줄에 <code>image</code> 한 줄을 추가합니다(끝의 쉼표 주의). 굽기 → 커밋·푸시하면 점검의 남은 ⚠️ 하나가 풀립니다.</li>
+    </ol>
+<div class="code">
+  <div class="head"><span>예시 — sameAs와 사진 추가 (주소 사이 쉼표, 마지막 주소 뒤에는 쉼표 없음)</span><button class="copy">복사</button></div>
+<pre><code>"common": {
+  "image": "https://sonovman.github.io/CS_profile/assets/profile.jpg",
+  "url": "https://sonovman.github.io/CS_profile/",
+  "sameAs": [
+    "https://github.com/sonovman",
+    "https://orcid.org/0000-0000-0000-0000",
+    "https://www.linkedin.com/in/내아이디"
+  ],
+  "knowsLanguage": ["ko", "en"]
+},</code></pre>
+</div>
+    <div class="tbl"><table>
+      <thead><tr><th>어디</th><th>이름 표기</th><th>현재 직함</th><th>소속</th></tr></thead>
+      <tbody>
+        <tr><th>프로필 페이지</th><td>ChinSu Lee</td><td>지식재산본부장</td><td>휴롬그룹</td></tr>
+        <tr><th>GitHub</th><td></td><td></td><td></td></tr>
+        <tr><th>링크드인</th><td></td><td></td><td></td></tr>
+        <tr><th>학회·기관 페이지</th><td></td><td></td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>5-8. AI 검색 노출 점검 (게시 2~4주 뒤부터, 한 달에 한 번)</h3>
+    <ol class="steps">
+      <li><b>새 대화 열기</b>ChatGPT·Claude·Gemini·Copilot·Perplexity에서 <b>새 대화</b>를 엽니다. 가능하면 <b>임시 채팅</b>으로 열고 웹 검색은 켭니다.</li>
+      <li><b>질문하기</b>아래 첫 질문을 붙여 넣고, 답이 오면 이어서 둘째 질문을 붙여 넣습니다.</li>
+      <li><b>기록하기</b>날짜·서비스·인용 여부·인용 주소·틀린 사실을 아래 표 형식으로 남깁니다. 인용 주소에 내 프로필 주소가 나오면 성공입니다.</li>
+      <li><b>고치기</b>틀린 사실이 있으면 그 답이 인용한 출처 페이지를 찾아 고치거나, 해당 사이트에 정정을 요청합니다.</li>
+    </ol>
 <div class="code">
   <div class="head"><span>각 AI 앱에 묻는 질문 (이름은 바꿔 쓰기)</span><button class="copy">복사</button></div>
 <pre><code>이진수 변리사는 누구인가요? 출처 주소를 함께 알려 주세요.
@@ -234,6 +336,32 @@
 방금 답의 근거가 된 출처 주소를 모두 나열하고, 각 사실(직함·소속·학력·수상)마다
 어느 출처에서 왔는지 표로 정리해 주세요. 출처에서 확인되지 않는 내용은 '출처 없음'으로 표시해 주세요.</code></pre>
 </div>
+    <div class="tbl"><table>
+      <thead><tr><th>날짜</th><th>서비스</th><th>내 프로필 인용(예/아니오)</th><th>인용된 주소</th><th>틀린 사실</th></tr></thead>
+      <tbody><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+    </table></div>
+    <p>질문 세트와 기록 표 원본: <a href="templates/starter/prompts/03-AI-검색-노출-점검.md">03 AI 검색 노출 점검</a> · <a href="templates/starter/.agents/skills/profile-geo/references/ai-visibility-test.md">ai-visibility-test.md</a></p>
+
+    <h3>5-9. 한눈에 보는 일정과 막혔을 때</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>언제</th><th>할 일</th><th>시간</th></tr></thead>
+      <tbody>
+        <tr><th>첫날</th><td>5-1 준비 → 5-3 Google → 5-5 네이버(두 코드를 함께 넣고 한 번에 굽기) → 5-4 Bing → 5-6 점검 → 5-7의 GitHub 프로필</td><td>약 1시간</td></tr>
+        <tr><th>첫 주</th><td>5-7 공식 프로필 연결, 사진</td><td>30분</td></tr>
+        <tr><th>1~2주 뒤</th><td>Search Console에서 색인 여부와 ‘Search generative AI’ 설정 확인</td><td>10분</td></tr>
+        <tr><th>매달</th><td>5-8 AI 노출 점검, Search Console·Bing 보고서</td><td>20분</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>증상</th><th>원인과 해결</th></tr></thead>
+      <tbody>
+        <tr><th>소유 확인 실패</th><td>① 푸시를 안 했거나 아직 게시 전(2~3분 대기 후 Ctrl+F5) ② 태그 전체를 넣음(content 값만) ③ 주소 끝의 <code>/</code>가 빠짐</td></tr>
+        <tr><th>굽기에서 <code>JSONDecodeError</code></th><td><code>profile.json</code>의 따옴표나 쉼표가 빠졌습니다. 고친 줄의 앞뒤를 확인합니다.</td></tr>
+        <tr><th>굽기에서 <code>바꾼 파일: 없음</code></th><td>저장(Ctrl+S)을 하지 않았습니다.</td></tr>
+        <tr><th>사이트맵 “가져올 수 없음”</th><td>sitemap.xml이 아직 게시 전입니다. 5-1의 주소로 열리는지 확인합니다.</td></tr>
+        <tr><th>네이버 사이트 등록 거부</th><td>github.io 하위 주소 문제일 수 있습니다. 5-5의 2번 안내를 따릅니다.</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <!-- 6 -->
@@ -336,7 +464,7 @@
   </section>
 
   <footer>
-    작성: 이진수 (변리사) · 2026. 12. 10. · CC BY-NC 4.0<br>
+    작성: 이진수 (변리사) · 2026. 12. 10.(1.2판 2026. 12. 11.) · CC BY-NC 4.0<br>
     작성자의 질문과 프로필 저장소를 바탕으로 생성형 AI의 도움을 받아 공식 문서로 사실을 확인하고, 도구 3종을 만들어 시험 24개로 검증했으며, 사람이 검토했습니다. 적용 결과는 도구의 실제 출력이고, 검색 색인·AI 인용 여부는 게시 뒤 측정할 항목이라 이 판에 들어 있지 않습니다. 오류 제보는 <a href="https://github.com/sonovman/ai-practice-handbooks/issues">Issues</a>로 남겨 주세요.
   </footer>
 </main>

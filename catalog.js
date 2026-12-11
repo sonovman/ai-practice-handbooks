@@ -879,10 +879,10 @@ window.CATALOG = [
     category: "콘텐츠",
     title: "프로필 SEO·GEO — 검색엔진과 AI 검색이 믿고 인용하는 인물 페이지 만들기",
     subtitle: "본문 정적화 · JSON-LD 인물 표지 · hreflang·사이트맵 · Search Console·Bing·네이버 등록과 AI 노출 측정, 작성자 프로필 실제 적용까지",
-    summary: "GitHub Pages 프로필이 검색과 생성형 AI 답변에서 믿을 만한 인물 출처로 쓰이게 하는 방법을 공식 문서로 확인해 정리했습니다. SEO와 GEO의 정의와 차이(학술 출처·Google 입장)를 먼저 정리한 뒤 GEO를 SEO 기본기 위의 인용 측정 층으로 보고, 자바스크립트로 불러오던 본문을 HTML에 미리 굽기, ProfilePage→Person JSON-LD, 전체 주소 canonical·hreflang·사이트맵, 웹마스터 도구 등록과 생성형 AI 보고서 측정 순서로 안내합니다. 작성자 프로필에 적용해 크롤러가 보는 본문을 73자에서 7,702자로, 점검 ❌를 5개에서 0개로 바꾼 기록과 build_profile·profile_audit 도구와 시험 24개, profile-geo 스킬, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 사용법과 Google Antigravity 구축법을 담았습니다.",
+    summary: "GitHub Pages 프로필이 검색과 생성형 AI 답변에서 믿을 만한 인물 출처로 쓰이게 하는 방법을 공식 문서로 확인해 정리했습니다. SEO와 GEO의 정의와 차이(학술 출처·Google 입장)를 먼저 정리한 뒤 GEO를 SEO 기본기 위의 인용 측정 층으로 보고, 자바스크립트로 불러오던 본문을 HTML에 미리 굽기, ProfilePage→Person JSON-LD, 전체 주소 canonical·hreflang·사이트맵, 웹마스터 도구 등록과 생성형 AI 보고서 측정 순서로 안내하며, 등록·측정 장은 처음 하는 사람도 따라 하도록 Search Console·Bing·네이버 화면 순서대로 풀어 썼습니다. 작성자 프로필에 적용해 크롤러가 보는 본문을 73자에서 7,702자로, 점검 ❌를 5개에서 0개로 바꾼 기록과 build_profile·profile_audit 도구와 시험 24개, profile-geo 스킬, Claude·ChatGPT·Gemini·Microsoft 365 Copilot 사용법과 Google Antigravity 구축법을 담았습니다.",
     reader: "GitHub Pages·블로그·회사 소개 페이지에 자기 프로필을 둔 전문직·임원·연구자",
-    version: "1.1",
-    date: "2026-12-10",
+    version: "1.2",
+    date: "2026-12-11",
     length: "읽기 약 25분",
     status: "published",
     links: [
